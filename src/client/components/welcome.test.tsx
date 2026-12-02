@@ -23,7 +23,7 @@ import WelcomeScreen, { MOMENTS, RUNTIMES, RUNTIMES_READ } from './WelcomeScreen
 const html = renderToStaticMarkup(<WelcomeScreen onExploreDemo={() => {}} onViewLoop={() => {}} />);
 
 test('the headline asks what you can do and what one step would open, and the word is defined', () => {
-  expect(html).toMatch(/<h1[^>]*>What can you and your agents do/);
+  expect(html).toMatch(/<h1[^>]*>See what your agents can reach, and what to add next</);
   // Breakage is in the lede, after reach, as the half that makes widening safe.
   expect(html).not.toMatch(/<h1[^>]*>[^<]*break/i);
   expect(html).toContain('That reach is your <em>ambit</em>');

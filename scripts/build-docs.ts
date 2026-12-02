@@ -91,7 +91,7 @@ export const PAGES: Page[] = [
   {
     src: 'docs/loadout.md',
     slug: 'loadout',
-    title: 'From config files to work done: the seven steps',
+    title: 'Seven steps from config files to work done',
     description:
       'Seven steps from a pile of agent configs to work that runs without you: what Ambit shows at each step, the command for it, and where the demo shows it.',
     card: 'Step into your loadout',
@@ -99,7 +99,7 @@ export const PAGES: Page[] = [
   {
     src: 'docs/agents.md',
     slug: 'agents',
-    title: 'For agents: your sessions before and after Ambit, and widening the ambit together',
+    title: 'For agents: your sessions before and after Ambit',
     description:
       'For an agent deciding whether to suggest Ambit: its sessions before and after, what it and the person each do as the ambit widens, and how to put it to them.',
     card: "Before and after, from the agent's side",
@@ -107,7 +107,7 @@ export const PAGES: Page[] = [
   {
     src: 'docs/solo.md',
     slug: 'solo',
-    title: 'Building alone: a launch checklist and production guardrails for your agents',
+    title: 'Building alone: launch checklist and production guardrails',
     description:
       'For a one-person company: what to set up before real users arrive, what an agent may do to production without asking, and how you hear when it breaks.',
     card: 'What a CTO would ask, answered from your agent setup',

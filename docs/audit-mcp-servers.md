@@ -46,10 +46,6 @@ The map's **Authority** lens draws the same answer on every reached node. The an
 
 `ambit credentials` knows only the credentials a `credentials` block in the config declares; Ambit does not infer which servers share a token. Until you write one, it says none are declared.
 
-## What this audit does not cover
-
-Ambit does not read a server's tool descriptions for prompt injection, tool poisoning or a definition that changed between sessions. A scanner does that: [Snyk Agent Scan](https://github.com/snyk/agent-scan), formerly mcp-scan, finds the MCP configs, agent tools and skills on a machine and checks them for those. It sends tool names and descriptions to Snyk for analysis and needs a Snyk token, which is a different trade from Ambit's, where nothing leaves the machine. Run it beside this audit, not in place of it.
-
 ## 4. Find what was used and never declared
 
 An agent can reach a tool through a shell, a skill or another server. The declared list is then incomplete in the direction that matters.
@@ -62,6 +58,10 @@ ambit audit 30                   # who approved what, what ran, and what came of
 Both read the session history, Ambit's local record of what agents ran and who was asked. Five things fill it: the OpenCode telemetry plugin, the Claude Code plugin's hooks, Cursor's hook (`ambit connect cursor --ledger` adds it), the control plane, and MCP calls. Other runtimes do not feed it yet, so for an agent on Windsurf or Gemini CLI, `ambit graph unmapped` comes back empty or nearly so, because its tool calls were never recorded, not because none were made.
 
 `ambit graph unmapped` lists each tool used with nothing on the map that accounts for it. `ambit audit` is the trail: proposals, approvals, check runs, the runs the session history recorded, and every grant that narrowed itself because a check failed.
+
+## What this audit does not cover
+
+Ambit does not read a server's tool descriptions for prompt injection, tool poisoning or a definition that changed between sessions. A scanner does that: [Snyk Agent Scan](https://github.com/snyk/agent-scan), formerly mcp-scan, finds the MCP configs, agent tools and skills on a machine and checks them for those. It sends tool names and descriptions to Snyk for analysis and needs a Snyk token, which is a different trade from Ambit's, where nothing leaves the machine. Run it beside this audit, not in place of it.
 
 ## Keeping it current
 

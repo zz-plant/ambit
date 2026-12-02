@@ -4,7 +4,7 @@ An agent setup is a stack of dependencies nobody wrote down. A GitHub MCP server
 
 The question to answer before that happens is what would stop if this one server, model or credential expired or was removed. Security teams call that the blast radius.
 
-## Three answers, not one
+## What losing a piece does to each capability
 
 Losing a piece of the setup does one of three things to each capability that depended on it:
 

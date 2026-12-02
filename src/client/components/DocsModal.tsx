@@ -28,9 +28,9 @@ const PAGE_KEYS = [
   },
   {
     key: '[ / ]',
-    desc: 'Step through the views: the map, My Setup, Time & cost, Audit and Proposals',
+    desc: 'Step through the views: the map, My Setup, Usage & friction, Audit and Changes',
   },
-  { key: 'G', desc: 'Go to Proposals, where the decisions wait; from there, back to the map' },
+  { key: 'G', desc: 'Go to Changes, where the decisions wait; from there, back to the map' },
   { key: '?', desc: 'Open this help' },
   {
     key: 'Esc',

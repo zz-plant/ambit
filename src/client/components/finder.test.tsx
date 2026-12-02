@@ -175,7 +175,7 @@ test('proposals can always be reached, and the waiting ones can be decided on', 
   expect(waiting).toHaveLength(1);
 
   expect(byId(actions, 'view:proposals')).toMatchObject({
-    label: 'Go to Proposals',
+    label: 'Go to Changes',
     group: 'Go to',
     hint: '1 waiting',
   });
@@ -201,9 +201,9 @@ test('the views are destinations, found by their own words and by their question
   for (const [view, label] of [
     ['map', 'the map'],
     ['setup', 'My Setup'],
-    ['cost', 'Time & cost'],
+    ['cost', 'Usage & friction'],
     ['audit', 'Audit'],
-    ['proposals', 'Proposals'],
+    ['proposals', 'Changes'],
   ] as const) {
     expect(byId(actions, `view:${view}`)?.label).toBe(`Go to ${label}`);
   }
@@ -420,7 +420,7 @@ const finder = (props: Partial<Parameters<typeof Finder>[0]> = {}) =>
 test('the finder lists its actions, under a heading of their own', () => {
   const html = finder();
   expect(html).toContain('Actions');
-  expect(html).toContain('Go to Proposals');
+  expect(html).toContain('Go to Changes');
   expect(html).toContain('1 waiting');
   expect(html).toContain('Switch to the Attention lens');
   expect(html).toContain('Key 2');

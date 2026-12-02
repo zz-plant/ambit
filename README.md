@@ -84,7 +84,7 @@ Ambit sits beside the agent, above the protocol and below workflow orchestration
 | Scan tool descriptions for poisoning | A scanner such as [Snyk Agent Scan](https://github.com/snyk/agent-scan) | Nothing on that; what each tool may do without asking |
 | See what the whole setup can do, which pieces work, and what to add next | Ambit | |
 
-[The ideas behind Ambit](./docs/ideas.md) says what is new and where it comes from, [From A to B](./docs/loadout.md) walks one setup through seven steps, and [Building alone](./docs/solo.md) is the launch checklist for a one-person company.
+[The ideas behind Ambit](./docs/ideas.md) says what is new and where it comes from, [Seven steps from config files to work done](./docs/loadout.md) walks one setup through them, and [Building alone](./docs/solo.md) is the launch checklist for a one-person company.
 
 ---
 
