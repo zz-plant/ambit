@@ -177,3 +177,17 @@ test('every page ends on the way to try it, except the one written for contribut
   }
   expect(existsSync(join(out, 'docs/assets/screenshot-tree.png'))).toBe(true);
 });
+
+test('the 404 page names no address, and leads to the map, the guide and the docs', () => {
+  const page = readFileSync(join(out, '404.html'), 'utf8');
+  expect(page).toContain('<meta name="robots" content="noindex" />');
+  expect(page).not.toContain('rel="canonical"');
+  // The same header as every docs page, so the way back to the app is where it always is.
+  expect(page).toContain(`<header><a class="brand" href="${BASE}">Ambit</a>`);
+  const main = page.slice(page.indexOf('<main>'), page.indexOf('</main>'));
+  expect([...main.matchAll(/href="([^"]+)"/g)].map(m => m[1])).toEqual([
+    BASE,
+    `${BASE}docs/guide/`,
+    `${BASE}docs/`,
+  ]);
+});
