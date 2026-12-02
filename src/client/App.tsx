@@ -693,10 +693,11 @@ export default function App() {
         tabIndex={-1}
         className={`app-scene${showTimeline ? ' app-scene--timeline' : ''}`}
       >
-        {/* One h1 per view. My Setup, Audit and Proposals show their name as
-            their title; the map and Time & cost lead with what they found. */}
+        {/* One h1 per view. My Setup, Audit and Changes show their name as
+            their title; the map and Usage & friction lead with what they
+            found, so theirs is hidden and says the tab's label. */}
         {(view === 'map' || view === 'cost') && (
-          <h1 className="visually-hidden">{view === 'map' ? 'Map' : 'Time & cost'}</h1>
+          <h1 className="visually-hidden">{view === 'map' ? 'Map' : 'Usage & friction'}</h1>
         )}
         {loading && !items.length && <Loading what="your setup" />}
         {error && (
@@ -708,7 +709,7 @@ export default function App() {
           </div>
         )}
         {view === 'cost' ? (
-          <Lazy what="Time & cost">
+          <Lazy what="Usage & friction">
             <LoopDashboard onShowOnMap={showOnMap} onShow={show} />
           </Lazy>
         ) : view === 'audit' ? (
@@ -716,7 +717,7 @@ export default function App() {
             <AuditView />
           </Lazy>
         ) : view === 'proposals' ? (
-          <Lazy what="Proposals">
+          <Lazy what="suggested changes">
             <ProposalsView />
           </Lazy>
         ) : view === 'setup' ? (

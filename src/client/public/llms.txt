@@ -13,7 +13,7 @@ Three surfaces read that graph: a terminal CLI (`ambit`), an MCP server (`ambit 
 
 Your agent configuration is different: it changes only through a proposal a person approves, or through the map's editor for entries that already exist, which a person operates and which cannot create an entry. No graph data leaves the machine, and nothing that can reach the network runs unless a person types it or an agent calls the tool; the server never does. [The FAQ](https://ambit.kanav.net/docs/faq/#does-anything-leave-my-machine) lists each command that can, what it sends and where.
 
-[From A to B: the seven steps](https://ambit.kanav.net/docs/loadout/) walks one person's setup from a pile of configs to work done without them, in seven steps.
+[Seven steps from config files to work done](https://ambit.kanav.net/docs/loadout/) walks one person's setup through them, with the command for each.
 
 The claim under Ambit is that what an agent setup can do is not written in any config file. It is composed from pieces configured separately, a configured piece may not work, and none of it says what the setup is allowed to do. [The ideas behind Ambit](https://ambit.kanav.net/docs/ideas/) says what is new in that.
 

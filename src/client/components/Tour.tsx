@@ -189,8 +189,8 @@ export default function Tour({
     if (broken) {
       list.push({
         key: 'failing',
-        title: 'Configured is not the same as working',
-        body: `${broken.name} is set up, but its check fails. Ambit won't count it until it passes.`,
+        title: `${broken.name} is set up, but its check fails`,
+        body: "Ambit won't count it until the check passes.",
         enter: () => {
           clearSimulation();
           select(broken.id);
@@ -199,7 +199,7 @@ export default function Tour({
     }
     list.push({
       key: 'approval',
-      title: 'Nothing changes without you',
+      title: 'Changes wait for your approval',
       body:
         'Agents propose changes, each with its cost and whether it can be undone. ' +
         'Only you can approve one, and every approval is signed.',

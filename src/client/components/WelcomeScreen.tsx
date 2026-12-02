@@ -183,9 +183,7 @@ export default function WelcomeScreen({ onExploreDemo, onViewLoop, onMapped }: W
           <BrandMark size={28} />
           <span>Ambit</span>
         </div>
-        <h1 className="app-welcome-title">
-          What can you and your agents do, and what would one more step open up?
-        </h1>
+        <h1 className="app-welcome-title">See what your agents can reach, and what to add next</h1>
         <p className="app-welcome-lede">
           Ambit reads the MCP configs of {RUNTIMES_READ} AI coding agents and MCP clients, including{' '}
           {RUNTIMES[0]}, {RUNTIMES[1]}, {RUNTIMES[2]} and {RUNTIMES[3]}, and reports three facts

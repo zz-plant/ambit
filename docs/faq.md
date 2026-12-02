@@ -2,7 +2,7 @@
 
 Ambit reads the MCP and agent configs on a machine into one local map: what the setup can do, which pieces work, and what one more step would open. Terms are defined in [the README](../README.md#the-words-ambit-uses), and `ambit help <term>` looks any of them up from the terminal.
 
-## Is this for me
+## Is this for me?
 
 ### How is this different from listing my MCP servers?
 

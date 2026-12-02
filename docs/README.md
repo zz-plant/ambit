@@ -9,7 +9,7 @@ Ambit reads the MCP configs of Claude Code, Cursor, OpenCode and thirteen more a
 - **Find the single points of failure**: [What breaks if a server goes](./mcp-outage.md).
 - **Compare it with a gateway**: [Ambit and MCP gateways](./compare.md).
 
-The claim underneath is that what an agent setup can do is not written in any config file: it is composed, a configured piece may not work, and none of it says what the setup is allowed to do. [From A to B: the seven steps](./loadout.md) walks one setup through using it, and [The ideas behind Ambit](./ideas.md) is the argument on one page.
+The claim underneath is that what an agent setup can do is not written in any config file: it is composed, a configured piece may not work, and none of it says what the setup is allowed to do. [Seven steps from config files to work done](./loadout.md) walks one setup through using it, and [The ideas behind Ambit](./ideas.md) is the argument on one page.
 
 ## What it reads and answers today
 
@@ -20,12 +20,12 @@ The claim underneath is that what an agent setup can do is not written in any co
 - [Auditing which MCP servers a coding agent has](./audit-mcp-servers.md) — what is declared, what works, what may run without asking, and what was used but never declared.
 - [Ambit and MCP gateways](./compare.md) — which questions a gateway on the call path answers, which ones Ambit answers, and how the two compose.
 - [Glossary](https://ambit.kanav.net/docs/glossary/) — every word the map and the CLI use, defined once, from the same file the app reads.
-- [Deep dive](./deep-dive.md) — the long-form reference: nodes, how a setup reaches further, assurance checks, authority contracts, the session history, delegation records, every MCP tool, and the map in full.
+- [Ambit reference](./deep-dive.md) — the long-form reference: nodes, how a setup reaches further, assurance checks, authority contracts, the session history, delegation records, every MCP tool, and the map in full.
 - [llms.txt](../src/client/public/llms.txt) — the project on one page for an agent deciding whether to recommend it, served at [ambit.kanav.net/llms.txt](https://ambit.kanav.net/llms.txt).
 
 ## Why it exists
 
-- [From A to B: the seven steps](./loadout.md) — one person's setup from a pile of configs to work done without them, in seven steps, with the command for each.
+- [Seven steps from config files to work done](./loadout.md) — one person's setup, from an agent supervised call by call to a class of work done without them, with the command for each step.
 - [For agents](./agents.md) — the same journey from the agent's side: its sessions before and after Ambit, what it and the person each do as the ambit widens, and how to suggest it honestly.
 - [The ideas behind Ambit](./ideas.md) — the claim, what is new in it, its nearest prior work, and what it does not claim.
 
