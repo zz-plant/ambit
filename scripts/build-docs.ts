@@ -556,9 +556,9 @@ export function renderNotFound(): string {
 <meta name="robots" content="noindex" />
 ${shellBody(
   `<h1>Page not found</h1>
-<p>There is no page at this address. The link may be mistyped, or the page may have moved.</p>
+<p>There is no page at this address.</p>
 <ul>
-<li><a href="${BASE}">Open the map</a>, with a sample setup to explore</li>
+<li><a href="${BASE}">Open the map</a>, drawn from a sample setup</li>
 <li><a href="${BASE}docs/guide/">Get started</a>: install, the CLI and MCP setup</li>
 <li><a href="${BASE}docs/">All documentation</a></li>
 </ul>`,
