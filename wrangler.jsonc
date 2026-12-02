@@ -2,11 +2,12 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ambit-web",
   // A static site: there is no Worker script, so a request that matches no file
-  // is a 404.
+  // is a 404, answered with dist/404.html (scripts/build-docs.ts).
   "compatibility_date": "2026-11-21",
   "assets": {
     "directory": "./dist",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
   },
   // The production host. `custom_domain` has the deploy write the DNS record and
   // the certificate for a zone in this account.

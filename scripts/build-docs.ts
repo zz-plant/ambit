@@ -487,11 +487,16 @@ export function renderPage(
 <meta name="twitter:title" content="${escapeHtml(page.title)}" />
 <meta name="twitter:description" content="${escapeHtml(page.description)}" />
 <meta name="twitter:image" content="${ORIGIN}${cardPath(page)}" />
-<meta name="theme-color" content="#0f1013" />
-<link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml" />
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>
-${FONT_FACES}
+${shellBody(
+  `${withPitch(page, body)}
+${tryCard(page)}`,
+  `Ambit is MIT licensed. <a href="${REPO}${page.src}">Edit this page on GitHub</a>.`,
+  `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n`
+)}`;
+}
+
+/** The style every page on the docs site shares, the 404 page included. */
+const STYLE = `${FONT_FACES}
 :root{color-scheme:dark;--bg:#0f1013;--fg:#e8e8ea;--muted:#a4a7ae;--link:#7aa2f7;--line:#26282d;--code:#16171b;--panel:#14161a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Mona Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
@@ -510,19 +515,55 @@ header a.cta,.button{background:var(--link);color:var(--bg);font-weight:650;text
 .pitch{margin:1.5em 0;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--link);border-radius:8px;background:var(--panel)}.pitch p{margin:0 0 .7em}.pitch p:last-child{margin:0}
 .try{margin-top:3.5em;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.try p:last-child{margin-bottom:0}
 .try .shot img{display:block;border:1px solid var(--line);border-radius:8px}
-.try-title{font-family:"Hubot Sans","Mona Sans",sans-serif;font-stretch:112.5%;font-weight:750;font-size:1.35em;line-height:1.3;margin:.9em 0 .3em}
+.try-title{font-family:"Hubot Sans","Mona Sans",sans-serif;font-stretch:112.5%;font-weight:750;font-size:1.35em;line-height:1.3;margin:.9em 0 .3em}`;
+
+/**
+ * The end of every page's head and its whole body: theme, icon, any `head`
+ * the page adds, style, the header with the way back to the app, then `main`
+ * and `footer`.
+ */
+function shellBody(main: string, footer: string, head = ''): string {
+  return `<meta name="theme-color" content="#0f1013" />
+<link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml" />
+${head}<style>
+${STYLE}
 </style>
 </head>
 <body>
 <header><a class="brand" href="${BASE}">Ambit</a>${NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}<a class="cta" href="${DEMO}">Live demo</a></header>
 <main>
-${withPitch(page, body)}
-${tryCard(page)}
+${main}
 </main>
-<footer>Ambit is MIT licensed. <a href="${REPO}${page.src}">Edit this page on GitHub</a>.</footer>
+<footer>${footer}</footer>
 </body>
 </html>
 `;
+}
+
+/**
+ * What the site answers, with status 404, at a path that matches no file
+ * (`not_found_handling` in wrangler.jsonc). It is served at every unknown
+ * address, so it names no canonical URL and asks not to be indexed.
+ */
+export function renderNotFound(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Page not found · Ambit</title>
+<meta name="description" content="There is no Ambit page at this address." />
+<meta name="robots" content="noindex" />
+${shellBody(
+  `<h1>Page not found</h1>
+<p>There is no page at this address. The link may be mistyped, or the page may have moved.</p>
+<ul>
+<li><a href="${BASE}">Open the map</a>, with a sample setup to explore</li>
+<li><a href="${BASE}docs/guide/">Get started</a>: install, the CLI and MCP setup</li>
+<li><a href="${BASE}docs/">All documentation</a></li>
+</ul>`,
+  'Ambit is MIT licensed.'
+)}`;
 }
 
 /** The date a source file last changed, when git can say; absent otherwise. */
@@ -555,7 +596,7 @@ export function sitemap(entries: Array<{ loc: string; lastmod?: string }>): stri
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-/** Writes every page, the images they use, and the sitemap into `out`. */
+/** Writes every page, the images they use, the 404 page and the sitemap into `out`. */
 export function buildDocs(out: string): { pages: number; assets: number } {
   const assets = new Set<string>();
   for (const page of PAGES) {
@@ -603,6 +644,7 @@ export function buildDocs(out: string): { pages: number; assets: number } {
   for (const [file, from] of FONTS) {
     copyFileSync(join(ROOT, 'node_modules', from), join(out, 'docs', 'fonts', file));
   }
+  writeFileSync(join(out, '404.html'), renderNotFound());
   writeFileSync(
     join(out, 'sitemap.xml'),
     sitemap([
