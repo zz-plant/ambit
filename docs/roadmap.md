@@ -661,8 +661,8 @@ Authority is unified from a coarse tri-state flag into a 6-rung progressive supe
 
 $$\text{Rung 0: Ungranted} \;\rightarrow\; \text{Rung 1: Forbidden} \;\rightarrow\; \text{Rung 2: Attended} \;\rightarrow\; \text{Rung 3: Thresholded} \;\rightarrow\; \text{Rung 4: Budgeted} \;\rightarrow\; \text{Rung 5: Autonomous}$$
 
-- **Rung 0 (Ungranted):** No grant declared. Default deny posture.
-- **Rung 1 (Forbidden):** Explicit refusal. Break-glass cannot override.
+- **Rung 0 (Ungranted):** No grant is declared, so the default posture is deny.
+- **Rung 1 (Forbidden):** An explicit refusal that break-glass cannot override.
 - **Rung 2 (Attended):** Interactive human confirmation required on every invocation (`confirm`).
 - **Rung 3 (Thresholded):** Progressive promotion on evidence: unattended execution conditional on $N$ consecutive passing checks; falls back to Attended on one failure.
 - **Rung 4 (Budgeted):** Autonomous execution bounded by a standing financial or resource ceiling.

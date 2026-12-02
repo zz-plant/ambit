@@ -275,7 +275,7 @@ ambit history since
   emergent:  Model Routing · Offline Capable · Subagents
 ```
 
-One embedding model was added. Six capabilities moved. The three under `emergent` became reachable although **nothing providing them was added**: their prerequisites were satisfied by something else entirely. Offline Capable was already provided by an agent that did not change.
+Adding one embedding model moved six capabilities. The three under `emergent` became reachable although **nothing providing them was added**: their prerequisites were satisfied by something else entirely. Offline Capable was already provided by an agent that did not change.
 
 That is the entry a per-component changelog structurally cannot produce, because no single change explains it. Accumulated capacity to act is a graph property, and this is where it shows up.
 

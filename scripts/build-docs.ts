@@ -118,7 +118,7 @@ export const PAGES: Page[] = [
     title: 'The ideas behind Ambit: what is new, and where it comes from',
     description:
       'What an agent setup can do is composed from separately configured pieces, and working is not the same as permitted. What is new in Ambit, and what is not.',
-    card: 'Reach is composed. Working and permitted are separate facts',
+    card: 'How reach composes, and why working is separate from permitted',
   },
   {
     src: 'docs/mcp-config-locations.md',
@@ -126,7 +126,7 @@ export const PAGES: Page[] = [
     title: 'Where each AI agent keeps its MCP config: Claude Code, Cursor, Codex and more',
     description:
       'The MCP config files, user and project, and the key for Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI, Codex CLI, OpenCode, Zed, VS Code and more.',
-    card: 'Sixteen agents, sixteen config files, one table',
+    card: 'Where sixteen agents keep their config files, in one table',
     pitch: {
       text: 'reads the user-level files below into one local map of what your agents can do together: which servers each runtime has, what one more step would open, and which pieces fail their checks.',
       href: tourAt('yours'),
@@ -139,7 +139,7 @@ export const PAGES: Page[] = [
     title: 'What stops when an MCP server or credential expires',
     description:
       'Find the single points of failure in an agent setup: what an expired MCP server or credential takes with it, what only weakens, and what was already broken.',
-    card: 'One credential expires. What else stops?',
+    card: 'What else stops when one credential expires',
     pitch: {
       text: 'answers this for your own setup. It maps every agent config on your machine and, for any server or model, splits what would stop from what would keep another provider.',
       href: tourAt('outage'),
@@ -165,7 +165,7 @@ export const PAGES: Page[] = [
     title: 'Ambit and MCP gateways: which one answers which question',
     description:
       'MCP gateways decide each tool call as it happens. Ambit maps what an agent setup can do, whether it works, and what breaks if a piece goes.',
-    card: 'A gateway decides calls. A map shows the setup.',
+    card: 'What a gateway decides and what Ambit maps',
   },
   {
     src: 'src/shared/concepts.json',
@@ -198,7 +198,7 @@ export const PAGES: Page[] = [
     title: 'Why Ambit: widening what an agent stack can do, and governing it',
     description:
       'Why Ambit exists: agent stacks get capable through composition, so their reach is worth widening on purpose, with each widening verified, legible and governed.',
-    card: 'Agents get capable by composition. Grow it on purpose',
+    card: 'Agents get capable by composition, so grow it on purpose',
   },
   {
     src: 'docs/affordance-frontier.md',

@@ -287,7 +287,7 @@ export function NodeDetailPanel({ onShow, items: pastItems, asOf }: NodeDetailPa
                 ? {
                     tone: 'warn',
                     title: 'Configured, never checked',
-                    body: 'Nothing has shown this works. One command finds out.',
+                    body: 'No check has shown this works yet, and the command below runs one.',
                   }
                 : undefined;
   // The header's status takes the verdict's colour, so "Reached" is green only

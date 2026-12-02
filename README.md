@@ -349,7 +349,7 @@ A step routed through the control plane runs only if the graph says it may: prer
 
 Ambit reads developer toolchains and writes to agent configs, so the properties below are fixed. [`SECURITY.md`](./SECURITY.md) states each in full, with what is in scope and what is not; [the servers guide](./src/server/AGENTS.md#security-posture) says where each is enforced.
 
-1. **Loopback only.** The API server binds `127.0.0.1`. No LAN, no tunnel.
+1. **Loopback only.** The API server binds `127.0.0.1`, so nothing on your LAN or through a tunnel can reach it.
 2. **Origin allowlist.** A request whose `Origin` is not Ambit's own page, a page on another localhost port included, is rejected with 403 *before* routing, because a simple request skips preflight and response headers alone would not stop it.
 3. **No entry creation over HTTP.** The HTTP layer edits entries that already exist and nothing else. An MCP entry carries a command the runtime later executes, so creating one over HTTP would be remote code execution; adding a server returns a snippet for you to paste.
 4. **No egress you did not type.** The graph is an embedded SQLite database on your machine, and there is no telemetry. Nothing opens a socket, starts a server or runs a check unless you type the command or an agent calls the tool, and the server never does any of it. [The FAQ](./docs/faq.md#does-anything-leave-my-machine) lists every command that can reach the network, what it sends and where.
