@@ -290,7 +290,7 @@ function exportSync(db: Db, path?: string) {
     // and skips a nested object, so a map would silently print nothing.
     tables: Object.entries(counts).map(([table, rows]) => ({ name: table, rows })),
     excluded: payload.excluded,
-    note: 'No commands, no grants, no credentials. A skill arrives as a node with its history; re-register its check on the machine that will run it.',
+    note: 'The file carries no commands, grants or credentials. A skill arrives as a node with its history; re-register its check on the machine that will run it.',
   };
 }
 
