@@ -44,6 +44,7 @@ jobs:
     # tag and release on every sync of main.
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || github.repository_owner == 'zz-plant'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       release: ${{ steps.decide.outputs.release }}
       tag: ${{ steps.decide.outputs.tag }}
@@ -69,6 +70,7 @@ jobs:
     needs: guard
     if: needs.guard.outputs.release == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
       sha256: ${{ steps.meta.outputs.sha256 }}
@@ -138,6 +140,7 @@ jobs:
     needs: [release, npm]
     if: ${{ always() && needs.release.result == 'success' && github.repository_owner == 'zz-plant' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Write the Homebrew formula from the npm tarball
         env:
@@ -190,6 +193,7 @@ jobs:
   npm:
     needs: release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Publishes with npm trusted publishing: npm checks this workflow's
     # identity, so no token is stored. One-time setup on npmjs.com: ambit-cli >
     # Settings > Trusted publisher > GitHub Actions, then zz-plant / ambit /

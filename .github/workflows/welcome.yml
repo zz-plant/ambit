@@ -18,6 +18,7 @@ permissions:
 jobs:
   greet:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # The action's own first-interaction check greeted the repository owner on
     # three consecutive pull requests. Someone who already holds write access
     # is not a first-time contributor whatever the count says, so skip the
