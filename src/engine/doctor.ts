@@ -8,6 +8,7 @@ import { parseJsonc } from '../shared/opencode.ts';
 import { checkableNames } from './assurance.ts';
 import { carryById } from './weight.ts';
 import { carryByRuntime } from '../shared/carry.ts';
+import { type HygieneFinding, hygieneFindings } from './drift.ts';
 import { type SetupStep, claudePluginEnabled, setupSteps } from './wiring.ts';
 
 export interface DoctorRuntime {
@@ -44,6 +45,7 @@ export interface DoctorReport {
   spofs: { capability: string; provider: string }[];
   runtimes_detected: DoctorRuntime[];
   bloat?: DoctorBloat[];
+  hygiene?: HygieneFinding[];
   recommendations: string[];
 }
 
@@ -313,6 +315,14 @@ export function runDoctor(db: Db, home?: string): DoctorReport {
     );
   }
 
+  const hygiene = hygieneFindings(home ?? process.env.HOME ?? '/');
+  const highHygiene = hygiene.filter(h => h.severity === 'high').length;
+  if (highHygiene > 0) {
+    recommendations.push(
+      `Plaintext secrets: ${highHygiene} ${highHygiene === 1 ? 'entry holds' : 'entries hold'} a literal credential in config JSON. Run "ambit drift" or replace with \${VAR} references`
+    );
+  }
+
   recommendations.push('See it on the map: run "ambit web"');
 
   const reach = reachPhrase(db);
@@ -338,6 +348,7 @@ export function runDoctor(db: Db, home?: string): DoctorReport {
     })),
     runtimes_detected: runtimes,
     bloat: bloat.length ? bloat : undefined,
+    hygiene: hygiene.length ? hygiene : undefined,
     recommendations,
   };
 }

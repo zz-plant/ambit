@@ -494,29 +494,53 @@ async function verifyMcpServers(
         : 'No enabled MCP servers found to verify.',
     };
   }
+  const missingEnvVars = (env: Record<string, string>) => {
+    const missing: string[] = [];
+    for (const val of Object.values(env)) {
+      const m = val.match(/\$\{(?:env:)?([A-Za-z_][A-Za-z0-9_]*)\}/);
+      if (m && !val.includes(':-') && !process.env[m[1]]) missing.push(m[1]);
+    }
+    return [...new Set(missing)];
+  };
+
   const localRuns = await Promise.all(
     local.map(async s => {
       const started = Date.now();
       const ans = await listTools(s, timeoutMs);
       const status = ans.ok ? ('verified' as const) : ('failed' as const);
+      const unset = !ans.ok ? missingEnvVars(s.env) : [];
+      const envHint = unset.length ? ` (unset env: ${unset.join(', ')})` : '';
       const detail = ans.ok
         ? `${ans.listing.tools.length} tool${ans.listing.tools.length === 1 ? '' : 's'} listed`
-        : ans.reason;
+        : `${ans.reason}${envHint}`;
+      const configFiles = [...new Set((s.locations ?? []).map(l => l.path))];
       recordServerRun(db, s.id, ans.ok, detail);
-      return { id: s.id, name: s.name, status, detail, ms: Date.now() - started };
+      return {
+        id: s.id,
+        name: s.name,
+        status,
+        detail,
+        ...(configFiles.length ? { config_files: configFiles } : {}),
+        ms: Date.now() - started,
+      };
     })
+  );
+  const locationsByName = new Map(
+    toolServers().map(s => [s.name, [...new Set((s.locations ?? []).map(l => l.path))]])
   );
   const remoteRuns = probing
     ? await Promise.all(
         remote.map(async s => {
           const started = Date.now();
           const target = probeTarget(s.url);
+          const configFiles = locationsByName.get(s.name) ?? [];
           if ('refused' in target) {
             return {
               id: s.id,
               name: s.name,
               status: 'unverifiable' as const,
               detail: `not contacted: ${target.refused}`,
+              ...(configFiles.length ? { config_files: configFiles } : {}),
               ms: 0,
             };
           }
@@ -529,7 +553,15 @@ async function verifyMcpServers(
               : verdict.passes === false
                 ? ('failed' as const)
                 : ('unverifiable' as const);
-          return { id: s.id, name: s.name, status, detail, ran, ms: Date.now() - started };
+          return {
+            id: s.id,
+            name: s.name,
+            status,
+            detail,
+            ran,
+            ...(configFiles.length ? { config_files: configFiles } : {}),
+            ms: Date.now() - started,
+          };
         })
       )
     : [];

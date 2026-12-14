@@ -26,6 +26,7 @@ import { HELP_SHORT, helpTopic } from './help.ts';
 import { commandWords } from './groups.ts';
 import { nearest } from '../../shared/nearest.ts';
 import { setupGaps, type DoctorReport } from '../doctor.ts';
+import type { DriftReport } from '../drift.ts';
 import { analyzeRepo } from '../repo-inspect.ts';
 import { markSeen, movedLines, unseenSince } from './seed.ts';
 import { seedSources } from '../discovery.ts';
@@ -1329,6 +1330,18 @@ function renderDoctor(report: DoctorReport, c: Palette = C): string[] {
       );
     }
   }
+  if (report.hygiene?.length) {
+    lines.push('', `${GUTTER}${c.yellow}Config hygiene:${c.reset}`);
+    for (const h of report.hygiene.slice(0, 6)) {
+      const mark = h.severity === 'high' ? `${c.red}!${c.reset}` : `${c.yellow}!${c.reset}`;
+      lines.push(`  ${mark} ${h.message}`);
+    }
+    if (report.hygiene.length > 6) {
+      lines.push(
+        `${GUTTER}  ${c.grey}… ${report.hygiene.length - 6} more · --json for all${c.reset}`
+      );
+    }
+  }
   if (report.recommendations.length) {
     lines.push('', `${GUTTER}${c.bold}What to do${c.reset}`);
     report.recommendations.forEach((r, i) => {
@@ -1560,6 +1573,58 @@ function renderRepo(report: any, c: Palette = C): string[] {
       `  ${c.green}✓ Each part of this stack Ambit looks for already has a server here.${c.reset}`
     );
   }
+  if (report.active_scope) {
+    const s = report.active_scope;
+    const parts = [`${s.global_servers} global`];
+    if (s.project_servers.length) parts.push(`${s.project_servers.length} in .mcp.json`);
+    if (s.shadowed.length) parts.push(`${s.shadowed.length} shadowed`);
+    if (s.estimated_tokens !== undefined) {
+      parts.push(`~${formatCount(s.estimated_tokens)} tokens weighed`);
+    }
+    lines.push('', `${GUTTER}${c.grey}Active scope: ${parts.join(' · ')}${c.reset}`);
+    if (s.shadowed.length) {
+      lines.push(
+        `${GUTTER}${c.yellow}!${c.reset} Project .mcp.json shadows global: ${s.shadowed.join(', ')}`
+      );
+    }
+  }
+  lines.push('');
+  return lines;
+}
+
+function renderDrift(report: DriftReport, c: Palette = C): string[] {
+  const head = 'Cross-runtime config drift';
+  const lines = [
+    '',
+    `${GUTTER}${c.bold}${head}${c.reset}`,
+    `${GUTTER}${c.grey}${'─'.repeat(head.length)}${c.reset}`,
+    `${GUTTER}${report.total_servers} servers · ${report.multi_runtime} in 2+ runtimes · ${report.diverged} diverged · ${report.shadowed} shadowed`,
+  ];
+  if (!report.servers.length) {
+    lines.push(
+      `${GUTTER}${c.grey}No server is configured in more than one runtime or project override.${c.reset}`,
+      ''
+    );
+    return lines;
+  }
+  for (const s of report.servers) {
+    const badge =
+      s.status === 'diverged'
+        ? `${c.yellow}!${c.reset}`
+        : s.status === 'shadowed'
+          ? `${c.accent}›${c.reset}`
+          : `${c.green}✓${c.reset}`;
+    lines.push('', `  ${badge} ${c.bold}${s.name}${c.reset} ${c.grey}(${s.status})${c.reset}`);
+    for (const d of s.differences) {
+      lines.push(`${GUTTER}  ${c.yellow}${d.field}:${c.reset} ${d.detail}`);
+    }
+    for (const e of s.entries) {
+      const state = e.enabled ? 'on' : 'off';
+      lines.push(
+        `${GUTTER}  ${e.label.padEnd(16)} ${state.padEnd(3)} ${c.grey}${e.transport} · ${e.target}${c.reset}`
+      );
+    }
+  }
   lines.push('');
   return lines;
 }
@@ -1568,6 +1633,7 @@ export {
   briefReport,
   renderBrief,
   renderConnect,
+  renderDrift,
   renderImpact,
   renderNext,
   renderApply,

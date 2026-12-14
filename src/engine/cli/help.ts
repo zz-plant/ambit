@@ -12,18 +12,18 @@ import { ALIASES, GRAPH_VIEWS, GROUPS } from './groups.ts';
  * lines of the judge's options, so a reader met everything before anything.
  */
 
-const HELP_SHORT = `ambit - what your setup can do, what it costs, what to change
+const HELP_SHORT = `ambit - MCP server inventory, health checks, and capability map
 
 A first session
-  ambit                 where you stand, and the one step worth taking next
-  ambit web             the same, on a map in the browser
+  ambit                 inventory your agent configs and what one step opens
+  ambit verify          check which configured servers and tools actually work
+  ambit status          full health report: verified, failing, and sole providers
+  ambit impact <id>     what breaks if a server or credential goes away
+  ambit repo            what MCP servers to add for the project you are in
+  ambit web             open the interactive map on localhost
   ambit next            the three capabilities worth reaching next, and why
-  ambit goal <what>     the steps to a capability: ambit goal "search the web"
-  ambit repo            what to add for the project you are in
-  ambit verify          check that what is configured actually works
-  ambit connect         let your agents ask the same questions, over MCP
-  ambit status          the full report: what fails, and what waits on you
-  ambit seed            read your agent configs again after you change one
+  ambit goal <what>     ordered steps to a goal: ambit goal "deploy on merge"
+  ambit connect         connect Ambit to Claude Code, OpenCode, or Cursor
 
 The rest sits in five groups; ambit help <group> lists one
   graph                 the structure, and what losing a piece would break
@@ -36,7 +36,7 @@ The rest sits in five groups; ambit help <group> lists one
   ambit help <word>     one word explained: ambit help frontier
   ambit help --all      every command at once`;
 
-const HELP = `ambit - what your setup can do, what it costs, what to change
+const HELP = `ambit - MCP server inventory, health checks, and capability map
 
 Five groups. Every verb also works on its own — \`ambit impact x\` and
 \`ambit graph impact x\` are the same command. A decision is taken
@@ -63,8 +63,8 @@ graph — the structure, and what it would cost to lose a piece
   graph export            the whole graph as JSON, the same through a pipe or not
   graph impact <id>       what actually breaks if a capability goes away
   graph catalog <cap>     the ways to acquire a capability, compared by cost
-  graph share [--redact] [--out=path]   a self-contained HTML snapshot of the
-                          map — names, states, edges only; nothing leaves the machine
+  graph share [--redact] [--json] [--out=path]   a self-contained HTML snapshot of
+                          the map (or JSON with --json) — names, states, edges only; nothing leaves the machine
   graph capacity          the machines on your tailnet and this machine's memory,
                           and which online ones no manifest names; local reads,
                           nothing sent, nothing written
@@ -171,6 +171,7 @@ check — what is verified, what is permitted, what is currently broken
                           rm, tee, curl -o, git push, installs); nothing is
                           registered, you paste the block and type ambit verify
   check doctor            setup health: what works, what fails, what rests on one piece
+  check drift             cross-runtime config drift, project shadowing, and secret hygiene
   check connect [runtime] register Ambit's MCP server in each runtime config it can
                           write; cursor --ledger also adds the hooks that record
                           each conversation's tool runs into the work ledger;
@@ -202,8 +203,8 @@ govern — the reviewable path from proposal to applied change
   govern rollback <id>    undo it, in the file it was written to
   govern history [since <when> [<until>]]   how the frontier moved, up to now
                           or up to a later observation
-  govern audit [run-…|prop-…|human:name|days]   the trail of who approved
-                          what, what ran, and whether it held
+  govern audit [run-…|prop-…|human:name|days] [--format=md]   the trail of who
+                          approved what, what ran, and whether it held (--format=md for a Markdown report)
 
 report — what the setup cost to operate
   report work [limit]     recent runs, each with what it cost
@@ -263,6 +264,7 @@ const INDEX: Record<string, [string, string][]> = {
     ['verify [cap]', 'run the declared checks and record what passed'],
     ['fix <cap>', 'what to type for something failing or not reached'],
     ['doctor', 'what works, what fails, what rests on one piece'],
+    ['drift', 'cross-runtime config drift, shadowing, and secret hygiene'],
     ['connect [runtime]', "register Ambit's MCP server with your agents"],
     ['authority [cap]', 'what may run without asking, and what asks first'],
     ['can <cap>', 'one decision: allow, confirm or deny'],

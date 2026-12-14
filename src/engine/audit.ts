@@ -2,6 +2,8 @@ import type { Db } from './db.ts';
 import type { AuditEvent, AuditOutcome, AuditResponse } from '../shared/api.ts';
 import { parseUtcDate } from '../shared/format.ts';
 import { canExecute } from './assurance.ts';
+import { graphCounts, reachPhrase } from './vocabulary.ts';
+import { collectServerEntries, driftReport, hygieneFindings } from './drift.ts';
 import {
   DEFAULT_WINDOW_DAYS,
   ACT_OUTCOMES,
@@ -538,4 +540,68 @@ function auditFor(db: Db, target?: string) {
   return { error: 'Usage: ambit audit <run-…|prop-…|human:name|days>' };
 }
 
-export { auditFor, auditRun, auditProposal, auditActor, auditRecent, auditStream };
+/**
+ * Self-contained Markdown audit report for security reviews and PRs.
+ * Summarizes configured/verified/failing counts, discovered servers, drift,
+ * secret-hygiene findings (without leaking secret values), and recent trail.
+ */
+function auditMarkdown(
+  db: Db,
+  days = DEFAULT_WINDOW_DAYS,
+  home = process.env.HOME || '/',
+  cwd = process.cwd()
+): string {
+  const counts = graphCounts(db);
+  const reach = reachPhrase(db);
+  const entries = collectServerEntries(home, cwd);
+  const drift = driftReport(home, cwd);
+  const hygiene = hygieneFindings(home, cwd);
+  const stream = auditStream(db, { days, limit: 25 });
+
+  const lines: string[] = [
+    '# Ambit Local Audit',
+    '',
+    `- **Reach:** ${reach}`,
+    `- **Verified:** ${counts.proven} · **Unverified:** ${counts.unproven} · **Failing:** ${counts.failing}`,
+    `- **Servers discovered:** ${drift.total_servers} (${drift.multi_runtime} multi-runtime, ${drift.diverged} diverged, ${drift.shadowed} shadowed)`,
+    `- **Config hygiene findings:** ${hygiene.length} (${hygiene.filter(h => h.severity === 'high').length} high)`,
+    '',
+    '## Discovered MCP Servers',
+    '',
+  ];
+
+  if (!entries.length) {
+    lines.push('No MCP server entries found in local agent configs.');
+  } else {
+    lines.push('| Server | Runtime | Enabled | Transport | Env Keys |');
+    lines.push('| :--- | :--- | :--- | :--- | :--- |');
+    for (const e of entries) {
+      const envKeys = Object.keys(e.env_shape).join(', ') || 'none';
+      lines.push(
+        `| ${e.name} | ${e.label} | ${e.enabled ? 'yes' : 'no'} | ${e.remote ? 'remote' : 'stdio'} | ${envKeys} |`
+      );
+    }
+  }
+
+  if (hygiene.length) {
+    lines.push('', '## Hygiene Findings', '');
+    for (const h of hygiene) {
+      lines.push(`- **[${h.severity.toUpperCase()}]** ${h.message}`);
+    }
+  }
+
+  if (stream.events.length) {
+    lines.push('', `## Recent Trail (last ${days} days)`, '');
+    for (const ev of stream.events.slice(0, 15)) {
+      const who = ev.actor ? `${ev.actor} ` : '';
+      const target = ev.target ? ` ${ev.target}` : '';
+      const outcome = ev.outcome ? ` (${ev.outcome.word})` : '';
+      lines.push(`- \`${ev.at}\` ${who}${ev.action}${target}${outcome}`);
+    }
+  }
+
+  lines.push('');
+  return lines.join('\n');
+}
+
+export { auditFor, auditRun, auditProposal, auditActor, auditRecent, auditStream, auditMarkdown };
