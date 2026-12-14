@@ -26,9 +26,9 @@ Success is a person who takes a next step with confidence and sees it reached an
 
 ## Positioning
 
-Ambit widens an ambit. Verification, grants and blast radius are the guardrail that makes widening safe to lean on; they are never the headline. Small setups have the most ground ahead and are in the audience.
+Ambit is a local-only diagnostic, health, and blast-radius tool for multi-runtime AI setups. Its value scales with config sprawl, shared credentials, and blast radius: engineers juggling multiple coding agents (Claude Code, Cursor, Codex, OpenCode) and 10 to 30+ MCP servers, plus ops and security-minded builders who want an offline inventory and permission audit with zero cloud telemetry. The capability map and prerequisite graph are the structure underneath that makes cross-runtime reach, `configured ≠ working ≠ allowed`, context weight (`ambit weigh`), config drift (`ambit drift`), and key-rotation blast radius (`ambit impact`, `ambit credentials`) computable on one machine.
 
-What a neighbouring product could not truthfully claim: reach composed across every runtime on the host, ordered by prerequisite, with `installed ≠ working ≠ authorized` kept apart. Catalogs find a tool by name, tool RAG by similarity, workflow engines know order within one task, package managers know it for binaries. None tells a working tool from a configured one or prices the human attention a change would save. Ambit is also an MCP server itself, so an agent asks the same graph the person reads.
+What a neighbouring product could not truthfully claim: reach composed across every runtime on the host, ordered by prerequisite, with `configured ≠ working ≠ allowed` kept apart in a local SQLite database. Cloud MCP gateways centralize traffic at the cost of running a proxy; catalogs find a tool by name; package managers track binaries. None tells a working server from a configured one, measures schema token bloat across editors, or computes shared-credential blast radius offline. Ambit is also an MCP server itself, so an agent asks the same graph the person reads.
 
 The word *ambit* is unfamiliar to most readers. It is defined wherever a reader first meets it.
 
@@ -67,7 +67,7 @@ The word *ambit* is unfamiliar to most readers. It is defined wherever a reader 
 
 ## Product Principles
 
-1. **Widen first, guard second.** Lead with what is one step away and what it would open; show what could break as the reason a step is safe, not as the pitch.
+1. **Diagnose sprawl first, map underneath.** Lead with what actually works, what drifted, what burns context, and what breaks on failure or key rotation; use the capability graph underneath to order fixes and next steps.
 2. **One ledger, one vocabulary.** The map, My Setup, the CLI, the MCP answers and the demo's readout rank and name things by the same rules; a surface that disagrees with another is a bug.
 3. **Evidence over assertion.** Configured, working and permitted are three facts. Show which one is known and how recently, and never let one stand in for another.
 4. **A person decides.** Agents propose and record; a person approves. The page reads, explains and hands over a command; it does not act on the machine.

@@ -21,6 +21,7 @@ const GROUPS: Record<string, string[]> = {
     'incidents',
     'budget',
     'doctor',
+    'drift',
     'connect',
     'init',
     'init-rules',

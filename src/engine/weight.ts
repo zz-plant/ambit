@@ -69,6 +69,8 @@ interface ToolServer {
   runtimes: string[];
   /** Every runtime whose config declares this server, enabled or not. */
   declared_runtimes?: string[];
+  /** Config file locations where this server is declared. */
+  locations?: { runtime: string; path: string }[];
   command?: string;
   args: string[];
   env: Record<string, string>;
@@ -148,7 +150,7 @@ function readConfig(path: string): any {
  */
 function toolServers(home = process.env.HOME || '/'): ToolServer[] {
   const byName = new Map<string, ToolServer>();
-  const add = (runtime: string, name: string, raw: unknown, cwd?: string) => {
+  const add = (runtime: string, name: string, raw: unknown, path: string, cwd?: string) => {
     const launch = launchOf(raw);
     const known = byName.get(name);
     if (!known) {
@@ -157,10 +159,14 @@ function toolServers(home = process.env.HOME || '/'): ToolServer[] {
         id: `mcp:${name}`,
         runtimes: launch.enabled ? [runtime] : [],
         declared_runtimes: [runtime],
+        locations: [{ runtime, path }],
         cwd,
         ...launch,
       });
       return;
+    }
+    if (!known.locations?.some(l => l.runtime === runtime && l.path === path)) {
+      known.locations = [...(known.locations ?? []), { runtime, path }];
     }
     if (!known.declared_runtimes?.includes(runtime)) {
       known.declared_runtimes = [...(known.declared_runtimes ?? []), runtime];
@@ -170,16 +176,20 @@ function toolServers(home = process.env.HOME || '/'): ToolServer[] {
     if (!known.enabled) Object.assign(known, launch, { cwd });
   };
 
-  const opencode = mcpEntries(readConfig(configDefault()) ?? {}).bag;
+  const ocPath = configDefault();
+  const opencode = mcpEntries(readConfig(ocPath) ?? {}).bag;
   for (const [name, raw] of Object.entries(opencode ?? {})) {
-    add(process.env.AMBIT_RUNTIME || 'opencode', name, raw);
+    add(process.env.AMBIT_RUNTIME || 'opencode', name, raw, ocPath);
   }
   if (!process.env.OPENCODE_CONFIG) {
-    for (const { name, server, project } of mcpServersIn(readConfig(claudeConfigPath()))) {
-      add('claude-code', name, server, project);
+    const ccPath = claudeConfigPath();
+    for (const { name, server, project } of mcpServersIn(readConfig(ccPath))) {
+      add('claude-code', name, server, ccPath, project);
     }
     for (const client of discoverMcpClients(home)) {
-      for (const [name, raw] of Object.entries(client.config.mcp)) add(client.runtime, name, raw);
+      for (const [name, raw] of Object.entries(client.config.mcp)) {
+        add(client.runtime, name, raw, client.path);
+      }
     }
   }
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));

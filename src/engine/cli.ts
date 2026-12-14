@@ -25,6 +25,7 @@ import {
   renderApply,
   renderConnect,
   renderDoctor,
+  renderDrift,
   renderRepo,
   renderPlan,
   renderSpec,
@@ -36,7 +37,7 @@ import { runSeed } from './cli/seed.ts';
 import { GRAPH_VIEWS, GROUPS, commandWords, resolveCommand } from './cli/groups.ts';
 import { nearest } from '../shared/nearest.ts';
 import { shellQuote } from '../shared/shell.ts';
-import { shareSnapshot } from './share.ts';
+import { shareJsonSnapshot, shareSnapshot } from './share.ts';
 import {
   discoverCombos,
   analyzeImpact,
@@ -92,7 +93,7 @@ import { roiFor, roiSummary } from './roi.ts';
 import { incidents, resolveIncident } from './incident.ts';
 import { catalogReport, installText } from './catalog.ts';
 import { isReached, recheckCommand } from './vocabulary.ts';
-import { auditFor } from './audit.ts';
+import { auditFor, auditMarkdown } from './audit.ts';
 import {
   addPerson,
   listPeople,
@@ -107,6 +108,7 @@ import {
   rollbackProposal,
 } from './governance.ts';
 import { runDoctor, setupGaps } from './doctor.ts';
+import { driftReport } from './drift.ts';
 import { analyzeRepo } from './repo-inspect.ts';
 import { gateNote } from './wiring.ts';
 import {
@@ -413,7 +415,11 @@ async function runCommand(
       break;
     case 'audit':
       // A window by `--days=N` as everywhere else; the bare number still works.
-      emit(auditFor(db, value('days') ?? arg));
+      if (value('format') === 'md' || value('format') === 'markdown') {
+        emitText(auditMarkdown(db, days()));
+      } else {
+        emit(auditFor(db, value('days') ?? arg));
+      }
       break;
     case 'impact':
       // With no id it crashed on the query's missing parameter, a stack trace
@@ -815,6 +821,10 @@ async function runCommand(
     // Where the graph lives is not obvious once the CLI is installed rather
     // than cloned, and every other component resolves the same path.
     case 'share': {
+      if (flags.has('--json')) {
+        emit(shareJsonSnapshot(db, { redact: flags.has('--redact') }));
+        break;
+      }
       // Written locally, never posted: the file is the product, and where it
       // goes next is the person's decision made outside this tool.
       const out = [...flags].find(f => f.startsWith('--out='))?.slice(6) || 'ambit-map.html';
@@ -856,6 +866,11 @@ async function runCommand(
       emit(runDoctor(db), r => renderDoctor(r, palette));
       break;
     }
+    case 'drift': {
+      const palette = terminalPalette();
+      emit(driftReport(process.env.HOME || '/', process.cwd()), r => renderDrift(r, palette));
+      break;
+    }
     case 'connect': {
       const dryRun = flags.has('--dry-run');
       const force = flags.has('--force');
@@ -877,7 +892,7 @@ async function runCommand(
     case 'repo': {
       const palette = terminalPalette();
       const dir = arg || process.cwd();
-      emit(analyzeRepo(dir), r => renderRepo(r, palette));
+      emit(analyzeRepo(dir, undefined, db), r => renderRepo(r, palette));
       break;
     }
     case 'init-rules': {
@@ -955,6 +970,7 @@ async function runCommand(
  * still under test rather than bypassed.
  */
 const VALUE_FLAGS = new Set([
+  'format',
   'target',
   'by',
   'scope',

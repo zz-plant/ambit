@@ -183,3 +183,74 @@ ${nodeSvg}
     redacted_names: redactedCount,
   };
 }
+
+/**
+ * Redacted, allow-listed JSON snapshot of the capability graph.
+ * Excludes commands, URLs, paths, descriptions, economics, and actor names.
+ */
+export function shareJsonSnapshot(db: Db, opts: { redact?: boolean } = {}) {
+  const caps = db
+    .prepare(
+      `SELECT id, name, domain, category, state, lifecycle, kind FROM capabilities
+       WHERE kind != 'action' ORDER BY domain, name`
+    )
+    .all<
+      Pick<CapabilityRow, 'id' | 'name' | 'domain' | 'category' | 'state' | 'lifecycle' | 'kind'>
+    >();
+  const deps = db
+    .prepare('SELECT from_capability f, to_capability t, is_hard_requisite hard FROM dependencies')
+    .all<{ f: string; t: string; hard: number }>();
+
+  const curatedIds = new Set<string>();
+  try {
+    const tree = JSON.parse(readFileSync(join(ENGINE_DIR, 'techtree.json'), 'utf8'));
+    for (const n of tree.nodes || []) curatedIds.add(`combo:${n.id}`);
+  } catch {
+    /* concrete stack only */
+  }
+
+  let redactedCount = 0;
+  const counters: Record<string, number> = {};
+  const idMap = new Map<string, string>();
+  const nodes = caps.map(c => {
+    let label = c.name;
+    let publicId = c.id;
+    if (c.kind === 'actor') {
+      redactedCount++;
+      label = 'a person';
+      publicId = `actor:${redactedCount}`;
+    } else if (opts.redact && !curatedIds.has(c.id)) {
+      counters[c.category] = (counters[c.category] || 0) + 1;
+      redactedCount++;
+      label = `${c.category || c.kind} ${counters[c.category]}`;
+      publicId = `${c.category || c.kind}:${counters[c.category]}`;
+    }
+    idMap.set(c.id, publicId);
+    return {
+      id: publicId,
+      name: label,
+      kind: c.kind,
+      category: c.category,
+      domain: c.domain,
+      state: c.state,
+      lifecycle: c.lifecycle,
+    };
+  });
+
+  const edges = deps
+    .filter(d => idMap.has(d.f) && idMap.has(d.t))
+    .map(d => ({ from: idMap.get(d.f)!, to: idMap.get(d.t)!, hard: Boolean(d.hard) }));
+
+  const reached = caps.filter(c => (REACHED_STATES as readonly string[]).includes(c.state)).length;
+  const proven = caps.filter(
+    c =>
+      (REACHED_STATES as readonly string[]).includes(c.state) &&
+      (PROVEN as readonly string[]).includes(c.lifecycle)
+  ).length;
+
+  return {
+    summary: { nodes: caps.length, reached, proven, redacted_names: redactedCount },
+    nodes,
+    edges,
+  };
+}

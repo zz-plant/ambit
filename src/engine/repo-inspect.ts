@@ -12,8 +12,10 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { toolServers, type ToolServer } from './weight.ts';
+import { carryById, toolServers, type ToolServer } from './weight.ts';
 import { addCommand, runtimesFound } from './connect.ts';
+import { parseJsonc } from '../shared/opencode.ts';
+import type { Db } from './db.ts';
 
 export interface RepoStack {
   name: string;
@@ -33,9 +35,18 @@ export interface RepoSuperpower {
   action_type: 'add' | 'connect' | 'goal' | 'verify';
 }
 
+export interface RepoActiveScope {
+  global_servers: number;
+  project_servers: string[];
+  shadowed: string[];
+  estimated_tokens?: number;
+  unweighed_servers: number;
+}
+
 export interface RepoReport {
   repo: RepoStack;
   superpowers: RepoSuperpower[];
+  active_scope?: RepoActiveScope;
   summary: string;
 }
 
@@ -184,12 +195,62 @@ function copyFrom(server: ToolServer): string {
 }
 
 /** What the project in `dir` uses, and what to add for it. */
-export function analyzeRepo(dir = process.cwd(), home = process.env.HOME || '/'): RepoReport {
+export function analyzeRepo(
+  dir = process.cwd(),
+  home = process.env.HOME || '/',
+  db?: Db
+): RepoReport {
   const stack = inspectRepoStack(dir);
   const servers = toolServers(home);
   const installedRuntimes = runtimesFound(home).map(r => r.target.runtime);
 
   const superpowers: RepoSuperpower[] = [];
+
+  // Project-level .mcp.json inspection (read as data only).
+  let projectServers: string[] = [];
+  const projMcpPath = join(dir, '.mcp.json');
+  if (existsSync(projMcpPath)) {
+    try {
+      const parsed = parseJsonc(readFileSync(projMcpPath, 'utf8'));
+      const raw = parsed?.mcpServers ?? parsed?.mcp;
+      if (raw && typeof raw === 'object') projectServers = Object.keys(raw).sort();
+    } catch {
+      /* unreadable .mcp.json */
+    }
+  }
+  const enabledGlobal = servers.filter(s => s.enabled);
+  const globalNames = new Set(enabledGlobal.map(s => s.name));
+  const shadowed = projectServers.filter(name => globalNames.has(name));
+  let estimatedTokens: number | undefined;
+  let unweighedServers = enabledGlobal.length;
+  if (db) {
+    try {
+      const carry = carryById(db);
+      let tokens = 0;
+      let weighed = 0;
+      for (const s of enabledGlobal) {
+        const c = carry.get(s.id);
+        if (c) {
+          tokens += c.tokens;
+          weighed++;
+        }
+      }
+      if (weighed > 0) estimatedTokens = tokens;
+      unweighedServers = enabledGlobal.length - weighed;
+    } catch {
+      /* ignore missing table */
+    }
+  }
+  const active_scope: RepoActiveScope | undefined =
+    enabledGlobal.length || projectServers.length
+      ? {
+          global_servers: enabledGlobal.length,
+          project_servers: projectServers,
+          shadowed,
+          ...(estimatedTokens !== undefined ? { estimated_tokens: estimatedTokens } : {}),
+          unweighed_servers: unweighedServers,
+        }
+      : undefined;
 
   // Database tools
   const hasDb = stack.databases.length > 0;
@@ -291,6 +352,7 @@ export function analyzeRepo(dir = process.cwd(), home = process.env.HOME || '/')
   return {
     repo: stack,
     superpowers,
+    ...(active_scope ? { active_scope } : {}),
     summary,
   };
 }
