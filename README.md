@@ -136,7 +136,7 @@ Your agents can query the same local graph over MCP or via an Agent Skill:
 - **OpenCode / Cursor:** `ambit connect opencode` or `ambit connect cursor`
 - **Any Agent Skills client (Codex, Cursor, Gemini CLI, Copilot):** `npx skills add zz-plant/ambit`
 
-`--profile=agent` exposes the ten planning and verification tools in ~4.4 KB of context. See [Connect Ambit to your agent](./docs/connect.md) for Claude Code hooks (`ambit-gate`, `ambit statusline`), OpenCode v1/v2 JSON, Cursor ledger hooks, and `ambit_can`.
+`--profile=agent` exposes the ten planning and verification tools in ~4.4 KB of context. See [the reference](./docs/deep-dive.md#the-full-cli-surface) for Claude Code hooks (`ambit-gate`, `ambit statusline`), OpenCode v1/v2 JSON, Cursor ledger hooks, and `ambit_can`.
 
 ---
 

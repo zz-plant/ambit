@@ -821,13 +821,17 @@ async function runCommand(
     // Where the graph lives is not obvious once the CLI is installed rather
     // than cloned, and every other component resolves the same path.
     case 'share': {
-      if (flags.has('--json')) {
+      // `--json` alone prints the snapshot as JSON. With `--out=` the HTML file
+      // is still written and `--json` only shapes the report, as it does for
+      // every other command, so scripts that name a file keep getting one.
+      const outFlag = [...flags].find(f => f.startsWith('--out='))?.slice(6);
+      if (flags.has('--json') && outFlag === undefined) {
         emit(shareJsonSnapshot(db, { redact: flags.has('--redact') }));
         break;
       }
       // Written locally, never posted: the file is the product, and where it
       // goes next is the person's decision made outside this tool.
-      const out = [...flags].find(f => f.startsWith('--out='))?.slice(6) || 'ambit-map.html';
+      const out = outFlag || 'ambit-map.html';
       const snap = shareSnapshot(db, { redact: flags.has('--redact') });
       writeFileSync(out, snap.html);
       emit({

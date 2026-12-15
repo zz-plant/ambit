@@ -1,12 +1,12 @@
 # FAQ
 
-Ambit reads the MCP and agent configs on a machine into one local map: what the setup can do, which pieces work, and what one more step would open. Terms are defined in [the README](../README.md#the-words-ambit-uses), and `ambit help <term>` looks any of them up from the terminal.
+Ambit reads the MCP and agent configs on a machine into one local map: what the setup can do, which pieces work, and what one more step would open. Terms are defined in [the glossary](https://ambit.kanav.net/docs/glossary/), and `ambit help <term>` looks any of them up from the terminal.
 
 ## Is this for me?
 
 ### How is this different from listing my MCP servers?
 
-A list shows what is configured; Ambit shows what the list adds up to. It records what each capability *needs*, so it can answer the questions a list cannot: what breaks downstream if this credential is revoked, which capability you are one prerequisite away from, and which tools interrupt you most. The [comparison table](../README.md#where-ambit-sits-in-the-stack) in the README places it next to tool-RAG, workflow graphs, and package managers, and [the ideas behind Ambit](./ideas.md) says what in it is new.
+A list shows what is configured; Ambit shows what the list adds up to. It records what each capability *needs*, so it can answer the questions a list cannot: what breaks downstream if this credential is revoked, which capability you are one prerequisite away from, and which tools interrupt you most. [Ambit and MCP gateways](./compare.md#side-by-side) places it next to gateways and the runtime's own permission modes, and [the ideas behind Ambit](./ideas.md) says what in it is new.
 
 ### Do I need Claude Code for this?
 
@@ -93,7 +93,7 @@ Not unless you ask it to. The graph is a local SQLite file (`ambit where` prints
 | The control plane's `exec`, with `AMBIT_ADAPTER=docker` | Nothing by default: the step's container has no network, and the adapter never pulls an image. With `AMBIT_DOCKER_NETWORK=bridge` and a grant for the `network` action on the step's capability, whatever the step's command sends. | Wherever that command reaches, and only then. |
 | `ambit share [--redact]` | Nothing. It writes an HTML file you send yourself. | Your disk. |
 
-Neither notify command sends anything without a topic. An ntfy topic is readable by anyone who knows its name, so pick one you would not guess. The share file is built from an allow-list; [`ambit share`](../README.md#ambit-share--what-may-leave-the-graph-and-what-may-not) in the README says what may enter it. [SECURITY.md](../SECURITY.md) lists the invariants.
+Neither notify command sends anything without a topic. An ntfy topic is readable by anyone who knows its name, so pick one you would not guess. The share file is built from an allow-list: name, kind, category, domain, era, state, lifecycle and edges. Commands, URLs, paths, descriptions and economics cannot enter it, people render as "a person", and `--redact` replaces every name outside the curated model with its category. [SECURITY.md](../SECURITY.md) lists the invariants.
 
 ### What does Ambit store about my machine?
 
@@ -113,7 +113,7 @@ Privately, through [GitHub security advisories](https://github.com/zz-plant/ambi
 
 No. `attention`, `work`, `usage`, `opportunities`, `roi`, and `audit` price the human cost of running your stack, and they read from the session history, Ambit's local record of agent runs, which starts empty. They become useful after a few weeks of recorded runs.
 
-In Claude Code, the `ambit` plugin records each session's tool runs, failures and approval prompts ([Connect it to your agent](../README.md#claude-code) has the install). In OpenCode, copying `plugins/ambit-telemetry.js` into `~/.config/opencode/plugins/` records every tool execution and permission prompt. In Cursor, `ambit connect cursor --ledger` adds a hook that records each conversation's shell commands, MCP calls and failures ([Cursor](../README.md#cursor) says exactly what it writes). Claude Code, Codex, OpenCode and Amp sessions also give their token counts with no plugin, read from the session logs those agents keep, so Time & cost has a token figure from the first `ambit` command after you use one; tool runs and approvals still need a bridge, and other runtimes do not feed the session history yet. [The deep dive](./deep-dive.md#the-session-history) covers it.
+In Claude Code, the `ambit` plugin records each session's tool runs, failures and approval prompts ([Connect it to your agent](../README.md#connect-it-to-your-agent) has the install). In OpenCode, copying `plugins/ambit-telemetry.js` into `~/.config/opencode/plugins/` records every tool execution and permission prompt. In Cursor, `ambit connect cursor --ledger` adds a hook that records each conversation's shell commands, MCP calls and failures (the deep dive says exactly what it writes). Claude Code, Codex, OpenCode and Amp sessions also give their token counts with no plugin, read from the session logs those agents keep, so Time & cost has a token figure from the first `ambit` command after you use one; tool runs and approvals still need a bridge, and other runtimes do not feed the session history yet. [The deep dive](./deep-dive.md#the-session-history) covers it.
 
 ### What is the difference between "reached" and "verified"?
 

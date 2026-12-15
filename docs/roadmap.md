@@ -537,7 +537,7 @@ Attribution must reach the capability grain. Knowing total model spend does not 
 
 The gate §9 describes stays a report until something consults it before acting. The interceptor is one of the three places that do: it sits in front of the tool call, and a call whose prerequisites are missing, whose foundation is failing, or whose caller is not permitted is refused with nothing on the machine changed.
 
-The decision is real. It runs against the actual graph, through the same `canExecute` §9 describes and the same authority table, and it writes the same audit trail. The simulated environment behind it costs so little because the gate never learns what it is gating, which is also why replacing it is not a rewrite. [The README](../README.md#the-control-plane) describes what it does today.
+The decision is real. It runs against the actual graph, through the same `canExecute` §9 describes and the same authority table, and it writes the same audit trail. The simulated environment behind it costs so little because the gate never learns what it is gating, which is also why replacing it is not a rewrite. [The control plane](./control-plane.md) describes what it does today.
 
 Production enforcement requires intercepting live tool calls across real transports. Pre-execution dry-run blast radius simulation (`simulate: true`) computes the cascade over dependent capabilities and combos at risk before execution. During active incidents, an audited emergency override (`break_glass: true` with a mandatory reason) allows privileged execution while recording a `break_glass` work event that carries the reason.
 
