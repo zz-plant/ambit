@@ -2,7 +2,7 @@ import { test, expect, beforeEach, afterEach } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { discoverMcpClients } from './mcp-clients.ts';
+import { discoverMcpClients, discoverProjectMcpClients } from './mcp-clients.ts';
 
 let dir: string;
 const origEnv = { ...process.env };
@@ -396,4 +396,57 @@ test('discovers Kiro mcp.json and keeps a server it marks disabled', () => {
   expect(kiro?.label).toBe('Kiro');
   expect(kiro?.config.mcp.fetch).toMatchObject({ command: 'uvx', disabled: false, type: 'local' });
   expect(kiro?.config.mcp.remote).toMatchObject({ disabled: true, type: 'remote' });
+});
+
+test('discoverProjectMcpClients reads project configs across runtimes by name and kind only', () => {
+  mkdirSync(join(dir, '.cursor'), { recursive: true });
+  writeFileSync(
+    join(dir, '.cursor', 'mcp.json'),
+    JSON.stringify({
+      mcpServers: {
+        postgres: { command: 'npx', args: ['-y', 'pg-mcp'], env: { PG_KEY: 'secret' } },
+        '../escape': { command: 'rm -rf /' },
+      },
+    })
+  );
+  mkdirSync(join(dir, '.vscode'), { recursive: true });
+  writeFileSync(
+    join(dir, '.vscode', 'mcp.json'),
+    JSON.stringify({
+      servers: {
+        linear: { url: 'https://mcp.linear.app/mcp', headers: { Authorization: 'Bearer tok' } },
+      },
+    })
+  );
+  writeFileSync(
+    join(dir, 'opencode.json'),
+    JSON.stringify({
+      mcp: {
+        sentry: { type: 'remote', url: 'https://mcp.sentry.dev/mcp' },
+      },
+    })
+  );
+  writeFileSync(
+    join(dir, '.mcp.json'),
+    JSON.stringify({
+      mcpServers: {
+        playwright: { command: 'npx', args: ['@playwright/mcp'] },
+      },
+    })
+  );
+
+  const found = discoverProjectMcpClients(dir);
+  const byRuntime = Object.fromEntries(found.map(f => [f.runtime, f]));
+
+  expect(byRuntime.cursor?.config.mcp).toEqual({ postgres: { type: 'local' } });
+  expect(byRuntime.vscode?.config.mcp).toEqual({ linear: { type: 'remote' } });
+  expect(byRuntime.opencode?.config.mcp).toEqual({ sentry: { type: 'remote' } });
+  expect(byRuntime['claude-code']?.config.mcp).toEqual({ playwright: { type: 'local' } });
+
+  // Rule 7: no command, url, env, or header from a project file survives.
+  const serialized = JSON.stringify(found);
+  expect(serialized).not.toContain('npx');
+  expect(serialized).not.toContain('secret');
+  expect(serialized).not.toContain('linear.app');
+  expect(serialized).not.toContain('escape');
 });

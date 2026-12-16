@@ -43,7 +43,7 @@ ambit credentials          # what revoking each declared credential would end
 
 Two of the answers need something from you first:
 
-- **Shared credentials are declared, never inferred.** Ambit cannot see that three servers present one token until a `credentials` block in the config names them ([the shape](./deep-dive.md#what-a-node-is)). Until then `ambit credentials` says none are declared, and three providers behind one token read as three providers.
+- **Shared credentials are declared, never inferred.** The graph counts a shared credential once a `credentials` block in your config names it ([the shape](./deep-dive.md#what-a-node-is)). Before you declare any, `ambit credentials` scans your MCP configs for credential env-var names referenced by more than one server (never reading secret values) and prints a ready-to-paste `credentials` block to confirm.
 - **"Already broken" needs a check that ran.** A capability counts as failing only when its last check failed. `ambit verify` runs the declared ones, and `ambit verify --mcp --remote` checks each server itself: a local one is started and asked for its tools, and a remote one is sent a request with no sign-in. A server that was never checked reads as reached and unverified, and a remote one that asks for a sign-in stays unverified, since your runtime's own sign-in is never sent.
 
 ## Seeing it on the map

@@ -45,8 +45,12 @@ src/engine/techtree.json   The curated tree itself: authored content, the same f
                            and 9 (Product, Operations) are what running a product needs; Launch
                            Ready is a capstone (`detect.requires_met`), reached by its steps
 src/engine/mcp-clients.ts  Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code,
-                           Continue, Zed, VS Code, Copilot CLI, Amp, Goose and Kiro config readers:
-                           every runtime besides OpenCode and Claude Code
+                           Continue, Zed, VS Code, Copilot CLI, Amp, Goose and Kiro config readers,
+                           plus `discoverProjectMcpClients` for project-level MCP files in `cwd`
+                           (server name and kind only, never commands or URLs, per rule 7)
+src/engine/credential-hints.ts  Scans user-level MCP configs for credential env-var names shared
+                           by 2+ servers (never secret values) so `ambit credentials` can suggest
+                           a `credentials` block without auto-inserting inferred nodes
 src/engine/claude-code.ts  Reads a Claude Code install into the shape seedFromConfig accepts:
                            ~/.claude.json, the servers and skills of each plugin the settings
                            turn on, and each known project's committed `.mcp.json`, by name and

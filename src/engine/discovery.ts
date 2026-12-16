@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { configDefault } from './paths.ts';
 import { claudeCodeSeedInput, readClaudeCode } from './claude-code.ts';
 import { localModelStores } from './local-models.ts';
-import { discoverMcpClients } from './mcp-clients.ts';
+import { discoverMcpClients, discoverProjectMcpClients } from './mcp-clients.ts';
 import {
   mcpEntries,
   normalizeOpencode,
@@ -227,8 +227,39 @@ function seedEverySource(db: Db, mappingOverride?: string) {
     });
   }
   if (!explicit) {
+    const projectSeeds = discoverProjectMcpClients();
+    const projectByRuntime = new Map<string, Record<string, unknown>>();
+    for (const proj of projectSeeds) {
+      projectByRuntime.set(proj.runtime, {
+        ...(projectByRuntime.get(proj.runtime) || {}),
+        ...proj.config.mcp,
+      });
+    }
+
+    // If a project opencode.json exists alongside a user opencode config, merge
+    // its server names (name + kind only) into a temporary seed copy so the
+    // single OpenCode pass sees both without mutating the user's file.
+    const projectOpencode = projectByRuntime.get('opencode');
+    if (projectOpencode && sources.length > 0 && sources[0].runtime === 'opencode') {
+      const merged = readAgentConfig(sources[0].path);
+      merged.mcp = { ...projectOpencode, ...(merged.mcp || {}) };
+      const tmp = join(tmpdir(), `ambit-opencode-project-seed-${process.pid}.json`);
+      writeFileSync(tmp, JSON.stringify(merged));
+      sources[0].path = tmp;
+      sources[0].servers = Object.keys(merged.mcp);
+      sources[0].temporary = true;
+      projectByRuntime.delete('opencode');
+    }
+
     const fragment = readClaudeCode();
     if (fragment) {
+      const projectClaude = projectByRuntime.get('claude-code');
+      if (projectClaude) {
+        for (const [name, def] of Object.entries<any>(projectClaude)) {
+          if (!fragment.mcp[name]) fragment.mcp[name] = { type: def.type, enabled: true };
+        }
+        projectByRuntime.delete('claude-code');
+      }
       const { config, mapping } = claudeCodeSeedInput(fragment);
       const tmp = join(tmpdir(), `ambit-claude-code-seed-${process.pid}.json`);
       writeFileSync(tmp, JSON.stringify(config));
@@ -242,6 +273,11 @@ function seedEverySource(db: Db, mappingOverride?: string) {
       });
     }
     for (const client of discoverMcpClients()) {
+      const projectExtra = projectByRuntime.get(client.runtime);
+      if (projectExtra) {
+        client.config.mcp = { ...projectExtra, ...client.config.mcp };
+        projectByRuntime.delete(client.runtime);
+      }
       const tmp = join(tmpdir(), `ambit-${client.runtime}-seed-${process.pid}.json`);
       writeFileSync(tmp, JSON.stringify(client.config));
       sources.push({
@@ -250,6 +286,21 @@ function seedEverySource(db: Db, mappingOverride?: string) {
         path: tmp,
         servers: Object.keys(client.config.mcp),
         mapping: JSON.stringify(client.mapping),
+        temporary: true,
+      });
+    }
+    // Project-level configs for runtimes that had no user-level config file.
+    for (const proj of projectSeeds) {
+      if (!projectByRuntime.has(proj.runtime)) continue;
+      projectByRuntime.delete(proj.runtime);
+      const tmp = join(tmpdir(), `ambit-${proj.runtime}-project-seed-${process.pid}.json`);
+      writeFileSync(tmp, JSON.stringify(proj.config));
+      sources.push({
+        runtime: proj.runtime,
+        label: proj.label,
+        path: tmp,
+        servers: Object.keys(proj.config.mcp),
+        mapping: JSON.stringify(proj.mapping),
         temporary: true,
       });
     }
