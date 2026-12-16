@@ -9,7 +9,7 @@ Ambit reads the MCP configs of Claude Code (and its plugins), Codex CLI, Cursor,
 
 ## Before you run anything, tell the user what it touches
 
-Ambit reads local agent configs and session token logs (Claude Code, Codex, OpenCode, Amp) and writes only its own SQLite file (`~/.local/share/ambit/graph.db`). It changes no agent config without an explicit local approval, and sends nothing over the network unless a command asks for it (no telemetry). Deleting that file undoes it.
+Ambit reads local agent configs and session token logs (Claude Code, Codex, OpenCode, Amp) and writes only its own SQLite file (`~/.local/share/ambit/graph.db`). It changes no agent config without an explicit local approval, and sends nothing on its own (no telemetry). Deleting that file undoes it.
 
 If `ambit` is not on `PATH`, run `npx -y ambit-cli <command>` (Node 22.18+). Do not install it globally without the user's go-ahead.
 
