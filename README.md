@@ -112,7 +112,7 @@ Run `ambit help` for the first-session commands, `ambit help <command>` for flag
 
 ### What it reads
 
-Ambit reads the MCP configs of **OpenCode, Claude Code** (including enabled plugins and project `.mcp.json`), **Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code, Continue, Zed, VS Code, Copilot CLI, Amp, Goose, and Kiro**; skill directories (`~/.agents/skills`, `~/.opencode/skills`, `~/.config/opencode/skills`); and local models on disk for **Ollama** and **LM Studio**. See [Where each AI agent keeps its MCP config](./docs/mcp-config-locations.md) for every path.
+Ambit reads the user-level MCP configs of **OpenCode, Claude Code** (including enabled plugins), **Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code, Continue, Zed, VS Code, Copilot CLI, Amp, Goose, and Kiro**; project-level MCP files in your current directory (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`, read by server name and kind only); skill directories (`~/.agents/skills`, `~/.opencode/skills`, `~/.config/opencode/skills`); and local models on disk for **Ollama** and **LM Studio**. See [Where each AI agent keeps its MCP config](./docs/mcp-config-locations.md) for every path.
 
 It writes only to its own local SQLite file (`~/.local/share/ambit/graph.db` for an installed copy). It modifies no agent config unless you explicitly approve and run `ambit apply`. Deleting that database removes everything Ambit recorded.
 

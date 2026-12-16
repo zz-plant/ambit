@@ -6,7 +6,7 @@ An audit of an agent's MCP servers answers four questions: which servers are dec
 
 Servers are declared per runtime and sometimes per project, in files with different names, keys and formats. [Where each AI agent keeps its MCP config](./mcp-config-locations.md) lists them. A server can be declared in more than one, on in one project and off in another, or left in a file for a runtime you no longer use.
 
-[Ambit](./README.md) reads every runtime's user-level file into one local graph, with the servers each enabled Claude Code plugin brings and, by name, the servers each project Claude Code knows commits in its `.mcp.json`. It does not read other runtimes' project files, such as `.cursor/mcp.json`, yet, so check those by hand in each repository you audit.
+[Ambit](./README.md) reads every runtime's user-level file into one local graph, the servers each enabled Claude Code plugin brings, and the project-level MCP files in your current repository (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`) by server name and kind only.
 
 ```bash
 npx ambit-cli              # reads every runtime's user-level config on this machine
@@ -44,7 +44,7 @@ The map's **Authority** lens draws the same answer on every reached node. The an
 
 `ambit authority` also lists Claude Code's own permission rules, each beside what Ambit's gate would answer for the call it names, and says which one holds where they disagree.
 
-`ambit credentials` knows only the credentials a `credentials` block in the config declares; Ambit does not infer which servers share a token. Until you write one, it says none are declared.
+`ambit credentials` tracks credentials you declare in a `credentials` block; when none are declared yet, it scans your MCP configs for credential env-var names referenced by more than one server (never reading secret values) and prints a ready-to-paste `credentials` block to confirm.
 
 ## 4. Find what was used and never declared
 
@@ -65,7 +65,7 @@ Ambit does not read a server's tool descriptions for prompt injection, tool pois
 
 ## Keeping it current
 
-An audit is a snapshot. `ambit briefing` is the standing version. It is what an agent is told when it connects over MCP, before its first tool call, including what is broken and what waits on a person. Registering Ambit as an MCP server puts that briefing in front of every session, so the agent works from the audit and not from its own assumptions.
+An audit is a snapshot. `ambit briefing` is the standing version: what an agent is told when it connects over MCP, before its first tool call, including what is broken and what waits on a person. See [Connect to your agent](./connect.md) to register Ambit as an MCP server or Agent Skill so sessions start from the audit instead of guessing.
 
 The graph is a local SQLite file, and there is no telemetry. A declared check is a command and can reach the network; [the FAQ](./faq.md#does-anything-leave-my-machine) lists every command that can.
 

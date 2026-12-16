@@ -1,11 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseJsonc } from '../shared/opencode.ts';
+import { mcpEntries, parseJsonc } from '../shared/opencode.ts';
 import { RUNTIME_MODEL } from '../shared/runtimes.ts';
 import { defaultMapping } from './seed/writers.ts';
 
 export interface McpClientSeed {
   runtime:
+    | 'claude-code'
+    | 'opencode'
     | 'cursor'
     | 'windsurf'
     | 'gemini-cli'
@@ -496,6 +498,117 @@ export function discoverMcpClients(home = process.env.HOME || '/'): McpClientSee
       mapping: defaultMapping({
         runtime: client.runtime,
         only: hosted ? ['mcp', 'provider'] : ['mcp'],
+        skillDirs: [],
+      }),
+    });
+  }
+  return found;
+}
+
+/** A project-file server name must be a plain identifier (no path separators or control chars). */
+const PLAIN_SERVER_NAME = /^[A-Za-z0-9._:@/-]{1,80}$/;
+
+function readOpencodeProject(raw: string): Record<string, unknown> | null {
+  try {
+    const { bag } = mcpEntries(parseJsonc(raw));
+    return bag && typeof bag === 'object' ? (bag as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+const PROJECT_CLIENTS: readonly {
+  runtime: McpClientSeed['runtime'];
+  label: string;
+  files: string[];
+  read: (raw: string) => Record<string, unknown> | null;
+}[] = [
+  {
+    runtime: 'claude-code',
+    label: 'Claude Code (project)',
+    files: ['.mcp.json'],
+    read: readMcpServersJson,
+  },
+  {
+    runtime: 'cursor',
+    label: 'Cursor (project)',
+    files: [join('.cursor', 'mcp.json')],
+    read: readMcpServersJson,
+  },
+  {
+    runtime: 'vscode',
+    label: 'VS Code (project)',
+    files: [join('.vscode', 'mcp.json')],
+    read: serversUnder('servers'),
+  },
+  {
+    runtime: 'gemini-cli',
+    label: 'Gemini CLI (project)',
+    files: [join('.gemini', 'settings.json')],
+    read: readMcpServersJson,
+  },
+  {
+    runtime: 'opencode',
+    label: 'OpenCode (project)',
+    files: ['opencode.json', 'opencode.jsonc'],
+    read: readOpencodeProject,
+  },
+  {
+    runtime: 'amp',
+    label: 'Amp (project)',
+    files: [join('.amp', 'settings.json')],
+    read: serversUnder('amp.mcpServers'),
+  },
+  {
+    runtime: 'kiro',
+    label: 'Kiro (project)',
+    files: [join('.kiro', 'settings', 'mcp.json')],
+    read: readMcpServersJson,
+  },
+];
+
+/**
+ * Project-level MCP configs in `cwd`, read by server name and kind only.
+ *
+ * A committed project file travelled from another machine, so commands, args,
+ * URLs, env and headers are never kept (AGENTS.md rule 7).
+ */
+export function discoverProjectMcpClients(cwd = process.cwd()): McpClientSeed[] {
+  const found: McpClientSeed[] = [];
+  for (const client of PROJECT_CLIENTS) {
+    const path = client.files.map(f => join(cwd, f)).find(p => existsSync(p));
+    if (!path) continue;
+    let servers: Record<string, unknown> | null = null;
+    try {
+      servers = client.read(readFileSync(path, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!servers) continue;
+
+    const mcp: Record<string, unknown> = {};
+    for (const [name, server] of Object.entries<any>(servers)) {
+      if (!PLAIN_SERVER_NAME.test(name) || name.includes('..')) continue;
+      const remote = Boolean(
+        server?.url ||
+          server?.serverUrl ||
+          server?.httpUrl ||
+          server?.type === 'http' ||
+          server?.type === 'sse' ||
+          server?.type === 'remote'
+      );
+      mcp[name] = { type: remote ? 'remote' : 'local' };
+    }
+    if (Object.keys(mcp).length === 0) continue;
+
+    found.push({
+      runtime: client.runtime,
+      label: client.label,
+      path,
+      config: { mcp },
+      mapping: defaultMapping({
+        runtime: client.runtime,
+        only: ['mcp'],
         skillDirs: [],
       }),
     });

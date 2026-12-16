@@ -1,12 +1,12 @@
 # FAQ
 
-Ambit reads the MCP and agent configs on a machine into one local map: what the setup can do, which pieces work, and what one more step would open. Terms are defined in [the glossary](https://ambit.kanav.net/docs/glossary/), and `ambit help <term>` looks any of them up from the terminal.
+Ambit reads the MCP and agent configs on a machine into one local map: what the setup can do, which pieces work, and what one more step would open. Terms are defined in the [Glossary](https://ambit.kanav.net/docs/glossary/), and `ambit help <term>` looks any of them up from the terminal.
 
 ## Is this for me?
 
 ### How is this different from listing my MCP servers?
 
-A list shows what is configured; Ambit shows what the list adds up to. It records what each capability *needs*, so it can answer the questions a list cannot: what breaks downstream if this credential is revoked, which capability you are one prerequisite away from, and which tools interrupt you most. [Ambit and MCP gateways](./compare.md#side-by-side) places it next to gateways and the runtime's own permission modes, and [the ideas behind Ambit](./ideas.md) says what in it is new.
+A list shows what is configured in one file; Ambit reads all 16 runtimes into one local graph and separates **configured**, **working**, and **allowed**. Because it tracks dependencies and health checks, it answers questions a list cannot: which configured servers actually answer right now, what breaks downstream if a server or API key is revoked, and what one addition would unlock. [Ambit and MCP gateways](./compare.md) places it next to gateways and neighbouring tools, and [the ideas behind Ambit](./ideas.md) explains the model.
 
 ### Do I need Claude Code for this?
 
@@ -24,17 +24,11 @@ No. Claude Code's own rules and permission mode decide what runs without asking.
 
 Partly. Ambit reads the token counts in the session logs Claude Code, Codex, OpenCode and Amp keep, and Time & cost shows them per model, priced where you declared a price. It does not follow a plan's five-hour windows or show what is left of a limit; [ccusage](https://github.com/ryoppippi/ccusage) and the tools around it do that as their whole job.
 
-### I use Jev. Where does it fit?
-
-Ambit maps TypeSafe's Jev as **Typed Judgment**, in the Model Access era (a column of the map), and finds it however it arrives: as one of its MCP servers, as TypeSafe listed as a provider, or as an open clone that serves the same API. Cloudflare's Clef models answer in the same shape and are mapped the same way. A clone such as Kev or LitJev running on your own hardware also reaches **Local Typed Judgment** in the Sovereignty era. The difference matters because the hosted API may keep requests for a while unless you have a zero-retention agreement, and a local clone keeps the state it judges on your machine. `ambit verify combo:local-typed-judgment` asks the clone one trivial question on this machine and records whether it answered; it never contacts the hosted API. A clone can also route goals the tree's words do not cover: `ambit goal "triage incoming bug reports" --judge` puts the sentence to it as a Choice over the tree, and prints the likeliest capability with its probability as a suggestion. It writes nothing.
-
-Use Jev to decide what to try, and `ambit_can` to decide whether it may run. Jev returns a probability, and text inside the state it reads can move that probability. In one published test, injected text dropped Jev's probability of blocking `rm -rf ~/.ssh` from 0.76 to 0.48. Ambit's answer to whether an action may run comes from a grant a person set, so nothing an agent reads can widen it.
-
 ## MCP servers
 
 ### How do I list every MCP server I have?
 
-Run `ambit status`: it reads every runtime's config at once and names each server, whether it passes its check, and the next step. That includes the servers that came with a Claude Code plugin you turned on, which are not in any file you edited, and, by name, the servers a project commits in its `.mcp.json`. Without Ambit, read each file by hand; [Where each AI agent keeps its MCP config](./mcp-config-locations.md) has the path and key for all sixteen.
+Run `ambit status`: it reads every runtime's user-level config at once, plus enabled Claude Code plugins and project-level MCP files in your current working directory (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`, by server name and kind only). Without Ambit, read each file by hand; [Where each AI agent keeps its MCP config](./mcp-config-locations.md) has the path and key for all sixteen.
 
 ### Why isn't my MCP server working, or not showing up?
 
@@ -93,7 +87,7 @@ Not unless you ask it to. The graph is a local SQLite file (`ambit where` prints
 | The control plane's `exec`, with `AMBIT_ADAPTER=docker` | Nothing by default: the step's container has no network, and the adapter never pulls an image. With `AMBIT_DOCKER_NETWORK=bridge` and a grant for the `network` action on the step's capability, whatever the step's command sends. | Wherever that command reaches, and only then. |
 | `ambit share [--redact]` | Nothing. It writes an HTML file you send yourself. | Your disk. |
 
-Neither notify command sends anything without a topic. An ntfy topic is readable by anyone who knows its name, so pick one you would not guess. The share file is built from an allow-list: name, kind, category, domain, era, state, lifecycle and edges. Commands, URLs, paths, descriptions and economics cannot enter it, people render as "a person", and `--redact` replaces every name outside the curated model with its category. [SECURITY.md](../SECURITY.md) lists the invariants.
+Neither notify command sends anything without a topic. An ntfy topic is readable by anyone who knows its name, so pick one you would not guess. The share file is built from an allow-list (names, states, and edges only; no paths, commands, URLs, or credentials), and `ambit share --redact` replaces non-curated names with their category. [SECURITY.md](../SECURITY.md) lists the invariants.
 
 ### What does Ambit store about my machine?
 
@@ -113,11 +107,15 @@ Privately, through [GitHub security advisories](https://github.com/zz-plant/ambi
 
 No. `attention`, `work`, `usage`, `opportunities`, `roi`, and `audit` price the human cost of running your stack, and they read from the session history, Ambit's local record of agent runs, which starts empty. They become useful after a few weeks of recorded runs.
 
-In Claude Code, the `ambit` plugin records each session's tool runs, failures and approval prompts ([Connect it to your agent](../README.md#connect-it-to-your-agent) has the install). In OpenCode, copying `plugins/ambit-telemetry.js` into `~/.config/opencode/plugins/` records every tool execution and permission prompt. In Cursor, `ambit connect cursor --ledger` adds a hook that records each conversation's shell commands, MCP calls and failures (the deep dive says exactly what it writes). Claude Code, Codex, OpenCode and Amp sessions also give their token counts with no plugin, read from the session logs those agents keep, so Time & cost has a token figure from the first `ambit` command after you use one; tool runs and approvals still need a bridge, and other runtimes do not feed the session history yet. [The deep dive](./deep-dive.md#the-session-history) covers it.
+In Claude Code, the `ambit` plugin records each session's tool runs, failures and approval prompts ([Connect to your agent](./connect.md#claude-code) has the install). In OpenCode, copying `plugins/ambit-telemetry.js` into `~/.config/opencode/plugins/` records every tool execution and permission prompt. In Cursor, `ambit connect cursor --ledger` adds a hook that records each conversation's shell commands, MCP calls and failures ([Cursor](./connect.md#cursor) says exactly what it writes). Claude Code, Codex, OpenCode and Amp sessions also give their token counts with no plugin, read from the session logs those agents keep, so Time & cost has a token figure from the first `ambit` command after you use one; tool runs and approvals still need a bridge, and other runtimes do not feed the session history yet. [The deep dive](./deep-dive.md#the-session-history) covers it.
 
 ### What is the difference between "reached" and "verified"?
 
 Reached is structural: something in your config provides the capability, and its prerequisites are met. Verified is evidence: its declared check ran and passed. Allowed is a third fact: a capability can be reached and verified and still ask before it runs. The database calls the first two `state` and `lifecycle`, and authority answers the third. A capability no check has run on is reached and unverified, and still counts. One whose last check failed is `broken` while still reached, and every availability decision leaves it out until the check passes again. One pass brings it back as `degraded`, which reads as recovering. It is usable, and unverified until its last five runs pass. `ambit verify` runs the checks, and `ambit incidents` is the check of each device and service your infrastructure manifest names; `ambit status` reports verified, unverified, and failing counts, and `ambit authority` says what may run without asking. The README section [Configured is not working](../README.md#configured-is-not-working) is the longer argument.
+
+### I use Jev. Where does it fit?
+
+Ambit maps TypeSafe's Jev as **Typed Judgment**, in the Model Access era, and finds it as an MCP server, as a TypeSafe provider, or as a local clone (such as Kev or LitJev, which also reaches **Local Typed Judgment**). Cloudflare's Clef models are mapped the same way. `ambit verify combo:local-typed-judgment` checks a local clone on loopback without contacting the hosted API, and `ambit goal "<sentence>" --judge` can route goals that do not match the tree's phrases. Use Jev to decide what to try, and `ambit_can` to decide whether it may run; Ambit's grants come from rules a person set, not model probabilities. See [Ambit and Jev](./jev.md) for the full details.
 
 ## Something else?
 

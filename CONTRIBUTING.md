@@ -65,7 +65,7 @@ Ambit is in [focused mode](./AGENTS.md#focused-mode-since-2026-11-10), which say
 - **A declared check.** Every node in `src/engine/techtree.json` carries a `detect` block of regexes matched against the ids of what a seed found. A match says something on the machine supplies the capability, which is not the same as the capability working. What closes that gap is `verify`, one field holding a command and a timeout. Most nodes have none yet, among them Issue Tracking and every node in the Product and Operations eras, which name hosted services a check cannot reach without an account. A check that passes turns "configured" into "working" for everyone who has that tool, and turning the first kind of evidence into the second is the most valuable contribution here.
 - **A README block that drifted.** The console examples are captured by `npm run docs:examples`, and CI fails when they no longer match. If a command's output moved and the README did not, re-capture and send the diff.
 
-The nine eras and their dependencies are curated and encode opinions that deserve argument — whether a capability is real, what it genuinely requires, which era it belongs to. Open a [capability-model issue](https://github.com/zz-plant/ambit/issues/new?template=capability-model.md) rather than a PR if the change is a judgment call.
+The nine eras and their dependencies are curated and encode opinions that deserve argument: whether a capability is real, what it genuinely requires, and which era it belongs to. Open a [capability-model issue](https://github.com/zz-plant/ambit/issues/new?template=capability-model.md) instead of a PR if the change is a judgment call.
 
 ## Sending it
 

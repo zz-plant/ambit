@@ -81,6 +81,14 @@ export const PAGES: Page[] = [
     card: 'Map what your AI agent setup can do, in one command',
   },
   {
+    src: 'docs/connect.md',
+    slug: 'connect',
+    title: 'Connect Ambit to Claude Code, OpenCode, Cursor, or Agent Skills',
+    description:
+      'Register Ambit as an MCP server, install the Claude Code plugin or hooks, add the status line, or connect OpenCode, Cursor, and Agent Skills.',
+    card: 'Connect Claude Code, OpenCode, Cursor, or any Agent Skills client',
+  },
+  {
     src: 'docs/faq.md',
     slug: 'faq',
     title: 'Ambit FAQ: MCP servers, agent permissions, and what stays local',

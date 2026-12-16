@@ -5,9 +5,10 @@
  * of failure a naive count would miss — two providers presenting one key are
  * not redundancy, and that is exactly the case a count calls safe.
  */
+import { usable } from '../assurance.ts';
+import { discoverSharedCredentialHints } from '../credential-hints.ts';
 import type { Db } from '../db.ts';
 import { PROVISION_EDGES } from '../ontology.ts';
-import { usable } from '../assurance.ts';
 import { PROVEN_SQL, REACHED_SQL } from '../vocabulary.ts';
 import type { CapabilityRow } from '../rows.ts';
 
@@ -412,8 +413,20 @@ function credentialReport(db: Db) {
     )
     .all<Pick<CapabilityRow, 'id' | 'name' | 'description'>>();
   if (creds.length === 0) {
+    let hints: ReturnType<typeof discoverSharedCredentialHints> | null = null;
+    try {
+      hints = discoverSharedCredentialHints();
+    } catch {
+      hints = null;
+    }
     return {
       note: 'No credentials declared. Add a `credentials` block naming which providers share one.',
+      ...(hints && hints.shared.length > 0
+        ? {
+            possible_shared_env_vars: hints.shared,
+            suggested_credentials_block: { credentials: hints.suggested_credentials_block },
+          }
+        : {}),
     };
   }
   const context = {

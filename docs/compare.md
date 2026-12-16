@@ -16,14 +16,14 @@ Before any gateway, the runtime decides. Claude Code's permission rules and mode
 
 ## Ambit
 
-Ambit works beside the agent and does not need to be on the call path. It reads the configs of Claude Code and its plugins, Cursor, OpenCode, Windsurf, Gemini CLI, Claude Desktop, Codex CLI and others into one local graph, and answers questions about the setup as a whole:
+Ambit works beside the agent and does not need to be on the call path. It reads the configs of Claude Code (and its plugins), Cursor, Codex CLI, OpenCode, Windsurf, Gemini CLI, Claude Desktop, and nine other runtimes into one local SQLite graph, and answers four practical questions:
 
-- **What can this setup do?** Capabilities are composed: version control plus a review agent is a review loop. Ambit maps what the servers, models, skills and commands add up to, against a curated tree of what agent setups grow into.
-- **Does it work?** A capability with a declared check is verified or failing, and a failing one is left out of every plan and permission decision until it passes. `ambit verify --mcp --remote` asks each server, local or remote, whether it answers.
-- **What breaks if one piece goes?** [The blast radius](./mcp-outage.md) of a server, model or credential: what would stop, and what would only lose one of its providers.
-- **What should change next, and was it worth it?** Ranked by what has actually blocked work, drafted as a proposal a person approves, and, once the session history (Ambit's local record of agent runs) holds a few weeks of them, measured against the hours it was forecast to save.
+- **What is configured across my editors?** Every MCP server, skill, and local model in one inventory, deduplicated across runtimes and mapped onto what the pieces add up to.
+- **Does it actually work?** A capability with a declared check is verified or failing, and a failing one is left out of every plan and permission decision until it passes. `ambit verify --mcp --remote` probes each local or remote server directly.
+- **What breaks if one piece goes away?** [The blast radius](./mcp-outage.md) of a server, model, or shared credential: what stops, and what survives through another provider.
+- **What should I add next?** Ranked by repo dependencies (`ambit repo`), missing prerequisites (`ambit goal`), or recurring blocks (`ambit next`).
 
-Ambit has a gate too, and it is the guardrail, not the center. `ambit can` returns ALLOW, CONFIRM or DENY for an action, approvals are signed artifacts the executor verifies, and a grant narrows itself on one failing check. Two parts sit on the call path when you route calls through them: [the control plane](./control-plane.md), a reference implementation kept as it is, and in Claude Code the `ambit gate` hook, which answers every tool call and can only deny or ask, never allow. The center is the map and the session history.
+Ambit also has an opt-in brake (`ambit gate` for Claude Code, which can only deny or ask, never allow) and a frozen reference [control plane](./control-plane.md), but the core tool is the local inventory, health checks, and dependency map.
 
 ## Side by side
 

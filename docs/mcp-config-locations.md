@@ -29,7 +29,7 @@ VS Code's `globalStorage` directory is `~/Library/Application Support/Code/User/
 
 ## Project files
 
-Each is read only when the runtime works in that repository, and is usually checked in with it. Ambit reads Claude Code's, for the projects `~/.claude.json` names, by server name and kind alone; it reads none of the others yet, so a server declared only in one of them does not reach its graph.
+Each is read only when the runtime works in that repository, and is usually checked in with it. Ambit reads all seven project files in your current working directory (and Claude Code's `.mcp.json` for projects `~/.claude.json` names) by server name and kind only, never keeping commands, URLs, or credentials.
 
 | Runtime | Project file | Where the servers are |
 | :--- | :--- | :--- |
@@ -63,7 +63,7 @@ One JSON file with a top-level `mcpServers` object. The macOS path is under `~/L
 
 ## Cursor
 
-`~/.cursor/mcp.json`, with `mcpServers` at the top, for servers in every project. A project can add its own in `.cursor/mcp.json`, in the same shape, which Ambit does not read. `CURSOR_MCP_CONFIG` overrides the global path for Ambit.
+`~/.cursor/mcp.json`, with `mcpServers` at the top, for servers in every project. A project can add its own in `.cursor/mcp.json`, in the same shape; Ambit reads it in your current working directory by server name and kind only, never keeping commands or URLs. `CURSOR_MCP_CONFIG` overrides the global path for Ambit.
 
 ## Windsurf
 
@@ -71,7 +71,7 @@ One JSON file with a top-level `mcpServers` object. The macOS path is under `~/L
 
 ## Gemini CLI
 
-`~/.gemini/settings.json`. The servers are under `mcpServers`, beside Gemini CLI's other settings. A project's `.gemini/settings.json` can declare more, in the same shape, and Ambit does not read it. `GEMINI_MCP_CONFIG` overrides the global path for Ambit.
+`~/.gemini/settings.json`. The servers are under `mcpServers`, beside Gemini CLI's other settings. A project's `.gemini/settings.json` can declare more, in the same shape; Ambit reads it in your current working directory by server name and kind only. `GEMINI_MCP_CONFIG` overrides the global path for Ambit.
 
 ## Codex CLI
 
@@ -89,7 +89,7 @@ args = ["-y", "@modelcontextprotocol/server-github"]
 
 `~/.config/opencode/opencode.json`, or `opencode.jsonc` when that is the one present. Servers are under `mcp`, and each can carry `enabled: false` to stay declared and off. OpenCode is the format Ambit's own config switch writes, and `OPENCODE_CONFIG` points Ambit at a different file.
 
-OpenCode also reads an `opencode.json` at a project's root. Ambit does not put its servers on the graph; the **Environment** section of My Setup reads the project configs of repositories under `REPO_PATH` and says how far each has drifted from the global one.
+OpenCode also reads an `opencode.json` (or `opencode.jsonc`) at a project's root. Ambit reads it in your current working directory by server name and kind only, and the **Environment** section of My Setup compares project configs under `REPO_PATH` against the global one.
 
 ## Cline and Roo Code
 
@@ -105,7 +105,7 @@ Zed's `settings.json`, under `context_servers`. Linux keeps it in `~/.config/zed
 
 ## VS Code
 
-VS Code's user-level `mcp.json`, under `servers`. Linux keeps it in `~/.config/Code/User/mcp.json`, macOS in `~/Library/Application Support/Code/User/mcp.json`. A workspace can carry its own in `.vscode/mcp.json`, in the same shape, which Ambit does not read. `VSCODE_MCP_CONFIG` overrides the user-level path for Ambit.
+VS Code's user-level `mcp.json`, under `servers`. Linux keeps it in `~/.config/Code/User/mcp.json`, macOS in `~/Library/Application Support/Code/User/mcp.json`. A workspace can carry its own in `.vscode/mcp.json`, in the same shape; Ambit reads it in your current working directory by server name and kind only. `VSCODE_MCP_CONFIG` overrides the user-level path for Ambit.
 
 ## Copilot CLI
 
@@ -113,7 +113,7 @@ GitHub Copilot CLI keeps `~/.copilot/mcp-config.json`, with `mcpServers` at the 
 
 ## Amp
 
-Amp's user settings, `~/.config/amp/settings.json` or `settings.jsonc`. The servers are under `"amp.mcpServers"`, which is one key with a dot in its name, like the settings beside it. Each is a `command` and `args`, or a `url` and `headers`. A workspace can declare more in `.amp/settings.json`, which Ambit does not read. `AMP_MCP_CONFIG` overrides the user-level path for Ambit.
+Amp's user settings, `~/.config/amp/settings.json` or `settings.jsonc`. The servers are under `"amp.mcpServers"`, which is one key with a dot in its name, like the settings beside it. Each is a `command` and `args`, or a `url` and `headers`. A workspace can declare more in `.amp/settings.json`; Ambit reads it in your current working directory by server name and kind only. `AMP_MCP_CONFIG` overrides the user-level path for Ambit.
 
 ## Goose
 
@@ -132,14 +132,14 @@ The command is `cmd`, and a remote server is `type: streamable_http` with its ad
 
 ## Kiro
 
-`~/.kiro/settings/mcp.json`, with `mcpServers` at the top: a `command`, `args` and `env`, or a `url` and `headers`. `disabled: true` keeps a server configured and off. A workspace's `.kiro/settings/mcp.json` can add more, in the same shape, which Ambit does not read. `KIRO_MCP_CONFIG` overrides the user-level path for Ambit.
+`~/.kiro/settings/mcp.json`, with `mcpServers` at the top: a `command`, `args` and `env`, or a `url` and `headers`. `disabled: true` keeps a server configured and off. A workspace's `.kiro/settings/mcp.json` can add more, in the same shape; Ambit reads it in your current working directory by server name and kind only. `KIRO_MCP_CONFIG` overrides the user-level path for Ambit.
 
 ## Seeing every runtime's servers at once
 
 Each file answers for one runtime. To see all of them together, with which servers are on, which are failing a check, and what stops working if one goes down:
 
 ```bash
-npx ambit-cli          # reads every user-level file above that exists, and says what it found
+npx ambit-cli          # reads user-level files above and project MCP files in cwd
 npx ambit-cli status   # which servers are on, what is failing, what has one provider
 npx ambit-cli impact mcp:github   # what stops, and what only weakens, if this one goes
 ```
