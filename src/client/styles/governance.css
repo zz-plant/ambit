@@ -1,0 +1,821 @@
+/* ─── THE GOVERNANCE HALF, ON TIME & COST ───
+   What may act without asking, what has earned a threshold, what is spent,
+   what to reach next, and how the frontier moved. None of it had a web
+   surface; all of it was a report the terminal already printed. */
+/* Tokens: fresh input and output in the data colours, and cache reads in the
+   grey of context, since they are most of the count and the cheapest part of it. */
+.fig-stack-seg--input,
+.fig-key-swatch--input {
+  background: var(--fig-data);
+}
+
+.fig-stack-seg--output,
+.fig-key-swatch--output {
+  background: var(--fig-data-soft);
+}
+
+.fig-stack-seg--cached,
+.fig-key-swatch--cached {
+  background: var(--fig-context);
+}
+
+/* Reasoning, where a runtime counts it apart from output, is priced as output,
+   so it is output's colour, set apart from output's own segment by an edge. */
+.fig-stack-seg--reasoning,
+.fig-key-swatch--reasoning {
+  background: var(--fig-data-soft);
+  box-shadow: inset 2px 0 0 var(--fig-data);
+}
+
+.fig-stack-seg--autonomous,
+.fig-key-swatch--autonomous {
+  background: var(--fig-good);
+}
+
+.fig-stack-seg--confirm,
+.fig-key-swatch--confirm {
+  background: var(--fig-context);
+}
+
+/* Striped, as on the map: a failing check and a forbidden grant are the two
+   states that refuse, and each reads as refusing without its colour. */
+.fig-stack-seg--failing,
+.fig-key-swatch--failing,
+.sp-ladder-seg--failing,
+.fig-stack-seg--forbidden,
+.fig-key-swatch--forbidden {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--fig-bad) 0 3px,
+    color-mix(in srgb, var(--fig-bad) 35%, var(--bg-surface)) 3px 6px
+  );
+}
+
+.fig-subtitle {
+  margin: 0 0 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fig-promote {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fig-promote-item {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 1.4fr) auto;
+  gap: 12px;
+  align-items: center;
+  font-size: var(--fs-md);
+}
+
+.fig-promote-what {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.fig-promote-why {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* A name that opens the thing it names, styled as the house words are. */
+.fig-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--text-primary);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fig-link:hover {
+  color: var(--accent);
+}
+
+.fig-next,
+.journey-legs,
+.council {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fig-next-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.fig-next-item:last-child {
+  border-bottom: none;
+}
+
+.fig-next-rank {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fig-next-body,
+.journey-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fig-next-cost {
+  margin-left: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.fig-next-why,
+.council-says {
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.loop-since {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: var(--fs-base);
+  color: var(--text-secondary);
+}
+
+.loop-since-from {
+  color: var(--text-muted);
+}
+
+.loop-since-n {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.loop-since-part.is-good .loop-since-n {
+  color: var(--ok);
+}
+
+.loop-since-part.is-bad .loop-since-n {
+  color: var(--error);
+}
+
+.loop-since-part.is-data .loop-since-n {
+  color: var(--fig-data, var(--accent));
+}
+
+/* ─── WHAT DECIDING ON A PROPOSAL NEEDS ─── */
+.gov-decision {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-md);
+}
+
+.gov-decision-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px;
+}
+
+.gov-decision dt {
+  padding-top: 1px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gov-decision dd {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* On a phone the label goes above its value: beside it, a 72px column left
+   each value a few words a line. The same for a step and what supplies it. */
+@media (max-width: 560px) {
+  .uplink-modal {
+    padding: 16px 14px 12px;
+  }
+
+  .gov-ask {
+    padding: 14px;
+  }
+
+  .gov-decision {
+    gap: 8px;
+  }
+
+  .gov-decision-row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .gov-step {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+}
+
+/* ─── THE PANEL'S REASONS AND MOVES ─── */
+/* What a node needs beyond the agent: who approves it, who supplies it, what
+   it runs on. A heading and one line per clause. */
+.sp-joint {
+  margin: 10px 0 0;
+  font-size: var(--fs-base);
+  color: var(--text-secondary);
+}
+
+.sp-joint-hd {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.sp-joint ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+
+.sp-authority {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.sp-failures {
+  margin-top: 10px;
+}
+
+.sp-failure {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--error);
+}
+
+.sp-action-btn--gap {
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  font-size: var(--fs-md);
+}
+
+.sp-action-btn--gap:hover {
+  background: var(--warn-soft);
+}
+
+/* ─── FOCUS ─── */
+/* Keeps only the selected node's neighbourhood on the map. It is off unless
+   asked for, so the button is quiet; pressed, it takes the accent, and the
+   direction, the depth and the count of what is hidden appear under it. */
+.sp-focus {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.sp-action-btn--focus:hover {
+  background: var(--accent-soft);
+}
+
+.sp-action-btn--sim,
+.sp-action-btn--focus[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.sp-action-btn--focus[aria-pressed='true']:hover {
+  background: var(--accent-dim);
+}
+
+.sp-focus-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sp-focus-label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.sp-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.sp-seg-btn {
+  min-width: 32px;
+  padding: 3px 10px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.sp-seg-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sp-seg-btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* How many nodes the focus hides, and the way back to all of them. */
+.sp-focus-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 5px;
+  padding: 3px 12px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.sp-focus-pill strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-focus-pill:hover {
+  border-color: var(--accent-line);
+  color: var(--text-primary);
+}
+
+.sp-focus-note {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.civ-sim-banner--gap {
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+}
+
+@media (max-width: 860px) {
+  .fig-promote-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* ─── THE OTHER HALF OF A DECISION ─── */
+.gov-status--rejected {
+  color: var(--text-muted);
+  border-color: var(--border-bright);
+}
+
+.gov-decline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The one-press answers read as choices of one kind, like the intake's
+   agents: the same pill each, wrapping to a second row on a narrow card. */
+.gov-decline-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.gov-decline-label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.gov-decline-input {
+  height: 30px;
+}
+
+.gov-actions {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  /* Right-aligned on its own: the desk says once what approving does. */
+  margin-left: auto;
+}
+
+/* ─── WHAT A NODE MAY DO, PER ACTION ─── */
+.sp-actions {
+  list-style: none;
+  /* Set off from the grant's command above it: flush, the first action read
+     as that command's last line. */
+  margin: 10px 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-action {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.sp-action-name {
+  color: var(--text-secondary);
+}
+
+.sp-action-mode {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sp-action--autonomous .sp-action-mode {
+  color: var(--ok);
+}
+
+.sp-action--forbidden .sp-action-mode {
+  color: var(--error);
+}
+
+/* ─── ASKED FOR AND NEVER THERE ─── */
+.fig-demand {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fig-demand-item {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 1.6fr) auto;
+  gap: 12px;
+  align-items: center;
+  font-size: var(--fs-md);
+}
+
+.fig-demand-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fig-demand-why {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+/* ─── WAYS TO ACQUIRE IT, COMPARED ─── */
+.fig-options {
+  list-style: none;
+  margin: 5px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.fig-option {
+  display: grid;
+  grid-template-columns: 64px 70px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.fig-option-cost {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.fig-option-track {
+  height: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.fig-option-bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--fig-context);
+}
+
+.fig-option.is-favoured .fig-option-bar {
+  background: var(--fig-data);
+}
+
+.fig-tag--local {
+  color: var(--fig-data);
+  border-color: var(--fig-data);
+}
+
+.fig-option-favoured {
+  margin-left: 7px;
+  color: var(--fig-data);
+  font-weight: 500;
+}
+
+/* What taking the capability on needs, and how much of it is here. Drawn once
+   above the options, since every option needs the same things. Met and missing
+   are words on a tag, so the line reads without a colour. */
+.fig-needs {
+  margin: 6px 0 2px;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.fig-needs p {
+  margin: 0;
+}
+
+.fig-needs-head strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.fig-needs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fig-tag--missing {
+  color: var(--warn);
+  border-color: var(--warn-line);
+}
+
+.fig-need-why {
+  margin-left: 6px;
+  color: var(--text-muted);
+}
+
+.fig-needs-creds {
+  margin-top: 4px;
+}
+
+/* The entry that installs an option: read it, then paste it. */
+.fig-install {
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.fig-install summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.fig-install pre {
+  max-width: 100%;
+  margin: 6px 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.fig-install-copy {
+  padding: 3px 9px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.fig-install-copy:hover {
+  border-color: var(--fig-data);
+  color: var(--text-primary);
+}
+
+/* ─── ONE RUN, IN TIME ─── */
+/* Lanes for the run, what it used, what happened, and you. Amber is a person
+   being asked for permission; grey is asked for something else. A filled
+   diamond is an ask with a figure and no end, and a hollow one is an ask nobody
+   timed, so the difference is a shape as well as a fill. */
+.fig-run-pick {
+  max-width: 100%;
+  padding: 4px 8px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.fig-run-human {
+  margin: 0 0 10px;
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.fig-run-lane {
+  fill: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.fig-run-bar {
+  fill: var(--fig-context);
+}
+
+/* No end was recorded, so the bar runs to the last thing seen and says so. */
+.fig-run-bar--open {
+  fill: none;
+  stroke: var(--fig-context);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.fig-run-use {
+  fill: var(--fig-data);
+}
+
+.fig-run-use-pt {
+  fill: var(--bg-surface);
+  stroke: var(--fig-data);
+  stroke-width: 1.6;
+}
+
+.fig-run-event {
+  fill: var(--text-muted);
+  opacity: 0.8;
+}
+
+.fig-run-ask--gate {
+  --ask: var(--warn);
+}
+
+.fig-run-ask--other {
+  --ask: var(--fig-context);
+}
+
+.fig-run-ask {
+  fill: var(--ask);
+}
+
+.fig-run-ask-pt {
+  stroke: var(--ask);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.fig-run-ask-pt.is-timed {
+  fill: var(--ask);
+}
+
+.fig-run-ask-pt.is-untimed {
+  fill: var(--bg-surface);
+}
+
+.fig-run-axis {
+  stroke: var(--fig-track);
+  stroke-width: 1;
+}
+
+.fig-run-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.fig-legend-item,
+.fig-run-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fig-tag--gate {
+  color: var(--warn);
+  border-color: var(--warn-line);
+}
+
+/* An ask nobody timed says so in words, and is never a figure of nothing. */
+.fig-run-untimed {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.fig-run-note {
+  color: var(--text-muted);
+}
+
+/* ─── A MISSING SERVER, WITH ITS ENTRY READY ─── */
+.tp-inline-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text-secondary);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tp-inline-btn:hover {
+  color: var(--text-primary);
+}
+
+.tp-inline-hint {
+  font-size: var(--fs-xs);
+  color: var(--accent);
+}
+
+/* ─── THE BRIEFING, READ BY THE PERSON ─── */
+.setup-briefing-text {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 860px) {
+  .fig-demand-item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* The overlay under the Not on the map list: a heading row with its copy
+   button, then the text to paste. */
+.setup-overlay {
+  margin-top: 16px;
+}

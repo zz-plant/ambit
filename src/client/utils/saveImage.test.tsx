@@ -27,7 +27,7 @@ import type { Showing } from './shareCard';
 
 /** The page's `:root` tokens, read from the stylesheet the page loads. */
 const ROOT = (() => {
-  const css = readFileSync(join(import.meta.dirname, '../App.css'), 'utf8');
+  const css = readFileSync(join(import.meta.dirname, '../styles/base.css'), 'utf8');
   const start = css.indexOf(':root {');
   const block = css.slice(start, css.indexOf('\n}', start)).replace(/\/\*[\s\S]*?\*\//g, '');
   return new Map([...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));

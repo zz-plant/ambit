@@ -593,47 +593,66 @@ const BASE_TOOLS: ToolDef[] = [
     inputSchema: NONE,
     annotations: READS,
   },
+  {
+    name: 'drift',
+    title: 'Config Drift Check',
+    description: 'Servers configured differently across runtimes or shadowed by .mcp.json.',
+    inputSchema: NONE,
+    annotations: READS,
+  },
+  {
+    name: 'weigh',
+    title: 'Context Weight',
+    description: 'Recorded MCP tool-schema token weight per runtime and server.',
+    inputSchema: NONE,
+    annotations: READS,
+  },
+  {
+    name: 'repo',
+    title: 'Repo Stack & Scope',
+    description: 'Repo stack, active MCP scope, and missing servers for a directory.',
+    inputSchema: {
+      type: 'object',
+      properties: { dir: str('Directory path (defaults to cwd)') },
+    },
+    annotations: READS,
+  },
+  {
+    name: 'doctor',
+    title: 'Setup Health Grade',
+    description: 'Setup grade, bloat warnings, hygiene findings, and fixes.',
+    inputSchema: NONE,
+    annotations: READS,
+  },
 ];
 
 /**
  * What the server advertises: one entry per tool, under the product's own name.
  *
- * Every tool used to be listed twice, once as `ambit_*` and once as the legacy
- * `tt_*`, so `tools/list` returned 96 entries for 48 tools, about 29KB, of
- * which half was the alias set. That is roughly 3,600 tokens of duplication in
- * the context of every agent that connects, which is a strange thing to ship
- * from a project whose subject is agents drowning in undifferentiated tools.
- *
- * `tt_*` still *dispatches*, see tools/call in server.ts, so a config written
- * before the rename keeps working. It is no longer advertised, because an
- * alias costs nothing to accept and a great deal to announce.
+ * `tt_*` still dispatches (see tools/call in server.ts) so configs written
+ * before the rename keep working without spending prompt tokens to announce them.
  */
 const TOOLS = BASE_TOOLS.map(t => ({ ...t, name: `ambit_${t.name}` }));
 
 /**
- * The ten tools an agent working on a task reaches for, in the order it
- * reaches for them: know the environment, ask before acting, see what is
- * missing and what closes it, prove a capability works, report a failure,
- * draft a change, put a skill on the map.
- *
- * The rest of the catalogue is for the person or the agent reading how the
- * system is doing, and sixty tool descriptions in the context of a session
- * that only ever asks `ambit_can` is most of the cost of connecting. A profile
- * is a shorter *listing* and nothing more: every tool still answers when it
- * is called by name, and no tool is hidden for safety. What may be done is
- * decided by the graph's grants, never by which tools an agent was shown.
+ * Default agent profile: the tools an agent working on a task reaches for,
+ * including sprawl diagnostics (drift, weigh, credentials) within the 5 KB
+ * context budget. Every other tool still answers when called by name, and
+ * `--profile=full` lists the entire catalogue.
  */
 const AGENT_TOOLS = [
   'briefing',
   'can',
   'next',
   'impact',
+  'drift',
+  'weigh',
+  'credentials',
   'plan',
   'goal',
   'verify',
   'record_failure',
   'propose',
-  'register_skill',
 ] as const;
 
 type Profile = 'full' | 'agent';

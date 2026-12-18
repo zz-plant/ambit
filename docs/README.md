@@ -34,8 +34,6 @@ None of these is required to use Ambit. They explain the ideas behind the model 
 - [The affordance frontier](./affordance-frontier.md) — broader theory behind the model.
 - [Roadmap](./roadmap.md) — design rationale and what was declined (no dates or owners).
 - [Interface specs](./interface-specs.md) — surface-level specs and completion criteria.
-- [The control plane](./control-plane.md) — reference call-path interceptor and opt-in Docker adapter, kept as-is.
-- [Federation](./federation.md) — cross-environment summaries, declined beyond what exists.
 - [Ambit and Jev](./jev.md) — routing goals through a local typed-judgment model.
 
 ## Records and contributing

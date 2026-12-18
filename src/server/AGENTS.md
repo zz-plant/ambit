@@ -1,10 +1,10 @@
 # Servers guide
 
-Read [the root guide](../../AGENTS.md) first: it has the commands, the check that says a change is done, and every rule in one line. This file is the full text for `src/server`, `src/mcp` and `src/control_plane`. The rule numbers are the root's, so `AGENTS.md rule 9` in a comment means Rule 9 here.
+Read [the root guide](../../AGENTS.md) first: it has the commands, the check that says a change is done, and every rule in one line. This file is the full text for `src/server` and `src/mcp`. The rule numbers are the root's, so `AGENTS.md rule 9` in a comment means Rule 9 here.
 
 ## Servers
 
-Three processes put the graph in front of something else: a browser, an agent session, and an intercepted tool call.
+Two processes put the graph in front of something else: a browser and an agent session.
 
 ```
 src/server/api.ts          The visualizer API and SSE stream: reads views, writes config;
@@ -19,22 +19,12 @@ src/server/config.ts       The agent config this server will touch: `ownEntry`, 
 src/server/repos.ts        How far each repository's config has drifted from the global one
 src/server/infrastructure.ts  The device and service topology, probed from INFRA_MANIFEST
 src/mcp/tools.ts           What a tool is — the catalogue, as pure data: each tool's schema, what it
-                           changes (annotations), and the ten-tool agent profile. No engine imports
+                           changes (annotations), and the default agent profile. No engine imports
 src/mcp/validate.ts        A call's arguments checked against the schema the tool advertised
 src/mcp/server.ts          What a tool does — a warm handle and the dispatch switch, the handshake
                            (instructions, version negotiation, ping) and the profile it was started with
 src/mcp/protocol.ts        JSON-RPC over stdio: how a result or an error leaves the process, and
                            which answers are `isError`
-src/control_plane/proxy.ts Autonomous control plane interceptor, DAG gate & OpenTelemetry trace logger;
-                           `EnvironmentAdapter`, the seam below the gate, and `simulatedAdapter`, the
-                           default behind it. Every span names the adapter. `approvalBindsCommand` holds
-                           an approved retry to the command the signed step names, and break-glass
-                           never outranks a refusal and runs nothing under any other adapter
-src/control_plane/docker.ts The opt-in Docker adapter: an approved step's `payload.command` in a
-                           throwaway container, with no network, no pull and no host mount by
-                           default. `selectAdapter` reads `--adapter` and `AMBIT_ADAPTER`, and refuses
-                           (never falls back to the simulator) when Docker cannot run the step
-src/control_plane/cli.ts   Control plane CLI execution wrapper
 ```
 
 ## Security posture

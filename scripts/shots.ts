@@ -19,14 +19,20 @@
  * server at a fixture's instead (with AMBIT_DB at its graph), for shots that
  * can be shared.
  */
-import { type ChildProcess, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { hasApi } from './lib/api-health.ts';
-import { CHROME, Cdp, freePort, launchChrome, sleep } from './lib/chrome.ts';
+import {
+  CHROME,
+  createHarness,
+  freePort,
+  openBrowser,
+  sleep,
+  startApiServer,
+} from './lib/chrome.ts';
 import { servedDir } from './render-images.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -245,22 +251,7 @@ const CHECKS = `(() => {
   return found;
 })()`;
 
-const procs: ChildProcess[] = [];
-const closers: (() => unknown)[] = [];
-let work: string | undefined;
-function cleanup() {
-  for (const close of closers) {
-    try {
-      close();
-    } catch {}
-  }
-  for (const p of procs) {
-    try {
-      if (p.pid) process.kill(-p.pid, 'SIGKILL');
-    } catch {}
-  }
-  if (work) rmSync(work, { recursive: true, force: true });
-}
+const harness = createHarness();
 
 const HELP = `Usage: npm run shots -- [options]
 
@@ -391,25 +382,13 @@ async function startPreview(directory: string, live: boolean, home?: string) {
   // and the welcome a page with no engine shows.
   const apiPort = await freePort();
   if (live) {
-    const api = spawn(
-      process.execPath,
-      ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', 'src/server/api.ts'],
-      {
-        cwd: ROOT,
-        // Under --home the server reads that directory's agent configs, so a
-        // shot of My Setup shows a fixture and never the machine's own.
-        env: { ...process.env, AMBIT_API_PORT: String(apiPort), ...(home ? { HOME: home } : {}) },
-        stdio: 'ignore',
-        detached: true,
-      }
-    );
-    procs.push(api);
-    let up = false;
-    for (let i = 0; i < 60 && api.exitCode === null && !up; i++) {
-      up = await hasApi(`http://127.0.0.1:${apiPort}`);
-      if (!up) await sleep(250);
-    }
-    if (!up) throw new Error(`Ambit API did not start on port ${apiPort}`);
+    // Under --home the server reads that directory's agent configs, so a
+    // shot of My Setup shows a fixture and never the machine's own.
+    await startApiServer(harness, {
+      root: ROOT,
+      apiPort,
+      env: home ? { ...process.env, HOME: home } : process.env,
+    });
   }
   // With no engine the page is static files, as the hosted site is: /api/health
   // answers with index.html, which the page reads as no engine. A proxy to a
@@ -428,7 +407,7 @@ async function startPreview(directory: string, live: boolean, home?: string) {
         proxy: target ? { '/api': `http://127.0.0.1:${target}` } : {},
       },
     });
-    closers.push(() => server.httpServer.close());
+    harness.closers.push(() => server.httpServer.close());
     return `http://127.0.0.1:${port}`;
   };
   const offline = await serve();
@@ -447,24 +426,21 @@ async function main(): Promise<number> {
   if (served) throw new Error(`${out} is under ${served}/, which is served; choose another --out`);
   if (!existsSync(CHROME)) throw new Error(`Chrome not found at ${CHROME}; set CHROME_PATH`);
 
-  process.on('exit', cleanup);
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
-    process.on(sig, () => process.exit(1));
-  work = mkdtempSync(join(tmpdir(), 'ambit-shots-'));
+  harness.installSignalHandlers();
+  const work = mkdtempSync(join(tmpdir(), 'ambit-shots-'));
+  harness.dirs.push(work);
   const sites = origin ? { main: origin, offline: origin } : await startPreview(work, live, home);
   const target = origin ? `${origin}/ambit/` : 'local build';
   console.log(`Capturing ${target}`);
   const apiMissing = origin && shots.some(shot => shot.live) && !(await hasApi(origin));
 
-  const cdpPort = await freePort();
-  procs.push(launchChrome(cdpPort, join(work, 'profile'), { width: 1440, height: 900 }));
-  const cdp = await Cdp.attach(cdpPort);
-  await cdp.send('Page.enable');
-  await cdp.send('Runtime.enable');
   // A simulation's ripples are motion, and a still taken mid-ripple draws a
   // ring that is not there at rest.
-  await cdp.send('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  const cdp = await openBrowser(harness, {
+    profileDir: join(work, 'profile'),
+    width: 1440,
+    height: 900,
+    reducedMotion: true,
   });
   // A navigation that stalls, which a page busy drawing can make it do, is
   // stopped and tried once more; a shot of the page it left would be a shot

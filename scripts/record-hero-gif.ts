@@ -18,8 +18,8 @@
  * Needs Chrome and ffmpeg.
  *   npm run assets:hero
  */
-import { spawn, execFileSync, execSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { execFileSync, execSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,15 @@ import { deriveLifecycles } from '../src/engine/assurance.ts';
 import { getDb } from '../src/engine/db.ts';
 import { recordDemoRuns } from './generate-demo-data.ts';
 import { FIXTURE as SHARED_FIXTURE } from './lib/fixture.ts';
-import { CHROME, Cdp, freePort, launchChrome, sleep } from './lib/chrome.ts';
+import {
+  CHROME,
+  type Cdp,
+  createHarness,
+  freePort,
+  openBrowser,
+  sleep,
+  startApiServer,
+} from './lib/chrome.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_GIF = join(ROOT, 'docs', 'assets', 'capability-graph-demo.gif');
@@ -84,46 +92,11 @@ const FIXTURE = {
 };
 
 let cdpRef: Cdp | null = null;
-const procs: ChildProcess[] = [];
+const harness = createHarness();
+const cleanup = harness.cleanup;
 const work = mkdtempSync(join(tmpdir(), 'ambit-hero-'));
-const servers: { close(): void }[] = [];
-
-let cleanedUp = false;
-function cleanup() {
-  if (cleanedUp) return;
-  cleanedUp = true;
-  for (const p of procs) {
-    // Each child is its own process group leader, so the negative pid takes
-    // the API server's and Chrome's whole subtree with it. Killing the direct
-    // child alone left the API listening: nine of them accumulated over a
-    // session's worth of runs, because each spawns a server and only the
-    // wrapper died.
-    try {
-      if (p.pid) process.kill(-p.pid, 'SIGKILL');
-    } catch {}
-    try {
-      p.kill('SIGKILL');
-    } catch {}
-  }
-  for (const s of servers) {
-    try {
-      s.close();
-    } catch {}
-  }
-  try {
-    rmSync(work, { recursive: true, force: true });
-  } catch {}
-}
-process.on('exit', cleanup);
-// 'exit' alone is not enough on two counts: it never fires for a signal, and
-// it cannot fire while the CDP socket and the static server hold the loop
-// open — which is why a finished recording used to sit there having already
-// written the GIF.
-for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
-  process.on(sig, () => {
-    cleanup();
-    process.exit(1);
-  });
+harness.dirs.push(work);
+harness.installSignalHandlers();
 
 // ── the sandbox ───────────────────────────────────────────────────────────
 // HOME is redirected wholesale rather than variable by variable. The engine
@@ -254,21 +227,7 @@ async function main() {
   // page's Origin only on a port it was told about, as `npm run dev` tells it.
   const webPort = await freePort();
   console.log(`Starting the API on ${apiPort}…`);
-  const api = spawn(NODE, ['--experimental-sqlite', join(ROOT, 'src', 'server', 'api.ts')], {
-    env: { ...SANDBOX, AMBIT_API_PORT: String(apiPort), AMBIT_WEB_PORT: String(webPort) },
-    cwd: ROOT,
-    stdio: 'ignore',
-  });
-  procs.push(api);
-
-  let ok = false;
-  for (let i = 0; i < 60 && !ok; i++) {
-    try {
-      ok = (await fetch(`http://127.0.0.1:${apiPort}/api/health`)).ok;
-    } catch {}
-    if (!ok) await sleep(250);
-  }
-  if (!ok) throw new Error('API never came up');
+  await startApiServer(harness, { root: ROOT, apiPort, webPort, env: SANDBOX });
 
   // The recording must not be able to reach the real machine's API, so the
   // page is served here with its own proxy rather than through vite preview,
@@ -311,7 +270,7 @@ async function main() {
     }
   });
   await new Promise<void>(r => web.listen(webPort, '127.0.0.1', () => r()));
-  servers.push(web);
+  harness.closers.push(() => web.close());
 
   // Proof, not assumption: if a name from the running machine reached the
   // page, the recording is spoiled and must not be written.
@@ -322,20 +281,13 @@ async function main() {
 
   console.log('Launching headless Chrome…');
   const profile = mkdtempSync(join(tmpdir(), 'ambit-chrome-'));
-  const cdpPort = await freePort();
-  const chrome = launchChrome(cdpPort, profile, { width: WIDTH, height: HEIGHT });
-  procs.push(chrome);
-
-  const cdp = await Cdp.attach(cdpPort);
-  cdpRef = cdp;
-  await cdp.send('Page.enable');
-  await cdp.send('Runtime.enable');
-  await cdp.send('Emulation.setDeviceMetricsOverride', {
+  harness.dirs.push(profile);
+  const cdp = await openBrowser(harness, {
+    profileDir: profile,
     width: WIDTH,
     height: HEIGHT,
-    deviceScaleFactor: 1,
-    mobile: false,
   });
+  cdpRef = cdp;
 
   const framesDir = join(work, 'frames');
   mkdirSync(framesDir);

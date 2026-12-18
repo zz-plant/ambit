@@ -1,0 +1,712 @@
+/* ─── NODE DETAIL PANEL (INSPECTOR) ─── */
+.star-panel {
+  position: absolute;
+  top: var(--deck-h);
+  bottom: 0;
+  right: 0;
+  width: 340px;
+  background: var(--bg-glass);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+  padding: 16px;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
+
+.sp-grab-bar {
+  display: none;
+}
+
+.sp-hdr {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sp-sig {
+  font-size: var(--fs-lg);
+  margin-top: 2px;
+}
+
+.sp-title-group {
+  flex: 1;
+}
+
+.sp-designation {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.sp-class,
+.docs-subtitle {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sp-close {
+  min-width: 24px;
+  min-height: 24px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--fs-base);
+  padding: 2px 4px;
+  border-radius: var(--radius-xs);
+  transition: color 0.12s ease;
+}
+
+.sp-close:hover {
+  color: var(--text-primary);
+}
+
+/* The two facts under the header are lines, not boxes. Each used to sit in
+   its own bordered, tinted banner above a third box for the config switch,
+   so a keystone with a passing check opened on three frames before a word of
+   description. */
+.sp-keystone {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.sp-keystone-mark {
+  flex: none;
+  align-self: center;
+}
+
+.sp-evidence {
+  margin: 0 0 4px;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--ok);
+}
+
+/* The runs behind the verdict above: how the check has gone, oldest to newest.
+   The label is a section label like Needs and Details, minus its own margin,
+   which a flex row would turn into an offset. */
+.sp-history {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.sp-history .sp-section-label {
+  margin-bottom: 0;
+}
+
+/* Never checked, or failing: the finding the panel exists for, so it gets
+   the panel's first block, a colour, and the one command that settles it. */
+.sp-verdict {
+  margin: 4px 0 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+}
+
+.sp-verdict--warn {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+}
+
+.sp-verdict--bad {
+  border-color: var(--error-line);
+  background: var(--error-soft);
+}
+
+.sp-verdict-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sp-verdict--warn .sp-verdict-title {
+  color: var(--warn);
+}
+
+.sp-verdict--bad .sp-verdict-title {
+  color: var(--error);
+}
+
+.sp-verdict-body {
+  margin: 4px 0 10px;
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.sp-verdict-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: var(--accent-dim);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sp-verdict-btn:hover {
+  background: var(--accent);
+}
+
+.sp-verdict-btn code {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-align: left;
+  /* A command breaks at its spaces only: broken anywhere, an id read as
+     two ids ("browser-" over "automation") in every screenshot of it. A
+     single token wider than the box scrolls inside it. */
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.sp-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* The transitive answer, stated above the button that draws it. */
+/* What depends on it, the panel's second finding: body size, not a footnote. */
+.sp-impact {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.sp-impact strong {
+  color: var(--error);
+  font-weight: 700;
+}
+
+/* The gap in the order it closes, numbered the way the map numbers it. */
+.sp-route {
+  margin: 0;
+  padding-left: 22px;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.sp-route li::marker {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.sp-route-cost {
+  margin-left: 6px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-route-more {
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.sp-section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+/* The two lists are keyed with the colours the map draws their edges in. */
+.sp-edge-dot {
+  width: 12px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+.sp-edge-dot--needs {
+  background: var(--edge-needs);
+}
+
+.sp-desc {
+  margin-bottom: 12px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* The sections of the panel, spaced from whatever precedes them. The
+   spacing was an inline style on each one. */
+.sp-links,
+.sp-attrs {
+  margin-top: 8px;
+}
+
+/* The header's state, in the state's colour. */
+.sp-status--built,
+.sp-status--ok {
+  color: var(--ok);
+}
+
+.sp-status--warn {
+  color: var(--warn);
+}
+
+.sp-status--bad {
+  color: var(--error);
+}
+
+.sp-status--specified {
+  color: var(--accent);
+}
+
+.sp-status--deprecated {
+  color: var(--error);
+}
+
+/* The simulation and focus buttons share a row; the sentence above them and
+   focus's own controls below take the whole width. The two groups are laid
+   out as one grid, so neither owns the row. */
+.sp-act-row {
+  margin: 8px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+}
+
+.sp-sim-group,
+.sp-act-row .sp-focus {
+  display: contents;
+}
+
+.sp-act-row .sp-impact,
+.sp-act-row .sp-route,
+.sp-act-row .sp-focus-row,
+.sp-act-row .sp-focus-pill,
+.sp-act-row .sp-focus-note {
+  grid-column: 1 / -1;
+}
+
+.sp-action-btn {
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.sp-action-btn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-bright);
+}
+
+.sp-action-btn--sim:hover {
+  background: var(--accent-dim);
+}
+
+.sp-action-btn--outage {
+  border: 1px solid var(--error);
+  color: var(--error);
+  font-size: var(--fs-md);
+}
+
+.sp-action-btn--outage:hover {
+  background: var(--error-soft);
+}
+
+.sp-action-btn--unlock,
+.sp-action-btn--focus {
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-size: var(--fs-md);
+}
+
+.sp-action-btn--unlock:hover {
+  background: var(--accent-soft);
+}
+
+.sp-cli-actions,
+.fig-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* A command is a line of code with a copy control at its end. The bordered,
+   filled row each one had was a box inside a box, twice, on every node. */
+.sp-cli-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 0;
+  gap: 8px;
+}
+
+.sp-cli-cmd {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  /* A command breaks at its spaces only: broken anywhere, an id read as
+     two ids ("browser-" over "automation") in every screenshot of it. A
+     single token wider than the box scrolls inside it. */
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.sp-cli-copy-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  min-width: 44px;
+  text-align: center;
+}
+
+.sp-cli-copy-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.sp-cli-copy-btn--copied {
+  color: var(--ok);
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+  font-weight: 600;
+}
+
+/* Two blocks of the detail panel referenced classes that were never defined, so
+   their spans rendered inline with nothing between them: "Domain" + "ai-ml"
+   read as "Domainai-ml", and a neighbour's name ran into its edge type as
+   "ollamahard-dep". Both are in the README's hero image. */
+.sp-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-link {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.sp-link:hover .sp-link-name {
+  color: var(--text-primary);
+}
+
+.sp-link-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sp-link-name {
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-link-type {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.sp-attr-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+.sp-attr-key {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sp-attr-val {
+  color: var(--text-secondary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tp-item:focus-visible,
+.sp-link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The product's address, low in the map's corner, for the screenshot that
+   leaves the address bar behind. On a plate of its own, since it often sits
+   over a row of names. Never in the way of a click. */
+.civ-source {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: var(--text-secondary);
+  bottom: 10px;
+  pointer-events: none;
+  user-select: none;
+  /* Lifted over a sheet by a transform, which moves no layout. */
+  transition: transform 0.2s;
+}
+
+/* A phone's screenshot is the one that loses the address bar; a desktop
+   window keeps it, and the plate sat over a row of names for nothing. */
+@media (max-width: 768px) {
+  .civ-source {
+    display: block;
+  }
+}
+
+/* The states under the map, where the phone's plate would be: each is the
+   same control as its key in the Key, and lights what it names. */
+.civ-strip {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  /* A fieldset, which a browser gives a margin and a minimum width. */
+  margin: 0;
+  min-width: 0;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.civ-strip-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.civ-strip-key svg {
+  flex: none;
+  overflow: visible;
+}
+
+.civ-strip-key:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.civ-strip-key.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* During an outage the strip says what the simulation drew: words, not
+   switches, so nothing about it looks pressable. */
+.civ-strip-key--still,
+.civ-strip-key--still:hover {
+  cursor: default;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+/* ─── ERA LADDER ─── */
+/* An era's header opens this in the detail panel: a bar for how far up it you
+   are, then one rung per node. The rung's mark is the map's own circle for
+   the state, so the shape says it without the colour: filled is reached, a
+   ring is a next step, dashed is blocked, and a red disc with a bang is a
+   reached node whose check failed. */
+.sp-ladder-bar {
+  display: flex;
+  height: 6px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--fig-track, rgba(255, 255, 255, 0.07));
+}
+
+.sp-ladder-seg {
+  display: block;
+  height: 100%;
+}
+
+.sp-ladder-seg--reached {
+  background: var(--fig-data, var(--accent));
+}
+
+.sp-ladder-seg--next {
+  box-shadow: inset 0 0 0 1px var(--fig-data, var(--accent));
+}
+
+.sp-ladder-facts {
+  margin: 8px 0 12px;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.sp-ladder {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-rung {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: baseline;
+  column-gap: 10px;
+  width: 100%;
+  padding: 7px 6px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sp-rung:hover {
+  background: var(--bg-hover);
+}
+
+.sp-rung:focus-visible {
+  outline-offset: -2px;
+}
+
+.sp-rung-mark {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  font-weight: 700;
+}
+
+.sp-rung--reached .sp-rung-mark {
+  background: var(--node-reached);
+  border: 1.5px solid var(--node-reached-ring);
+}
+
+.sp-rung--next .sp-rung-mark {
+  border: 2px solid var(--accent);
+}
+
+.sp-rung--blocked .sp-rung-mark {
+  border: 1.25px dashed var(--text-muted);
+}
+
+.sp-rung--failing .sp-rung-mark {
+  background: var(--error);
+}
+
+.sp-rung-name {
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.sp-rung--blocked .sp-rung-name,
+.sp-rung--reached .sp-rung-name {
+  color: var(--text-secondary);
+}
+
+.sp-rung-state {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.sp-rung--next .sp-rung-state {
+  color: var(--accent);
+}
+
+.sp-rung--failing .sp-rung-state {
+  color: var(--error);
+}
+
+.sp-rung-detail {
+  grid-column: 2 / -1;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}

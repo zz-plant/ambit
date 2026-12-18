@@ -403,18 +403,6 @@ CREATE TABLE IF NOT EXISTS budgets (
     UNIQUE(capability_id, action, scope)
 );
 
--- Signed summaries received from another environment's Ambit. A portfolio
--- layer reads these; it does not merge them into this graph. The row is the
--- receipt, so an import is auditable and re-imports are idempotent.
-CREATE TABLE IF NOT EXISTS federation_imports (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    environment TEXT NOT NULL,
-    received_at TEXT NOT NULL DEFAULT (datetime('now')),
-    schema_version INTEGER NOT NULL,
-    signed INTEGER NOT NULL DEFAULT 0,
-    summary TEXT NOT NULL,
-    UNIQUE(environment, received_at)
-);
 
 -- The supply side: how a capability can be acquired, compared on cost,
 -- privacy, verification and rollback. Declared in the config's `catalog`
@@ -530,74 +518,4 @@ CREATE TABLE IF NOT EXISTS proposal_rejections (
     reason TEXT,
     reason_kind TEXT,
     rejected_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
--- The delegation record log. STD-07, the Revisable Delegation Record:
--- https://ethotechnics.org/standards/std-07-revisable-delegation-record
---
--- Append-only and hash-chained. `body` is the whole record as emitted, sealed
--- with its integrity block; `hash` is sha256 over the record *without* that
--- block, keys sorted, which is what the standard defines and what a reader
--- elsewhere recomputes. `prior_hash` is the hash of the previous row, so a
--- deleted or reordered record is detectable rather than merely regrettable.
---
--- Nothing here gates anything. The gate is canExecute, which narrows a grant
--- whose foundation is failing whether or not a record was ever written; this
--- table is the account of that having happened.
-CREATE TABLE IF NOT EXISTS delegation_records (
-    seq INTEGER PRIMARY KEY AUTOINCREMENT,
-    record_id TEXT NOT NULL UNIQUE,
-    kind TEXT NOT NULL,
-    subject TEXT NOT NULL DEFAULT '',
-    recorded_at TEXT NOT NULL DEFAULT (datetime('now')),
-    body TEXT NOT NULL,
-    hash TEXT NOT NULL,
-    prior_hash TEXT
-);
-
-CREATE INDEX IF NOT EXISTS idx_delegation_kind ON delegation_records(kind);
-
--- Where foreign records come from — §9b follow-up. Ambit can read another
--- system's STD-07 stream (`ambit delegation ingest`), and until this it could
--- only do so when a person typed the command. A declared source is that same
--- act, made once and durable: a full verification run reads every enabled one.
---
--- A local path, deliberately. Ambit does not fetch: an outbound read on the
--- verification path would put a remote host between this graph and its own
--- evidence, and the loopback-only posture exists so nothing over a network
--- decides anything here. What lands is still evidence, never authority — the
--- ingest does not move a lifecycle, so a source cannot narrow a grant.
---
--- `last_pulled_at` is the point of the table as much as `location` is. A
--- source that quietly stops producing looks exactly like a quiet week, and a
--- check that stops running without saying so is worse than one that was never
--- declared.
-CREATE TABLE IF NOT EXISTS delegation_sources (
-    id TEXT PRIMARY KEY,
-    system TEXT NOT NULL,
-    -- Which instance of that system, when the system is one that runs in more
-    -- than one place. Required for `ambit`, because two Ambit environments name
-    -- capabilities identically and "not me" is the only thing distinguishing a
-    -- peer's report from this graph's own output read back.
-    instance TEXT NOT NULL DEFAULT '',
-    location TEXT NOT NULL,
-    enabled INTEGER NOT NULL DEFAULT 1,
-    declared_by TEXT NOT NULL,
-    declared_at TEXT NOT NULL DEFAULT (datetime('now')),
-    last_pulled_at TEXT,
-    last_outcome TEXT
-);
-
--- Opt-in model suggestions and their local review. Inputs and media never live
--- here; only typed answers, hashes and bounded metrics. Excluded from sync.
-CREATE TABLE IF NOT EXISTS decision_records (
-    id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL,
-    recorded_at TEXT NOT NULL,
-    result_json TEXT NOT NULL,
-    evidence_json TEXT NOT NULL,
-    summary_json TEXT NOT NULL,
-    disposition TEXT CHECK (disposition IN ('accepted', 'rejected')),
-    reviewed_at TEXT,
-    note_hash TEXT
 );

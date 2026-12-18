@@ -1,0 +1,1062 @@
+/* ─── LIVE STREAM INDICATOR ───
+   Shown only while the AG-UI stream is attached. The map redrawing itself is
+   a good surprise once and an unexplained one after that, so the state that
+   causes it is on screen. */
+.app-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.app-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+
+/* On a phone the dot says it, and the word stays for a screen reader: the
+   header keeps the Sample tag there now, and the row has room for one. */
+@media (max-width: 560px) {
+  .app-live {
+    padding: 7px;
+  }
+
+  .app-live-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A lens the ledger has nothing for is offered, disabled, with the reason
+   in its tooltip and its description. It stays focusable, so the reason is
+   read to a keyboard too. */
+.civ-lens-hud .app-deck-tab[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ─── CONFIG SWITCH ───
+   The one edit the browser makes to a real config file. It looks like a
+   switch because it is reversible by the same click. */
+.sp-toggle-row {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.sp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sp-switch:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.sp-switch-knob {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.15s;
+}
+
+.sp-switch--on {
+  border-color: var(--ok-line);
+  color: var(--ok);
+}
+
+.sp-switch--on .sp-switch-knob {
+  background: var(--ok);
+}
+
+.sp-toggle-note {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* ─── REPO DRIFT AND INFRASTRUCTURE, IN MY SETUP ─── */
+.tp-item--static {
+  cursor: default;
+}
+
+.tp-note {
+  margin: 0;
+  padding: 0 0 10px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tp-finding {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--border-bright);
+}
+
+.tp-finding--warn {
+  border-left-color: var(--warn);
+}
+
+.tp-finding--error {
+  border-left-color: var(--error);
+}
+
+.tp-empty--note {
+  text-align: left;
+  line-height: 1.55;
+}
+
+.tp-badge--online::before {
+  background: var(--ok);
+}
+
+.tp-badge--degraded::before {
+  background: var(--warn);
+}
+
+.tp-badge--offline::before {
+  background: var(--error);
+}
+
+.tp-badge--unknown::before {
+  background: var(--text-muted);
+}
+
+/* The infrastructure table: a status, a name, how old the reading is, and what
+   an agent may do on each machine. The mode is a word on every chip, so the
+   answer never rests on a colour. */
+.infra-head,
+.journey-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.infra-head .tp-note {
+  flex: 1;
+}
+
+.infra-table-wrap {
+  overflow-x: auto;
+}
+
+.infra-table th,
+.infra-table td {
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.infra-table th {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.infra-table td {
+  color: var(--text-secondary);
+}
+
+.infra-kind {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* The manifest's own labels for a row, under its name. */
+.infra-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.infra-tags li {
+  padding: 0 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.infra-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.infra-mode {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.infra-mode-word {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.infra-mode--confirm {
+  border-color: var(--warn-line);
+}
+
+.infra-mode--deny {
+  border-color: var(--error-line);
+}
+
+.infra-mode--deny .infra-mode-word {
+  color: var(--error);
+}
+
+/* ─── DROP A CONFIG ───
+   Mapping a setup with nothing installed: the file is read in the tab. The
+   whole landing takes the drop, so the outline goes on the page itself. */
+.app-welcome.is-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -10px;
+  background: var(--accent-soft);
+}
+
+/* A config read in the browser, before any engine has placed it. */
+.setup-unplaced {
+  margin: 10px 0 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.setup-unplaced p {
+  margin: 0 0 8px;
+}
+
+.setup-unplaced strong {
+  color: var(--text-primary);
+}
+
+.setup-unplaced code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+}
+
+/* ─── A CONFIG OF YOUR OWN ───
+   Which agent, then its file pasted or picked, or its servers ticked.
+   Shared by the landing, the tour's first card and Map yours. */
+.intake {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+/* The agents read as choices of one kind, so each is the same pill; the one
+   chosen says so by its border and its weight as well as its colour. */
+.intake-agents {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.intake-ask {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.intake-agent {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.intake-agent:hover {
+  border-color: var(--border-hover);
+}
+
+.tp-filter-chip--active,
+.intake-agent[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The one file to paste, with its path ready to copy into a terminal or a
+   file picker: hidden directories are where a visitor gives up. */
+.intake-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+
+.intake-path code {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.intake-path button {
+  flex: none;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.intake-path button:hover {
+  color: var(--text-primary);
+}
+
+.intake-paste {
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.intake-paste:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.intake-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The filled accent with dark text, as every primary button carries it. */
+.intake-btn,
+.app-tour-next {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--accent-dim);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.intake-btn:not(:disabled):hover {
+  background: var(--accent);
+}
+
+/* Empty box, nothing to map: a quiet outline, not the accent at half
+   opacity, which read as a broken button. */
+.intake-btn:disabled {
+  background: transparent;
+  border-color: var(--border-bright);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.intake-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.intake-picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.intake-pick {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.intake-pick:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+}
+
+/* Picked is said by the check as well as the colour. */
+.intake-pick[aria-pressed='true']::before {
+  content: '✓ ';
+  color: var(--accent);
+}
+
+.intake-error,
+.gov-error {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--error);
+}
+
+.intake-where summary {
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.intake-where dl {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 4px;
+}
+
+.intake-where dl > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px;
+  font-size: var(--fs-md);
+}
+
+.intake-where dt {
+  color: var(--text-muted);
+}
+
+.intake-where dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.intake-where code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* What happens to a pasted config, at reading weight and beside the box: it
+   decides whether a visitor pastes one at all, and it used to be the last
+   muted note in the form. */
+.intake-trust {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+/* ─── THE TOUR ───
+   The demo, narrated, on the first-run card's frame. Wider, because each
+   step is a sentence and not a list, and the last step holds the paste box. */
+/* Bottom right, not the card's top right: an outage spreads rightward into
+   the later eras, and at the top it hid the end of the cascade it was
+   describing. The map's bottom right is its emptiest corner. */
+.app-tour {
+  top: auto;
+  bottom: 16px;
+  max-width: 380px;
+  width: calc(100% - 32px);
+  max-height: calc(100% - 72px);
+  overflow-y: auto;
+  /* The step that opens the detail panel moves the card left of it. It
+     jumped there; it slides, so the move reads as the panel's arrival. */
+  transition: right 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tour {
+    transition: none;
+  }
+}
+
+/* Map yours, opened from the header of the sample. */
+.docs-panel.map-yours {
+  max-width: 520px;
+}
+
+.map-yours .docs-subtitle {
+  margin-top: 6px;
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+}
+
+.map-yours-body {
+  padding: 4px 20px 20px;
+}
+
+.map-yours-body .app-tour-yours {
+  margin-top: 0;
+}
+
+.app-tour-count {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.app-tour-title {
+  margin: 0 0 8px;
+  font-size: var(--fs-lg);
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.app-tour-body {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.app-tour-aside {
+  margin-top: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.app-tour-yours {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-tour-install {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.app-tour-install code {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.app-tour-install button {
+  flex-shrink: 0;
+  padding: 0 10px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+/* The last card holds three buttons, and at 800 wide they shared one row:
+   "Keep exploring" broke onto two lines and "Map yours" was clipped. A
+   button keeps its label on one line, and the row wraps before one does. */
+.app-tour-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.app-tour-nav button {
+  white-space: nowrap;
+}
+
+.app-tour-dots {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+
+.app-tour-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-bright);
+}
+
+.app-tour-dots span.is-on {
+  background: var(--accent);
+}
+
+.app-tour-back {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  cursor: pointer;
+}
+
+.app-tour-next:hover {
+  background: var(--accent);
+}
+
+.app-tour-back:hover {
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+}
+
+/* ─── YOUR AMBIT: A CONFIG READ IN THE TAB ─── */
+.app-ambit .app-tour-count {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.ambit-steps {
+  margin-top: 14px;
+}
+
+.ambit-steps-head {
+  margin: 0 0 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ambit-steps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ambit-step {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ambit-step:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+}
+
+.intake-pick[aria-pressed='true'],
+.ambit-step.is-on {
+  border-color: var(--accent-line);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.ambit-step-name {
+  font-weight: 600;
+}
+
+.ambit-step-meta {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.ambit-step.is-on .ambit-step-meta {
+  color: var(--accent);
+}
+
+.ambit-step-says {
+  margin: 10px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ambit-step-says strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ambit-limits {
+  margin-top: 14px;
+  margin-bottom: 8px;
+}
+
+/* Each server the reader pasted, with what it gives the agent: the name as a
+   step's name reads, what it supplies after it, and whether it is remote or
+   the only source of something, muted as a step's time is. */
+.ambit-server {
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.ambit-server .ambit-step-name {
+  color: var(--text-primary);
+}
+
+.ambit-server-more {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* On a phone the card is a sheet over the map, and what it names has to stay
+   in sight above it: the step's how-to and the install line go, since the
+   CLI is not run from a phone, and the steps and what they open stay. */
+@media (max-width: 768px) {
+  .ambit-step-how,
+  .app-ambit .ambit-limits,
+  .app-ambit .app-tour-install {
+    display: none;
+  }
+
+  .app-ambit .app-tour-body {
+    font-size: var(--fs-md);
+  }
+}
+
+/* ─── LOOP PAGE: THE STATES THAT ARE NOT A FIGURE ─── */
+.loop-empty-steps {
+  margin: 20px 0 0;
+  padding-left: 20px;
+  max-width: 620px;
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.loop-empty-steps li + li {
+  margin-top: 10px;
+}
+
+.loop-empty-steps code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+}
+
+.fig-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.fig-note code {
+  color: var(--text-secondary);
+}
+
+.fig-row-none {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+/* ─── A HOUSE WORD, DEFINED WHERE IT IS USED ───
+   The glossary was behind a button; the words were everywhere else. These
+   carry the definition with the word — dotted underline for the affordance,
+   a card on hover, focus or click. */
+.term-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.term {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  /* A button resets both, so in a heading set in capitals the term was the
+     one word that was not: "Tool servers" under "RUNTIME". */
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--border-bright);
+}
+
+.term:hover,
+.term:focus-visible {
+  text-decoration-color: var(--accent);
+}
+
+.term-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  text-align: left;
+  white-space: normal;
+  cursor: auto;
+}
+
+.term-pop-title {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+}
+
+.term-pop-short {
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.term-pop-seen {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.term-pop-seen-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ─── THE FINDER ───
+   Search that appears when asked and goes when done: a box over the view,
+   results split by where a match lives. */
+.finder-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 20px 20px;
+  background: var(--scrim);
+}
+
+.finder {
+  width: 560px;
+  max-width: 100%;
+  max-height: 64vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+.finder-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+}
+
+.finder-input:focus,
+.finder-input:focus-visible {
+  outline: none;
+}
+
+.finder-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.finder-group {
+  padding: 8px 10px 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.finder-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.finder-item.is-active {
+  background: var(--bg-elevated);
+}
+
+.finder-item-glyph {
+  text-align: center;
+  font-size: var(--fs-base);
+}
+
+.finder-item-meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.finder-empty {
+  padding: 18px 10px;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ─── THE MAP WITHOUT AN ENGINE ───
+   A config read in the browser has entries and no tree to place them on. */
+.app-map-empty {
+  max-width: 480px;
+  margin: 18vh auto 0;
+  padding: 0 24px;
+  text-align: center;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-map-empty code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 1px 6px;
+}

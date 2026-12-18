@@ -110,9 +110,6 @@ src/engine/governance.ts   Approval, apply, rollback — everything that can cha
                            shapes in connect.ts, and prints each runtime's own command where
                            it cannot write; `applied_to` keeps that file's inverse
 src/engine/approval.ts     The approval broker — signed artifacts the executor verifies
-src/engine/delegation.ts   STD-07 revisable delegation records: which capability failed, which
-                           grant rested on it, and what the grant became. The gate enforces
-                           with no help from here; this explains, afterwards, to whoever asks
 src/engine/budgets.ts      Standing spend: a ceiling a person sets on it, and the one rule
                            for when a period has elapsed, which the reset, the gate and the
                            budget view all read
@@ -169,8 +166,6 @@ src/engine/statusline.ts   `ambit statusline`, the line Claude Code's status lin
 src/engine/incident.ts     The incident loop: a work run per offline declared service, and
                            each probe recorded as a check run on what it asked, with
                            `last_seen_at` stamped on an answer
-src/engine/federation.ts   Signed summaries a portfolio layer reads; receipts, no merging
-src/engine/portfolio.ts    What the imported environments look like taken together
 src/engine/sync.ts         The graph and ledger as one file — no commands, no grants
 ```
 

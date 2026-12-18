@@ -223,7 +223,7 @@ test('a node with no runs has no strip in the panel', () => {
 test('a failure is taller than a pass, so it reads without colour', () => {
   // Some readers see red and green as one hue. The strip's second encoding is
   // height, which lives in the stylesheet; hold it there.
-  const css = readFileSync(join(import.meta.dirname, '..', 'App.css'), 'utf8');
+  const css = readFileSync(join(import.meta.dirname, '..', 'styles', 'loop.css'), 'utf8');
   const heightOf = (kind: string) =>
     Number(
       css.match(new RegExp(`\\.fig-history-bar--${kind}\\s*\\{[^}]*?height:\\s*(\\d+)px`))?.[1]

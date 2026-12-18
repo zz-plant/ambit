@@ -1,0 +1,936 @@
+/* ─── TIME & COST DASHBOARD ─── */
+.loop-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.loop-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* What the figure under it is: the sample's, said where the number is. */
+.loop-sample {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* The page's sentence: the saving, in the page's largest type. */
+.loop-lead {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text-secondary);
+}
+
+.loop-lead strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.loop-move {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding: 12px 14px 12px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.loop-move p {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.loop-move strong {
+  color: var(--text-primary);
+}
+
+/* The one filled button a figure carries: the action it recommends. */
+.fig-cta {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-dim);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fig-cta:hover {
+  background: var(--accent);
+}
+
+/* One filled button a view: the page's next step. A button repeated down a
+   list is the same action on each row, so it is drawn quietly; three filled
+   blue buttons within one scroll had no one of them saying "this first". */
+.fig-cta--quiet {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.fig-cta--quiet:hover {
+  background: var(--accent-soft);
+}
+
+.loop-subtitle {
+  margin-top: 10px;
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 640px;
+}
+
+.loop-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.loop-section-title,
+.fig-caption-title,
+.docs-concept-term,
+.fig-next-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.loop-filter-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.loop-filter-tab {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.loop-filter-tab:hover {
+  color: var(--text-secondary);
+  border-color: var(--border-bright);
+}
+
+.loop-filter-tab--active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ── Figures ──────────────────────────────────────────────────────────────
+   The quantitative half of the demo. Two colours do the work: the data hue
+   for the thing being measured, and a recessive grey for context. They are
+   not chosen by eye — the pair clears CVD ΔE 16.7 and normal-vision ΔE 17.4
+   against each other and 3:1 against this surface, which is what makes an
+   emphasis chart readable rather than merely tasteful.
+
+   Green and red never share an edge anywhere below. Under deuteranopia they
+   are the same colour, so the grey segment separates them and every mark
+   carries a written label. Colour is the last encoding here, never the only
+   one. */
+.loop-dashboard {
+  --fig-data: var(--accent);
+  --fig-data-soft: rgba(122, 162, 247, 0.26);
+  --fig-context: #6b7079;
+  --fig-good: var(--ok);
+  --fig-bad: var(--error);
+  --fig-track: rgba(255, 255, 255, 0.07);
+  --fig-rule: rgba(255, 255, 255, 0.14);
+}
+
+.fig {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 16px;
+  margin: 0 0 18px;
+}
+
+.fig-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.fig-caption-note {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.fig-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.fig-kpis .fig {
+  margin: 0;
+}
+
+/* The saving is the page's headline figure, so it takes two tracks. */
+@media (min-width: 900px) {
+  .fig-kpis .fig--wide {
+    grid-column: span 2;
+  }
+}
+
+/* Configured and not working: an alert across the page, above the figures. */
+/* The ground stays the card's own; the border and the title carry the red.
+   A card washed pink read as an error state for the whole page. */
+.fig--alert {
+  border-color: var(--error-line);
+  margin-bottom: 18px;
+}
+
+.fig--alert .fig-caption-title {
+  color: var(--error);
+  font-size: var(--fs-base);
+}
+
+.fig--alert .fig-key-label {
+  font-size: var(--fs-base);
+  color: var(--text-primary);
+}
+
+/* What could break, as a line across the page: one row, no heading, the
+   failing check in the words the map uses. */
+.fig--line {
+  padding: 10px 16px;
+}
+
+.fig-key--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+
+.fig-key--inline .fig-key-item {
+  grid-template-columns: 10px auto 1fr;
+}
+
+/* An explainer and a row's detail wait behind a summary line. */
+.loop-about,
+.fig-row-more {
+  margin-top: 10px;
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+.loop-about summary,
+.fig-row-more summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  width: fit-content;
+}
+
+.loop-about summary:hover,
+.fig-row-more summary:hover {
+  color: var(--text-secondary);
+}
+
+.loop-about p {
+  margin: 6px 0 0;
+  max-width: 640px;
+}
+
+.fig-row-more {
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+}
+
+.fig--kpi .fig-caption,
+.fig--assurance .fig-caption {
+  display: block;
+}
+
+.fig--kpi .fig-caption-note,
+.fig--assurance .fig-caption-note {
+  display: block;
+  margin-top: 2px;
+}
+
+/* A hero number is a figure, not a headline: big enough to be the first thing
+   read, with the unit small beside it so the digits stay the mark. */
+.fig-kpi-value {
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.fig-kpi-unit {
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0;
+}
+
+.fig-kpi-second {
+  display: block;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ── Sparkline ── */
+.fig-spark,
+.fig-pair,
+.fig-run {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fig-spark-band {
+  fill: var(--fig-data-soft);
+  stroke: none;
+}
+
+.fig-spark-line {
+  fill: none;
+  stroke: var(--fig-data);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The comparison the band is measured from. Dashed so it reads as a reference
+   rather than as a second series. */
+.fig-spark-base {
+  stroke: var(--border-hover);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.fig-spark-mark {
+  stroke: var(--fig-rule);
+  stroke-width: 1;
+}
+
+.fig-spark-dot,
+.fig-dot {
+  fill: var(--fig-data);
+  stroke: var(--bg-surface);
+  stroke-width: 1.5;
+}
+
+.fig-spark-dot--last {
+  fill: var(--text-primary);
+}
+
+.fig-spark-label,
+.fig-tick {
+  fill: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The name of the thing that landed, above the drop it explains. */
+.fig-spark-note {
+  fill: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+/* ── Era bars: the column counts and the status pill ── */
+.fig-eras-track {
+  fill: var(--fig-track, rgba(255, 255, 255, 0.07));
+}
+
+.fig-eras-reached {
+  fill: var(--fig-data, var(--accent));
+}
+
+/* Reached with no passing check: the same hue, at half the weight. */
+.fig-eras-unproven {
+  fill: var(--fig-data, var(--accent));
+  opacity: 0.4;
+}
+
+/* Reached, and its check failed: configured, not working. Never part of reached. */
+.fig-eras-failing {
+  fill: var(--error);
+}
+
+/* The frontier: outlined, because it is what could be reached, not what is. */
+.fig-eras-next {
+  fill: none;
+  stroke: var(--fig-data, var(--accent));
+  stroke-width: 1;
+}
+
+/* ── The last runs of one check ──
+   A pass is short and a failure is tall, so the two differ in height before
+   they differ in colour: red and green are one hue to some readers, and the
+   strip has to read for them. Bars never touch, for the same reason. The
+   tokens are the page's, not the dashboard's, because a row in My Setup draws
+   this too. */
+.fig-history {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.fig-history-bar {
+  flex: none;
+  width: 4px;
+  border-radius: var(--radius-full);
+}
+
+.fig-history-bar--pass {
+  height: 6px;
+  background: var(--ok);
+}
+
+.fig-history-bar--fail {
+  height: 14px;
+  background: var(--error);
+}
+
+/* A slot the check has not filled: the old end of a short history. */
+.fig-history-bar--none {
+  height: 2px;
+  background: var(--border-bright);
+}
+
+.fig-history--sparse .fig-history-bar--none {
+  visibility: hidden;
+}
+
+/* ── Two marks on one axis ── */
+.fig-pair-track {
+  stroke: var(--fig-track);
+  stroke-width: 1;
+}
+
+.fig-pair-span,
+.fig-dumbbell-span {
+  stroke: var(--fig-data);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+
+.fig-dot-hollow {
+  fill: var(--bg-surface);
+  stroke: var(--fig-data);
+  stroke-width: 2;
+}
+
+.fig-tick--strong {
+  fill: var(--text-secondary);
+}
+
+/* ── Part to whole ── */
+.fig-stack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-bottom: 12px;
+}
+
+.fig-stack-seg {
+  border-radius: var(--radius-xs);
+  min-width: 3px;
+}
+
+.fig-stack-seg--proven {
+  background: var(--fig-good);
+}
+
+.fig-stack-seg--unproven {
+  background: var(--fig-context);
+}
+
+.fig-stack-seg--unreached {
+  background: var(--fig-track);
+}
+
+.fig-key {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-key-item {
+  display: grid;
+  grid-template-columns: 10px 28px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.fig-key-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+}
+
+.fig-key-swatch--proven {
+  background: var(--fig-good);
+}
+
+.fig-key-swatch--unproven {
+  background: var(--fig-context);
+}
+
+.fig-key-swatch--unreached {
+  background: var(--fig-track);
+}
+
+/* The three fragilities, in the same three inks the assurance bar uses: a thing
+   that is failing now, a thing one revocation from failing, a thing that was
+   never there. Severity descends, and no new hue is introduced for it. */
+.fig-key-swatch--degraded {
+  background: var(--fig-bad);
+}
+
+.fig-key-swatch--spofs {
+  background: var(--fig-context);
+}
+
+.fig-key-swatch--deficits {
+  background: var(--fig-track);
+}
+
+.fig-key-n {
+  text-align: right;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ── The table of what to set up next ── */
+.fig-table-wrap {
+  overflow-x: auto;
+}
+
+.fig-table,
+.infra-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-md);
+}
+
+.fig-table th,
+.fig-table td {
+  text-align: left;
+  vertical-align: middle;
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.fig-table thead th {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--fig-rule);
+  white-space: nowrap;
+}
+
+.fig-th-unit {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.fig-inline-unit {
+  fill: var(--text-muted);
+  font-weight: 500;
+}
+
+/* The axis is drawn once, in the header, because every row below shares it. */
+.fig-th-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  margin-top: 3px;
+  padding-right: 34px;
+  border-top: 1px solid var(--fig-track);
+  padding-top: 2px;
+}
+
+.fig-table tbody th {
+  font-weight: 500;
+  max-width: 260px;
+  padding-right: 20px;
+}
+
+.fig-table tbody tr:last-child th,
+.fig-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fig-table .is-num {
+  text-align: right;
+  color: var(--text-secondary);
+  padding-right: 18px;
+}
+
+.fig-row-title {
+  display: block;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.fig-conf {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.fig-conf--high::before,
+.fig-conf--medium::before,
+.fig-conf--low::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: 1px;
+  background: var(--fig-context);
+}
+
+.fig-conf--high::before {
+  background: var(--fig-data);
+}
+
+.fig-row-svg {
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  overflow: visible;
+}
+
+.fig-bar {
+  fill: var(--fig-data);
+}
+
+.fig-inline-label {
+  fill: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* The value being moved away from: present, and clearly the lesser of the two. */
+.fig-inline-label--soft {
+  fill: var(--text-muted);
+  font-weight: 500;
+}
+
+.fig-axis-line {
+  stroke: var(--fig-track);
+  stroke-width: 1;
+}
+
+.fig-axis-tick {
+  stroke: var(--fig-rule);
+  stroke-width: 1;
+}
+
+.fig-row-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fig-row-btn:hover {
+  border-color: var(--fig-data);
+  color: var(--text-primary);
+}
+
+.fig-legend {
+  display: flex;
+  gap: 16px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin: 10px 0 0;
+}
+
+/* ── Interruption bars ── */
+.fig-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fig-bar-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) 1fr 44px;
+  grid-template-areas: 'name track count' 'note note note';
+  align-items: center;
+  gap: 4px 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.fig-bar-row:last-child {
+  border-bottom: none;
+}
+
+.fig-bar-name {
+  grid-area: name;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.fig-tag {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 1px 6px;
+  margin-left: 7px;
+  vertical-align: 1px;
+}
+
+.fig-bar-track {
+  grid-area: track;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 12px;
+}
+
+.fig-bar-fill {
+  height: 9px;
+  border-radius: 4px;
+  background: var(--fig-data);
+  min-width: 3px;
+}
+
+/* The keeper is context, so it recedes: a paler grey, and the KEPT tag beside
+   its name says it without colour. It was hatched, and stripes are what the
+   page draws for a state that refuses; a keeper refuses nothing. */
+.fig-bar-fill--kept {
+  background: color-mix(in srgb, var(--fig-context) 55%, transparent);
+}
+
+.fig-bar-value {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.fig-bar-count {
+  grid-area: count;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.fig-bar-note {
+  grid-area: note;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.fig-bar-row.is-kept .fig-bar-note {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* A budget against its ceiling. The fill is what is spent, the rule is the
+   ceiling, and the hollow ring is where the period lands at the pace so far,
+   drawn the way every forecast on this page is. The hatch beyond the rule says
+   "over" in a pattern, so it survives a greyscale print and forced colours. */
+.fig-budget-track {
+  grid-area: track;
+  position: relative;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--fig-track);
+}
+
+.fig-budget-fill {
+  position: absolute;
+  left: 0;
+  top: 1.5px;
+  height: 9px;
+  min-width: 3px;
+  border-radius: 4px;
+  background: var(--fig-data);
+}
+
+.fig-budget-over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0 4px 4px 0;
+  /* Past the ceiling a spend is refused, so it is striped as the map stripes
+     what refuses, at the same angle and pitch. */
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--error) 34%, transparent) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+.fig-budget-ceiling {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--radius-full);
+  background: var(--text-primary);
+}
+
+.fig-budget-tick {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  box-sizing: border-box;
+  border: 2px solid var(--fig-data);
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+
+.fig-axis {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) 1fr;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.fig-axis-spacer {
+  display: block;
+}
+
+.fig-axis-scale {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-top: 1px solid var(--fig-track);
+  padding-right: 52px;
+}
+
+.fig-axis-tick-label {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+@media (max-width: 860px) {
+  /* A caption and its note stop fitting on one line long before the chart
+     does. Stack them rather than let the title wrap around the note. */
+  .fig-caption {
+    display: block;
+  }
+
+  .fig-caption-note {
+    display: block;
+    margin-top: 2px;
+  }
+
+  .fig-bar-row {
+    grid-template-columns: 1fr 44px;
+    grid-template-areas: 'name count' 'track track' 'note note';
+  }
+
+  .fig-axis {
+    grid-template-columns: 1fr;
+  }
+
+  .fig-axis-spacer {
+    display: none;
+  }
+}
+
+.loop-foot {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.loop-foot code {
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-sm);
+}

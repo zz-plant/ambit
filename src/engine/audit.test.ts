@@ -13,10 +13,9 @@ import type { Db } from './db.ts';
 import { auditStream } from './audit.ts';
 import { makeGraph } from './testing/graph.ts';
 
-/** A day inside the default window, and a stamp on it in either stored form. */
+/** A day inside the default window, and a stamp on it. */
 const day = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
 const sqlite = (hour: string) => `${day} ${hour}:00:00`;
-const _iso = (hour: string) => `${day}T${hour}:00:00.000Z`;
 
 function graph(): Db {
   return makeGraph({
@@ -32,23 +31,6 @@ function act(db: Db, session: string, capability: string, action: string, at: st
     `INSERT INTO session_learning (session_id, capability_id, action, outcome_score, notes, timestamp)
      VALUES (?, ?, ?, 1, ?, ?)`
   ).run(session, capability, action, notes, at);
-}
-
-/** A delegation record as the log stores it, with only the fields the trail reads. */
-function _record(db: Db, id: string, kind: string, at: string, content: Record<string, unknown>) {
-  const body = {
-    record_id: id,
-    kind,
-    actor: { id: 'ambit', kind: 'service' },
-    subject: 'combo:shell/execute',
-    summary: `${kind} of the shell grant`,
-    time: { as_of: at, recorded_at: at },
-    content,
-  };
-  db.prepare(
-    `INSERT INTO delegation_records (record_id, kind, subject, recorded_at, body, hash)
-     VALUES (?, ?, ?, ?, ?, 'unchecked')`
-  ).run(id, kind, body.subject, at, JSON.stringify(body));
 }
 
 test('approvals and demotions merge in true time order', () => {

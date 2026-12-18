@@ -1,0 +1,753 @@
+/* ─── VOICES ───
+   Who acted, and an ask with its answer. A mark is a shape for the kind and a
+   monogram for the name; a bubble is something one party put to another. */
+.actor-mark {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.actor-mark text {
+  font-family: var(--font-sans);
+  fill: var(--text-primary);
+}
+
+.actor-mark-shape > * {
+  stroke-width: 1.25;
+}
+
+.actor-mark--person .actor-mark-shape > * {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.actor-mark--agent .actor-mark-shape > * {
+  fill: color-mix(in srgb, var(--type-agent) 18%, var(--bg-surface));
+  stroke: var(--type-agent);
+}
+
+.actor-mark--machine .actor-mark-shape > * {
+  fill: color-mix(in srgb, var(--type-device) 18%, var(--bg-surface));
+  stroke: var(--type-device);
+}
+
+.actor-mark--system .actor-mark-shape > * {
+  fill: var(--bg-elevated);
+  stroke: var(--text-muted);
+}
+
+.bubble {
+  position: relative;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+/* The corner nearest the speaker is the square one: the bubble leans on
+   whoever said it. */
+.bubble--ask,
+.bubble--from {
+  border-bottom-left-radius: 3px;
+}
+
+.bubble--reply {
+  border-bottom-right-radius: 3px;
+  background: var(--bg-surface);
+}
+
+/* An answer nothing recorded: the reply's outline, and nothing in it but that. */
+.bubble--unheard {
+  background: transparent;
+  border-style: dashed;
+}
+
+.bubble-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.bubble-code {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+  /* A command breaks at its spaces only: broken anywhere, an id read as
+     two ids ("browser-" over "automation") in every screenshot of it. A
+     single token wider than the box scrolls inside it. */
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+/* The run's asks, as exchanges: requests on the left, answers on the right. */
+.fig-run-asks {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.thread-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 78%;
+}
+
+.thread-line--reply {
+  align-self: flex-end;
+}
+
+/* A proposal is a request: the bubble, with the decision under it. */
+.gov-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+}
+
+.gov-card--rejected .gov-ask {
+  opacity: 0.7;
+}
+
+/* The answer, as a receipt: a torn top edge, the seal, who signed. */
+.gov-receipt {
+  order: 2;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--ok-line);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  --tooth: 5px;
+  -webkit-mask: linear-gradient(#000 0 0) 0 var(--tooth) / 100% 100% no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+  mask: linear-gradient(#000 0 0) 0 var(--tooth) / 100% 100% no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+}
+
+.gov-reply {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.seal-edge {
+  fill: color-mix(in srgb, var(--ok) 22%, var(--bg-surface));
+  stroke: var(--ok);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.seal-face {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 0.75;
+  stroke-opacity: 0.6;
+}
+
+.seal-check {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.audit-who {
+  display: inline-flex;
+  width: 20px;
+  align-self: center;
+}
+
+.audit-outcome--signed {
+  gap: 5px;
+}
+
+.setup-briefing-route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.setup-briefing-route > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.setup-briefing-message .setup-briefing-text {
+  margin-top: 0;
+}
+
+/* The map's one callout is haloed like a node's name, so an edge under it
+   stops at it. */
+.civ-callout {
+  paint-order: stroke;
+  stroke: var(--bg-canvas);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* The asker's mark beside the request, at its foot like a chat's. */
+.gov-ask-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* On a wide page the drafter's mark hangs in the margin, so the bubble lines
+   up with the page's title above it; it sat 30px in from that column. */
+@media (min-width: 769px) {
+  .gov-ask-row:has(> .gov-asker) {
+    margin-left: -30px;
+  }
+
+  /* The list scrolls, and clips: it reaches into the page's margin by as much
+     as the mark hangs, or the mark is cut off. */
+  .gov-list {
+    margin-left: -30px;
+    padding-left: 30px;
+  }
+}
+
+.gov-ask-row > .gov-ask {
+  flex: 1;
+  min-width: 0;
+}
+
+.gov-asker {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* ─── THE LOADOUT, LEG BY LEG ───
+   Seven rows above My Setup's list: what the pieces add up to on the way
+   from A to B, one move per leg. A leg under way is quiet, the next one is
+   the accent, and one nothing has recorded says so in muted type. */
+/* Where a setup is headed, closed at the end of the entries until asked for. */
+.setup-journey {
+  margin-top: 24px;
+}
+
+.setup-journey > summary {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.setup-journey > summary:hover {
+  color: var(--text-primary);
+}
+
+.setup-journey[open] > summary {
+  margin-bottom: 10px;
+}
+
+.journey {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.journey-head h3 {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.journey-head a {
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+
+.journey-sub {
+  margin: 4px 0 10px;
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+.journey-leg {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.journey-n {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+
+.journey-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.journey-state {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.journey-leg.is-done .journey-state {
+  color: var(--ok);
+}
+
+.journey-leg.is-open .journey-state,
+.journey-leg.is-open .journey-n {
+  color: var(--accent);
+}
+
+.journey-said {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.journey-leg.is-unrecorded .journey-said {
+  color: var(--text-muted);
+}
+
+/* A command's words, each kept whole, so a line breaks only at a space. */
+.cmd-token {
+  white-space: nowrap;
+}
+
+.journey-cmd,
+.council-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.journey-cmd code,
+.council-cmd code {
+  /* A command breaks at its spaces only: broken anywhere, an id read as
+     two ids ("browser-" over "automation") in every screenshot of it. A
+     single token wider than the box scrolls inside it. */
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.journey-cmd:hover,
+.council-cmd:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+}
+
+/* In the council the chip sits under the seat's sentence, and is as wide as
+   the column lets it be. */
+.council-cmd {
+  max-width: 100%;
+  margin-top: 6px;
+  align-self: flex-start;
+}
+
+/* A seat's link to the node it reads: quiet until pointed at. */
+.council-map {
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.council-map:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .journey-leg {
+    grid-template-columns: 22px 1fr;
+  }
+
+  .journey-cmd {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* What a proposal is for, in the drafter's words, under its goal. */
+.gov-purpose {
+  margin: -4px 0 0;
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+.gov-purpose span {
+  margin-right: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ─── The council ─── */
+/* Five seats on one step. The seat's name is a label, its sentence is text,
+   and its stance is a chip that says the word: colour marks for and against
+   and never carries them alone. */
+.council-seat {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 12px 16px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.council-seat:last-child {
+  border-bottom: none;
+}
+
+.council-seat-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+}
+
+.council-seat-reads {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.council-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.council-seat.is-silent .council-says {
+  color: var(--text-muted);
+}
+
+.council-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.council-stance {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.council-seat.is-for .council-stance {
+  color: var(--ok);
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+}
+
+.council-seat.is-against .council-stance {
+  color: var(--error);
+  border-color: var(--error-line);
+  background: var(--error-soft);
+}
+
+.council-verdict {
+  margin: 0 0 6px;
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.council-verdict strong {
+  color: var(--text-primary);
+}
+
+.council-verdict.is-split strong {
+  color: var(--warn);
+}
+
+@media (max-width: 640px) {
+  .council-seat {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .council-seat-name {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+
+/* ─── The ladder, the asks, the emergent tick ─── */
+/* The second tree in the panel: five rungs a grant climbs, the one it is on
+   lit, those below it filled. Up takes a person; down takes one failing check.
+   Its own names: it shared the era ladder's, whose rung is a three-column
+   grid, so "Unattended" was squeezed into a 14px column and clipped. */
+.sp-grant {
+  margin: 10px 0 0;
+}
+
+.sp-grant-rungs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.sp-grant-rung {
+  position: relative;
+  /* Narrow, as the map's other short labels are: at the panel's width a
+     fifth of it is 61px, and "Unattended" in the text face is wider. */
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-narrow);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  /* Two lines over an ellipsis: "Without as…" left the rung the ladder
+     exists to name unread. */
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.sp-grant-rung::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  /* The bar is part of the rung's button underneath it. */
+  pointer-events: none;
+}
+
+/* The rung's label and its bar are one press, which says what the rung means. */
+.sp-grant-rung-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 0 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: inherit;
+  overflow-wrap: inherit;
+  cursor: pointer;
+}
+
+.sp-grant-rung-btn:hover,
+.sp-grant-rung-btn[aria-pressed='true'] {
+  color: var(--text-primary);
+}
+
+.sp-grant-meaning {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.sp-grant-meaning:empty {
+  margin: 0;
+}
+
+.sp-grant-rung.is-past::before {
+  background: var(--accent-line);
+}
+
+.sp-grant-rung.is-on {
+  color: var(--text-primary);
+}
+
+.sp-grant-rung.is-on::before {
+  background: var(--accent);
+}
+
+.sp-grant-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.sp-blocks,
+.sp-carry {
+  margin: 10px 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* An observation that reached something with nothing new providing it: a
+   diamond over the tick, in the data colour the Since strip uses for it. */
+.civ-timeline-tick--emergent::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--fig-data, var(--accent));
+  transform: rotate(45deg);
+}
+
+/* ─── TYPE ROLES ─── */
+/* Which selectors the readout face sets, in one place, and by role, not by
+   size: a selector joins the role it serves. Placed last so a role wins over
+   the family a component set for itself. Everything not listed is text. */
+
+/* Titles: what a view, a dialog, a step or a verdict is called, and the
+   wordmark, which the saved image sets the same way. */
+.app-brand,
+.app-welcome-brand,
+.setup-title,
+.audit-title,
+.loop-title,
+.docs-title,
+.app-welcome-title,
+.app-tour-title,
+.sp-designation,
+.sp-verdict-title {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-wide);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+/* Headings: what a card, a section or a proposal is about. The readout face
+   at its own width, so a heading sits between a title and the text without
+   shouting like either. */
+.fig-caption-title,
+.loop-section-title,
+.journey-head h3,
+.gov-goal {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Figures read at a glance, set wide; a count inside a line keeps the
+   line's width, so the header pill does not grow. */
+.fig-kpi-value,
+.app-welcome-fact-figure {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-wide);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-status-n,
+.setup-group-n,
+.journey-n,
+.fig-next-rank {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Labels: the short caps a column, a table, a section or a callout is headed
+   with. */
+.civ-era-name,
+.civ-callout,
+.sp-section-label,
+.setup-group-title,
+.sp-joint-hd,
+.council-seat-name,
+.gov-decision dt,
+.gov-purpose span,
+.fig-table thead th,
+.infra-table th,
+.finder-group,
+.term-pop-seen-label {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-narrow);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ─── SURFACES ─── */
+/* The plates a reader scans: each catches the light along its top edge. */
+.fig,
+.journey,
+.app-welcome-fact {
+  box-shadow: var(--surface-edge);
+}
+
+/* One model's bar on the Tokens figure, named only when there is more than one.
+   Its counts run to "41.3M", wider than the key's usual column. */
+.loop-token-model .fig-key-item {
+  grid-template-columns: 10px 44px 1fr;
+}
+
+.loop-token-model + .loop-token-model {
+  margin-top: 10px;
+}
+
+.loop-token-name {
+  margin-bottom: 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
