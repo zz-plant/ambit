@@ -1244,11 +1244,23 @@ async function main() {
       if (!json) console.log('');
     }
   }
-  // What Claude Code sessions and Cursor conversations did, and what
-  // OpenCode's tracker saw change in its config, since the last command,
-  // read in first so every report sees it. Not on `gate`, which runs before
-  // every tool call and must stay quick; a failed read never stops a command.
-  if (cmd !== 'gate') {
+  // Only ingest spools and session logs for commands that read the work ledger
+  // or refresh the whole graph. Structural and diagnostic commands (status,
+  // drift, impact, credentials, weigh, doctor, repo, can, verify) skip the
+  // filesystem stat/parse overhead entirely.
+  const ledgerIngestCommands = new Set([
+    'seed',
+    'work',
+    'usage',
+    'attention',
+    'audit',
+    'receipt',
+    'opportunities',
+    'roi',
+    'signals',
+    'briefing',
+  ]);
+  if (ledgerIngestCommands.has(cmd)) {
     try {
       ingestSpool(db);
     } catch {
@@ -1259,10 +1271,6 @@ async function main() {
     } catch {
       /* likewise */
     }
-    // The tokens Codex, OpenCode and Amp sessions used, from their own logs:
-    // what changed since the last read, for at most a second and a half, so a
-    // first read of a long history spreads over a few commands. `seed` reads it
-    // all, and `usage --refresh` reads it all again from the top.
     const refresh = cmd === 'usage' && flags.has('--refresh');
     if (!refresh) {
       try {

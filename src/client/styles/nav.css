@@ -1,0 +1,322 @@
+/* ─── TOP NAVIGATION BAR ─── */
+.app-deck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--deck-h);
+  background: var(--bg-glass);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  z-index: 40;
+  box-shadow: var(--shadow-sm);
+}
+
+.app-deck-left,
+.app-deck-center,
+.app-deck-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+}
+
+.app-brand-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.app-brand {
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-deck-icon,
+.app-tab-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.app-deck-btn:hover .app-deck-icon,
+.app-deck-tab:hover .app-tab-icon,
+.app-deck-tab--active .app-tab-icon {
+  opacity: 1;
+}
+
+/* The key beside the Search button, in the same grey as the tooltips. */
+.app-deck-key {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0 4px;
+  line-height: 15px;
+}
+
+.app-deck-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--warn);
+  color: var(--bg-canvas);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.app-status-pill {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-bright);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.app-status-pill:hover {
+  background: var(--border);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.app-status-n {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The three states as three buttons, each the same control as its legend
+   key. Pressed, a segment lights its nodes and dims the rest. */
+.app-status-seg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 3px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  transition: color 0.12s ease;
+}
+
+.app-status-seg .app-status-n {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.app-status-seg:not(:last-of-type)::after {
+  content: '·';
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.app-status-seg:hover {
+  color: var(--text-primary);
+}
+
+.app-status-seg.is-active,
+.app-status-seg.is-active .app-status-n {
+  color: var(--accent);
+}
+
+.fig-reach {
+  display: block;
+  flex: none;
+}
+
+.app-deck-nav,
+.setup-tabs {
+  display: flex;
+  gap: 3px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: var(--radius-md);
+}
+
+.app-deck-tab {
+  position: relative;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  padding: 4px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.app-deck-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.app-deck-tab--active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-bright);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+.app-deck-tab--active:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* The waiting count on the Proposals tab. Smaller than the header badge it
+   replaced, so five tabs carry the room the fourth had. */
+.app-deck-count--tab {
+  min-width: 15px;
+  padding: 0 4px;
+  font-size: var(--fs-xs);
+  line-height: 14px;
+}
+
+.app-deck-btn {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.app-deck-btn:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+/* Map yours: the one filled button in the header, and only on the sample. */
+.app-deck-btn--primary {
+  border-color: transparent;
+  background: var(--accent-dim);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.app-deck-btn--primary .app-deck-icon {
+  opacity: 1;
+}
+
+.app-deck-btn--primary:hover {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Whose map this is, beside the name, on the sample only. Pressed, it plays
+   the tour again. */
+.app-sample-tag {
+  padding: 1px 7px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+button.app-sample-tag {
+  cursor: pointer;
+}
+
+button.app-sample-tag:hover {
+  border-color: var(--accent-line);
+  color: var(--text-primary);
+}
+
+/* The two generic buttons the panels and modals share. */
+.tp-btn,
+.tp-btn-sm {
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tp-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: var(--fs-md);
+}
+
+.tp-btn-sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+}
+
+.tp-btn:hover,
+.tp-btn-sm:hover {
+  border-color: var(--border-bright);
+  color: var(--text-primary);
+}
+
+.tp-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tp-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.tp-btn--primary:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent-dim);
+  color: var(--on-accent);
+}

@@ -129,7 +129,11 @@ test('a client that sends no initialize, as on the stateless protocol, is still 
 });
 
 test('the capability lifecycle is reachable by an agent, not only the CLI', () => {
-  const [list] = rpc([{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }]);
+  const [list] = rpc(
+    [{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }],
+    join(dir, 'graph.db'),
+    { args: ['--profile=full'] }
+  );
   const names = list.result.tools.map((t: any) => t.name);
   for (const tool of [
     'ambit_verify',
@@ -148,7 +152,11 @@ test('each tool is advertised once, under the product name', () => {
   // Every tool was listed twice, as ambit_* and as the legacy tt_*, so
   // tools/list returned 96 entries for 48 tools — about 3,600 tokens of pure
   // duplication in the context of every agent that connects.
-  const [list] = rpc([{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }]);
+  const [list] = rpc(
+    [{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }],
+    join(dir, 'graph.db'),
+    { args: ['--profile=full'] }
+  );
   const names: string[] = list.result.tools.map((t: any) => t.name);
 
   expect(new Set(names).size).toBe(names.length);
@@ -176,8 +184,7 @@ test('the agent profile lists ten tools in under five kilobytes, and the rest st
         params: { name: 'ambit_stats', arguments: {} },
       },
     ],
-    join(dir, 'graph.db'),
-    { args: ['--profile=agent'] }
+    join(dir, 'graph.db')
   );
   const names: string[] = list.result.tools.map((t: any) => t.name);
   expect(names).toEqual([
@@ -185,19 +192,25 @@ test('the agent profile lists ten tools in under five kilobytes, and the rest st
     'ambit_can',
     'ambit_next',
     'ambit_impact',
+    'ambit_drift',
+    'ambit_weigh',
+    'ambit_credentials',
     'ambit_plan',
     'ambit_goal',
     'ambit_verify',
     'ambit_record_failure',
     'ambit_propose',
-    'ambit_register_skill',
   ]);
   expect(Buffer.byteLength(JSON.stringify(list.result.tools))).toBeLessThan(5_000);
   expect(unlisted.result.structuredContent.stats.total).toBeGreaterThan(0);
 });
 
 test('advertised tools satisfy TDQS schema coverage and avoid shadowing risks', () => {
-  const [list] = rpc([{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }]);
+  const [list] = rpc(
+    [{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }],
+    join(dir, 'graph.db'),
+    { args: ['--profile=full'] }
+  );
   const tools: any[] = list.result.tools;
 
   // 100% parameter coverage: every property across every tool has a non-empty description.
@@ -239,7 +252,7 @@ test('the ambit command passes its profile on to the server', () => {
     encoding: 'utf8',
     stdio: 'pipe',
   });
-  expect(JSON.parse(out.trim()).result.tools).toHaveLength(10);
+  expect(JSON.parse(out.trim()).result.tools).toHaveLength(12);
 
   let failure: any;
   try {
@@ -262,7 +275,7 @@ test('a profile can be chosen by environment as well as by flag, and a wrong one
       env: { AMBIT_MCP_PROFILE: 'agent' },
     }
   );
-  expect(byEnv.result.tools).toHaveLength(10);
+  expect(byEnv.result.tools).toHaveLength(12);
 
   // The flag wins over the environment, and the two-word spelling works.
   const [byFlag] = rpc(
@@ -575,10 +588,10 @@ test('connecting tells the client the one habit, so nobody has to paste it', () 
 
 test('the agent profile does not send an agent to a tool it was not shown', () => {
   const [full, agent] = [
-    rpc([{ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }])[0],
     rpc([{ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }], join(dir, 'graph.db'), {
-      args: ['--profile=agent'],
+      args: ['--profile=full'],
     })[0],
+    rpc([{ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }])[0],
   ];
   expect(full.result.instructions).toContain('ambit_cap');
   expect(agent.result.instructions).not.toContain('ambit_cap');
@@ -659,7 +672,11 @@ test('a message the server cannot use is answered, not swallowed', () => {
 // ── What a client may assume before it calls ────────────────────────────────
 
 test('every tool says whether it changes anything, and the readers were measured', () => {
-  const [list] = rpc([{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }]);
+  const [list] = rpc(
+    [{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }],
+    join(dir, 'graph.db'),
+    { args: ['--profile=full'] }
+  );
   const tools: any[] = list.result.tools;
   for (const t of tools) expect(typeof t.annotations?.readOnlyHint).toBe('boolean');
 
@@ -716,7 +733,11 @@ test('every listed tool has a handler, and takes what its own schema says it tak
   // The dispatch is a switch keyed by name, separate from the catalogue that
   // advertises it, so a tool can be listed and unanswerable. This calls each
   // one with what its schema requires and asks only that the server answers.
-  const [list] = rpc([{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }]);
+  const [list] = rpc(
+    [{ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }],
+    join(dir, 'graph.db'),
+    { args: ['--profile=full'] }
+  );
   const sample: Record<string, string> = {
     capId: 'combo:shell-execution',
     capability: 'combo:shell-execution',

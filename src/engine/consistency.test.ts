@@ -181,7 +181,10 @@ describe('what runs without a person is reported where a person looks', () => {
 
 describe("a shared snapshot drawn in the map's colours", () => {
   it('carries the same values as the stylesheet it copies', () => {
-    const css = readFileSync(join(import.meta.dirname, '..', 'client', 'App.css'), 'utf8');
+    const css = readFileSync(
+      join(import.meta.dirname, '..', 'client', 'styles', 'base.css'),
+      'utf8'
+    );
     const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
     for (const [name, value] of Object.entries(SNAPSHOT_TOKENS)) {
       const declared = root.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1];

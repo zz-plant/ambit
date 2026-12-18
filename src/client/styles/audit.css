@@ -1,0 +1,184 @@
+/* ─── THE TRAIL ─── */
+/* One line per event. The outcome is the last thing on a line and is drawn
+   only where one was recorded, so a line without one ends sooner and no
+   empty cell stands in for it. */
+.audit-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audit-sub,
+.audit-empty {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 640px;
+}
+
+.audit-query {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 560px;
+}
+
+/* The trail in a sentence, between what the page is and the trail itself.
+   Not .audit-summary: that is each line's own description. */
+.audit-lede {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  color: var(--text-primary);
+  max-width: 720px;
+}
+
+.audit-hint,
+.audit-count,
+.intake-note,
+.app-tour-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.audit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.audit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--fs-md);
+}
+
+.audit-time {
+  min-width: 108px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.audit-what {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.audit-actor,
+.audit-target {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.audit-action {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* A line's actor, action or target as the filter it is: drawn as before, and
+   underlined when the pointer says it can be pressed. */
+.audit-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.audit-field[aria-pressed='true'],
+.audit-field[aria-pressed='true'] code {
+  color: var(--accent);
+}
+
+.audit-summary {
+  flex: 1 1 200px;
+  color: var(--text-secondary);
+}
+
+.audit-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.audit-outcome--good {
+  color: var(--ok);
+  border-color: var(--ok-line);
+}
+
+.audit-outcome--bad {
+  color: var(--error);
+  border-color: var(--error-line);
+}
+
+@media (max-width: 560px) {
+  .audit-view {
+    padding: 16px 14px 32px;
+  }
+
+  .audit-time {
+    min-width: 0;
+  }
+}
+
+/* ─── CARD OVER THE MAP ───
+   The frame the tour and the readout share. Insets for the detail panel are
+   set inline. */
+.app-guide {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  max-width: 340px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: 35;
+}
+
+.app-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.app-guide-close {
+  /* The hit area reaches past the word, the box staying where the word sat:
+     it was the glyph alone, 10 by 15 for the readout's close. */
+  min-width: 24px;
+  min-height: 24px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--fs-md);
+}

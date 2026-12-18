@@ -1,0 +1,1114 @@
+/* ─── CANVAS HUD & CONTROLS ─── */
+/* The canvas scrolls inside .civ-scroll; the controls are laid over it and
+   never move. The zoom controls sit left, the lenses right, so neither covers
+   a column header. Insets for the two side panels are set inline.
+   One finger scrolls the canvas natively. Two zoom the map, never the page
+   around it (civ/usePinchZoom.ts), so the browser's own pinch is withheld,
+   and its double tap with it. */
+.civ-tree {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-x pan-y;
+}
+
+.civ-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+/* The headline's measured height, less what the canvas's own margin already
+   clears, is set inline: 40px for a line of range and a line of finding. */
+.civ-scroll--headline {
+  padding-top: var(--headline-pad, 40px);
+}
+
+@media (max-width: 720px) {
+  /* The finding moves to the bottom edge at phone width. */
+  .civ-scroll--headline {
+    padding-top: 0;
+  }
+}
+
+.civ-hud {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.civ-hud > * {
+  pointer-events: auto;
+}
+
+/* A node's name is haloed in the canvas colour, as a map labels a road: an
+   edge or a bracket passing under a name is cut where the name is, and the
+   name reads whole. */
+.civ-node-label {
+  paint-order: stroke;
+  stroke: var(--bg-canvas);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* A node's focus is a ring round its circle. The outline everything else
+   takes boxed the circle and its name together, with the box's edge through
+   the name and over the brackets. */
+.civ-node:focus-visible {
+  outline: none;
+}
+
+.civ-focus-ring {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.civ-node:focus-visible > .civ-focus-ring {
+  opacity: 1;
+}
+
+/* Room for the HUD above the era headers, so it never sits on a column name. */
+.civ-tree-svg {
+  display: block;
+  margin-top: 44px;
+}
+
+/* A phone has no room for the map's tools beside zoom and the lenses, so they
+   take a second row, and the canvas starts below it. */
+@media (max-width: 768px) {
+  .civ-tree-svg {
+    margin-top: 80px;
+  }
+}
+
+/* An era's header is a control: it opens the era's ladder in the detail panel.
+   Pressed, its name takes the accent, the way an open panel's node does. */
+.civ-era-head {
+  cursor: pointer;
+}
+
+.civ-era-head:hover .civ-era-name,
+.civ-era-head--open .civ-era-name {
+  fill: var(--accent);
+}
+
+.civ-zoom-hud,
+.civ-lens-hud {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.civ-zoom-btn {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.civ-zoom-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.civ-zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.civ-zoom-btn:disabled:hover {
+  background: transparent;
+  color: inherit;
+}
+
+/* A map tool whose panel or strip is open. */
+.civ-zoom-btn.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.civ-zoom-btn:not(:has(svg)) {
+  padding: 0 9px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+/* The lit key, said where the controls are, so it can be ended without
+   opening the key again. */
+.civ-spot-pill {
+  color: var(--accent);
+  gap: 4px;
+}
+
+.civ-hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.civ-hud-row,
+.intake-agent-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* The key, opened from the controls: one column, a picture and a word a row. */
+.civ-key {
+  min-width: 200px;
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+/* What the map is, in the key: the tab titles say it on hover only. */
+.civ-key-lead {
+  margin: 0 0 8px;
+  padding: 0 2px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.civ-key-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;}
+
+.civ-key-head {
+  padding: 4px 6px 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.civ-key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.civ-key-row--button {
+  cursor: pointer;
+}
+
+.civ-key-row--button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.civ-key-row.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.civ-key-hint {
+  display: grid;
+  margin: 6px 6px 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.civ-key-hint > span {
+  grid-area: 1 / 1;
+}
+
+/* What an entry means takes the line at rest's place and wraps at its width. */
+.civ-key-said {
+  width: 0;
+  min-width: 100%;
+  color: var(--text-secondary);
+}
+
+.civ-key-hint.is-saying .civ-key-at-rest {
+  visibility: hidden;
+}
+
+/* The file a row of the Image choices saves, set apart at the row's end. */
+.civ-key-note {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* The zoom reading is also the reset to actual size, so it is a button. */
+.civ-zoom-badge {
+  min-width: 44px;
+  height: 26px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.civ-zoom-badge:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.civ-lens-hud .app-deck-tab {
+  padding: 3px 10px;
+  font-size: var(--fs-md);
+}
+
+/* Laid under the HUD like the HUD itself: a zero-height strip, so the banner
+   appearing does not push the map down. */
+.civ-sim-wrap {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 0;
+}
+
+/* The cascade spreads. Each node a simulation reaches arrives one hop after
+   the node it depends on, with a ring leaving it, so an outage reads as
+   something travelling outward from one failure. --hop is set inline. */
+.civ-sim-hit {
+  animation: civ-sim-arrive 0.45s ease-out both;
+  animation-delay: calc(var(--hop, 0) * 220ms);
+}
+
+.civ-sim-edge {
+  animation: civ-sim-arrive 0.45s ease-out both;
+  animation-delay: calc((var(--hop, 1) - 0.5) * 220ms);
+}
+
+.civ-sim-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: civ-sim-ripple 0.9s ease-out;
+  animation-delay: calc(var(--hop, 0) * 220ms);
+  pointer-events: none;
+}
+
+@keyframes civ-sim-arrive {
+  from {
+    opacity: 0.12;
+  }
+}
+
+@keyframes civ-sim-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+/* The failure crossing an edge while an outage is stepped: a short red dash
+   that leaves the node that fell and is gone when it reaches the next. The
+   path is one unit long (pathLength), so the dash is a fraction of any edge. */
+.civ-sim-front {
+  fill: none;
+  stroke: var(--error);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.16 2;
+  stroke-dashoffset: 0.16;
+  opacity: 0;
+  pointer-events: none;
+  animation: civ-sim-front 0.34s cubic-bezier(0.3, 0, 0.15, 1) both;
+}
+
+@keyframes civ-sim-front {
+  0% {
+    stroke-dashoffset: 0.16;
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -0.86;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civ-sim-hit,
+  .civ-sim-edge {
+    animation: none;
+  }
+
+  .civ-sim-ripple,
+  .civ-sim-front {
+    display: none;
+  }
+}
+
+.civ-sim-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-md);
+}
+
+.civ-sim-banner--outage {
+  border: 1px solid var(--error-line);
+  color: var(--error);
+}
+
+/* The sentence, its icon and the way out: the row the banner always was. */
+.civ-sim-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* An outage that can be stepped is two rows, so it is a plate, not a pill. */
+.civ-sim-banner--tracked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 14px 6px;
+  border-radius: var(--radius-lg);
+}
+
+/* What would let it survive is not a failure: it is said in the text's own
+   colour, and lit only when the play has reached the end it follows from. */
+.civ-sim-remedy {
+  color: var(--text-secondary);
+  opacity: 0.35;
+  transition: opacity 0.3s ease-out, color 0.3s ease-out;
+}
+
+.civ-sim-remedy.is-on {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.civ-sim-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.civ-sim-track .civ-timeline-play {
+  margin-top: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.civ-sim-scrub {
+  flex: none;
+  width: 132px;
+  margin-top: 0;
+}
+
+/* A hop the failure has reached, on the track as on the map. */
+.civ-sim-tick {
+  height: 14px;
+  background: var(--error);
+}
+
+.civ-sim-readout {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.civ-sim-step {
+  margin-right: 8px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civ-sim-remedy {
+    transition-duration: 0s;
+  }
+}
+
+/* On a phone the readout takes a row of its own under the track, whole: cut
+   to one line beside it, it named nothing. */
+@media (max-width: 768px) {
+  .civ-sim-track {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .civ-sim-scrub {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .civ-sim-readout {
+    order: 1;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+}
+
+.civ-sim-banner--acquisition {
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+}
+
+.civ-sim-banner-close {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  color: currentColor;
+  padding: 2px 10px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+  cursor: pointer;
+}
+
+/* The map's headline: a failing check first, else the best next step, with
+   the range line under it. Its first line sits on the zoom controls' row (the
+   HUD's own 12px), centred, and gives way to a simulation's banner. */
+.civ-finding-wrap {
+  top: 12px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+/* The range line: smaller than the finding under it, since it is the frame
+   the finding is read in, not the finding. */
+.civ-range {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+/* Whichever line comes first shares a row with the zoom controls and the
+   map's tools on the left and the lens switch on the right, and wraps before
+   it runs under either. The left group is the wider now, up to about 340px
+   with Key, History and Image beside zoom, so a centred line 716px narrower
+   than the box keeps clear of both. Below 1180px that leaves too little, and
+   the headline takes the row under the controls; a phone puts it at the
+   bottom edge, where it shares no row. */
+.civ-finding-wrap > :first-child {
+  max-width: calc(100% - 716px);
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+  .civ-finding-wrap {
+    top: 52px;
+  }
+
+  .civ-finding-wrap > :first-child {
+    max-width: calc(100% - 40px);
+  }
+}
+
+/* Below that the row is the screen's own: the 716px reserve above, kept on a
+   375px phone, left the headline 28px wide, one word to a line. */
+@media (max-width: 768px) {
+  .civ-finding-wrap > :first-child {
+    max-width: calc(100% - 32px);
+  }
+}
+
+/* The header's pill carries the count from 769px up. */
+@media (min-width: 769px) {
+  .civ-range-count {
+    display: none;
+  }
+}
+
+.civ-range strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.civ-range-sep {
+  color: var(--border-bright);
+  font-weight: 400;
+  user-select: none;
+}
+
+.civ-range-note {
+  color: var(--text-muted);
+}
+
+.civ-range-delta {
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.civ-range-delta--up {
+  color: var(--ok);
+}
+
+.civ-range-delta--down {
+  color: var(--error);
+}
+
+.civ-range-delta:hover {
+  border-color: currentColor;
+}
+
+.civ-range-sim {
+  margin-left: 8px;
+  padding: 1px 10px;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.civ-range-sim:hover {
+  background: var(--error-soft);
+  border-color: var(--error-line);
+  color: var(--text-primary);
+}
+
+/* The sample's failing check, said under its next step: the range line's
+   size, with the finding's red mark. */
+.civ-range--bad {
+  border-color: var(--error-line);
+  gap: 4px 8px;
+}
+
+.civ-range--bad .civ-finding-dot {
+  width: 15px;
+  height: 15px;
+  font-size: var(--fs-xs);
+}
+
+.civ-range--bad .civ-range-sim {
+  margin-left: 2px;
+}
+
+.civ-finding {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 8px 10px 8px 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-line);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-md);
+  font-size: var(--fs-base);
+  color: var(--text-secondary);
+}
+
+.civ-finding strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.civ-finding--bad {
+  border-color: var(--error-line);
+  /* Opaque, since it sits over the map: the failing red a step into the glass. */
+  background: color-mix(in srgb, var(--error) 7%, var(--bg-glass));
+}
+
+.civ-finding-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--error);
+  color: var(--on-accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.civ-finding-btn {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--accent-dim);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.civ-finding-btn:hover {
+  background: var(--accent);
+}
+
+.civ-finding--bad .civ-finding-btn {
+  background: var(--error-deep);
+}
+
+@media (max-width: 720px) {
+  /* At phone width the map is short and the top of it is the part in view,
+     so the sentence goes to the bottom edge instead of over the first row. */
+  .civ-finding-wrap {
+    top: auto;
+    bottom: 16px;
+    height: auto;
+  }
+
+  .civ-finding {
+    font-size: var(--fs-md);
+    border-radius: var(--radius-lg);
+  }
+
+  /* The next step and the failing check under it are one stack: the same
+     width and corners, each sentence reading from the left edge with its
+     button at the right. Centred at their own widths, the two plates were
+     offset from each other, and the failing line wrapped into three centred
+     rows on a 320px screen. */
+  .civ-finding-wrap > * {
+    width: calc(100% - 32px);
+  }
+
+  .civ-finding-wrap > .civ-range {
+    border-radius: var(--radius-lg);
+  }
+
+  .civ-finding-wrap > .civ-range--bad {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    padding: 6px 8px 6px 12px;
+  }
+
+  .civ-finding > span:not(.civ-finding-dot),
+  .civ-range--bad > span:not(.civ-finding-dot) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ─── THE FRONTIER THROUGH TIME ─── */
+/* Under the map, in the scene's flow: the map keeps the height left over, so
+   the timeline never covers its last row or its legend. Insets for the detail
+   panel are set inline, as the HUD's are. */
+.app-scene--timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-scene--timeline > .civ-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.civ-timeline {
+  flex: none;
+  position: relative;
+  z-index: 20;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-glass);
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
+}
+
+.civ-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  line-height: 1.45;
+}
+
+/* The glossary popover opens upward here: below is the edge of the page. */
+.civ-timeline .term-pop {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* A 24px target round the word, with the line it sits on left as it was. */
+.civ-timeline .term {
+  display: inline-block;
+  padding: 3px 0;
+  margin: -3px 0;
+}
+
+.civ-timeline-sentence {
+  color: var(--text-primary);
+}
+
+.civ-timeline-now {
+  margin-left: auto;
+  padding: 2px 12px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--accent-dim);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.civ-timeline-now:hover {
+  background: var(--accent);
+}
+
+/* Play to the left of the bar, with the bar and its dates taking the rest. */
+.civ-timeline-bar,
+.docs-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.civ-timeline-scrub {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Centred on the bar's line: the track starts 4px down and is 24px tall. A
+   map tool's look, ringed so it reads as a control apart from the HUD; lit
+   in the accent while it plays, as an open tool is. */
+.civ-timeline-play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1px solid var(--border-bright);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.civ-timeline-play:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.civ-timeline-play.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.civ-timeline-play svg {
+  fill: currentColor;
+}
+
+/* The ticks sit inside half a thumb at each end, which is where the range
+   puts its first and last stops, so a tick and the playhead line up. */
+.civ-timeline-track {
+  --thumb: 14px;
+  position: relative;
+  height: 24px;
+  margin-top: 4px;
+}
+
+.civ-timeline-ticks {
+  position: absolute;
+  inset: 0 calc(var(--thumb) / 2);
+  list-style: none;
+  pointer-events: none;
+}
+
+.civ-timeline-tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  border-radius: var(--radius-full);
+  background: var(--text-muted);
+  transform: translateY(-50%);
+}
+
+.civ-timeline-tick.is-on {
+  height: 16px;
+  background: var(--accent);
+}
+
+.civ-timeline-tick--now {
+  width: 6px;
+  margin-left: -3px;
+  background: var(--text-secondary);
+}
+
+.civ-timeline-range {
+  position: relative;
+  display: block;
+  width: 100%;
+  /* 24px, the least a target may be (WCAG 2.5.8); it was 22. */
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.civ-timeline-range:focus-visible {
+  outline: none;
+}
+
+.civ-timeline-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--border-bright);
+}
+
+.civ-timeline-range::-moz-range-track {
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--border-bright);
+}
+
+.civ-timeline-range::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(1px - var(--thumb) / 2);
+  border: 2px solid var(--bg-canvas);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.civ-timeline-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--bg-canvas);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-line);
+}
+
+/* The page's focus ring, drawn round the thumb: a gap, then the accent. The
+   translucent halo it replaces came to 2.4:1 against the timeline. */
+.civ-timeline-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent);
+}
+
+.civ-timeline-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--accent);
+}
+
+.civ-timeline-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The header says whose day its counts are while the map is in the past. */
+.app-status-asof {
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* The panel says so too, before anything it states about the node. */
+.sp-asof {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  /* A card that sits at the bottom edge on a phone rises above the timeline. */
+  .app-scene--timeline .app-guide {
+    bottom: 96px;
+  }
+}
+
+/* The minimap: the whole map as a thumbnail, with the part on screen
+   outlined. It sits at the bottom right of the canvas, left of the detail
+   panel (the inset is set inline) and above the legend row, which the map's
+   last screen ends on. It draws only when the map does not fit, and a phone
+   keeps the room: the sheet, the guide and the finding all sit at the bottom
+   there, and the finding still names a direction in words. */
+.civ-minimap {
+  position: absolute;
+  bottom: 44px;
+  z-index: 20;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-glass);
+  box-shadow: var(--shadow-md);
+}
+
+.civ-minimap-body {
+  position: relative;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.civ-minimap-svg {
+  display: block;
+}
+
+.civ-minimap-band {
+  fill: var(--border-subtle);
+}
+
+.civ-minimap-dot {
+  fill: var(--text-muted);
+}
+
+.civ-minimap-dot--reached {
+  fill: var(--node-reached-ring);
+}
+
+.civ-minimap-dot--next {
+  fill: var(--accent);
+}
+
+.civ-minimap-dot--failing {
+  fill: var(--error);
+}
+
+.civ-minimap-view {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  cursor: grab;
+}
+
+.civ-minimap-view:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 768px) {
+  .civ-minimap {
+    display: none;
+  }
+}
+
+/* A transient notice from the graph stream. */
+.ambit-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  max-width: 560px;
+  padding: 10px 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+/* The notice's own buttons, right-aligned under the sentence. */
+.ambit-toast-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  justify-content: flex-end;
+}

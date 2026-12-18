@@ -1,0 +1,455 @@
+/* ─── LOADING & ERROR STATES ─── */
+.app-loading {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+}
+
+.app-loading p {
+  max-width: 60ch;
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+}
+
+/* What a view threw, for the person to read out in a report. */
+.app-loading-error {
+  max-width: min(80ch, calc(100% - 32px));
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.app-loading-ring {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.app-error {
+  padding: 32px;
+  text-align: center;
+  color: var(--error);
+  font-size: var(--fs-base);
+}
+
+/* ─── DOCS MODAL STYLES ─── */
+.docs-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 720px;
+  max-height: min(860px, calc(100dvh - 40px));
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+.docs-header {
+  flex-shrink: 0;
+  padding: 18px 20px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.docs-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.docs-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-xs);
+  transition: color 0.12s ease;
+}
+
+.docs-close:hover {
+  color: var(--text-primary);
+}
+
+/* Underlined tabs: the row was a strip of boxed buttons over a tinted band,
+   and it shrank with the panel until the labels were cut in half. */
+.docs-tabs {
+  flex-shrink: 0;
+  display: flex;
+  gap: 20px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.docs-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.docs-tab {
+  padding: 10px 0 9px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.docs-tab:hover {
+  color: var(--text-primary);
+}
+
+.docs-tab.is-active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
+}
+
+.docs-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The foot of the help overlay: the one link from the terms and the map to the
+   published pages. */
+.docs-foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.docs-foot a {
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.docs-foot a:hover {
+  text-decoration: underline;
+}
+
+.docs-lede {
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.docs-concept {
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.docs-concept:last-child {
+  border-bottom: none;
+}
+
+.docs-concept-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.docs-concept-short {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.docs-concept-long,
+.docs-p {
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.docs-concept-seen {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* The three reference tabs. Eleven of these class names had no rule at all,
+   so "Click a node" ran straight into its explanation, the line samples were
+   empty spans, and the shortcut keys were styled inline. The rules that did
+   exist were for two tables nothing rendered. */
+.docs-h3 {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.docs-muted {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.docs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.docs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.docs-row strong,
+.docs-action .docs-cmd {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.docs-line-solid,
+.docs-line-dashed {
+  flex: none;
+  width: 22px;
+  height: 0;
+  border-top: 2px solid var(--accent);
+}
+
+.docs-line-dashed {
+  border-top: 2px dashed var(--text-muted);
+}
+
+.docs-action {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.docs-action code.docs-cmd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.docs-cmd-inline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--accent);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 1px 5px;
+}
+
+.docs-kbd {
+  justify-self: start;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 2px 7px;
+  min-width: 56px;
+  text-align: center;
+}
+
+.setup-tab-icon {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: 5px;
+  opacity: 0.85;
+}
+
+.setup-tab--active .setup-tab-icon {
+  opacity: 1;
+}
+
+.civ-sim-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+
+.tp-empty-graphic {
+  color: var(--accent);
+  opacity: 0.7;
+  margin-bottom: 8px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 560px) {
+  .docs-action {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Between a phone and a wide screen the header ran past the right edge,
+   and the Docs button went first. The buttons keep their icons and their
+   accessible names, and give up the words; the status pill keeps its words,
+   since a count without its noun says nothing. The view tabs give up theirs
+   below that, and each keeps its name in aria-label and its tooltip. The
+   widths are the demo's header with every word drawn in the widest fallback
+   font, measured with the 13px tabs: about 1403px, and 1262px with the
+   buttons' words gone. The map's Image button lives with the map now, so it
+   adds nothing here. */
+@media (min-width: 769px) and (max-width: 1420px) {
+  .app-deck-btn .app-deck-btn-label,
+  .app-deck-btn .app-deck-key {
+    display: none;
+  }
+}
+
+/* The sample's header carries Map yours and the Sample tag as well, about
+   170px more, so the buttons give up their words up to 1520px. Map yours
+   keeps its own: it is the one control there that needs a word to be found. */
+@media (min-width: 769px) and (max-width: 1520px) {
+  .app-deck--sample .app-deck-btn .app-deck-btn-label,
+  .app-deck--sample .app-deck-btn .app-deck-key {
+    display: none;
+  }
+}
+
+/* Narrower, the sample gives up Share (the address bar is the same link, and
+   the map's Image tool stays). The Sample tag stays at every width: a phone's
+   screenshot of the demo said whose setup it was nowhere else. */
+@media (max-width: 1100px) {
+  .app-deck--sample .app-deck-btn--share {
+    display: none;
+  }
+}
+
+/* Narrow, the bar beside the counts goes: it draws the same numbers. */
+@media (min-width: 769px) and (max-width: 860px) {
+  .app-status-pill .fig-reach {
+    display: none;
+  }
+}
+
+/* From 1024px to 1270px the view tabs give up their icons and keep a word,
+   the short one where a view has one (Setup, Cost): five drawings were five
+   things to learn before a tab could be read. The words cost about 120px
+   over the icons, which below 1024px the status pill needs: there it folded
+   to one count and then wrapped. So from 769px the tabs are icons again, as
+   on a phone, where that is the tab bar's own idiom. Each keeps its full name
+   in aria-label and its tooltip at every width. */
+.app-deck-tab-short {
+  display: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1270px) {
+  .app-deck-nav .app-tab-icon,
+  .app-deck-nav .app-deck-tab-label--long {
+    display: none;
+  }
+
+  .app-deck-nav .app-deck-tab-short {
+    display: inline;
+  }
+
+  .app-deck-nav .app-deck-tab {
+    padding: 5px 9px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-deck-nav .app-deck-tab-label {
+    display: none;
+  }
+
+  .app-deck-nav .app-deck-tab {
+    padding: 5px 10px;
+  }
+}
+
+/* What is left over goes to the status pill, which wraps its counts onto a
+   second line before anything is pushed past the edge: a live engine's
+   indicator, a failing segment and an as-of date all widen it. The deck's
+   other parts keep their size. */
+.app-deck-left {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.app-deck-left > *,
+.app-deck-center,
+.app-deck-right {
+  flex-shrink: 0;
+}
+
+.app-deck-left > .app-status-pill {
+  flex-shrink: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.app-status-seg {
+  white-space: nowrap;
+}
+
+/* A finger is wider than a pointer: the small controls take 44px on a touch
+   screen, where 24 is enough for a mouse. */
+@media (pointer: coarse) {
+  .app-guide-close,
+  .sp-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .setup-chip {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+
+  .setup-row-provides {
+    gap: 8px;
+  }
+
+  /* The map's tools were 24 to 26px tall, under a thumb at 375 wide. */
+  .civ-zoom-btn {
+    min-width: 40px;
+    height: 40px;
+  }
+}

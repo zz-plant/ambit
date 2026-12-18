@@ -1,0 +1,331 @@
+/* ─── RESPONSIVE RULES ─── */
+@media (max-width: 768px) {
+  .star-panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 60%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  /* A peek while a simulation runs: at 60% the sheet hid what it lit. */
+  .app--simulating .star-panel {
+    height: 34%;
+  }
+
+  .sp-grab-bar {
+    display: block;
+    width: 36px;
+    height: 4px;
+    background: var(--border-bright);
+    border-radius: var(--radius-full);
+    margin: 0 auto 10px;
+    flex-shrink: 0;
+  }
+
+  /* Two rows on a phone. The single row scrolled sideways, and at 390px
+     Proposals and Docs sat past the right edge where nothing said they
+     were; a count of waiting proposals nobody can see is no count. The
+     brand and the actions keep the top row, and the views get the
+     whole width under it, where a thumb finds them. */
+  :root {
+    --deck-h: 96px;
+  }
+
+  .app-deck {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px 8px;
+    padding: 8px 12px;
+  }
+
+  .app-deck-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .app-deck-right {
+    flex: 0 0 auto;
+  }
+
+  .app-deck-center {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .app-deck-nav {
+    width: 100%;
+  }
+
+  .app-deck-nav .app-deck-tab {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .app-status-pill {
+    display: none;
+  }
+
+  /* While the tour narrates the map, nothing in the header or the zoom and
+     lens row is needed: the card has its own way out. Kept, they took the
+     map down to about 40% of the screen, and a step that named four
+     capabilities showed two of them. The brand stays, since it is what a
+     screenshot of the tour says it is. */
+  .app--touring {
+    --deck-h: 52px;
+  }
+
+  .app--touring .app-deck-center,
+  .app--touring .app-deck-right,
+  .app--touring .app-deck-left > :not(.app-brand-group),
+  .app--touring .civ-hud {
+    display: none;
+  }
+
+  /* An open sheet is the same case: it is what is being read, and the map
+     above it is a strip of about a third of the screen. With the controls
+     kept, that strip was two rows of buttons over the first row of nodes, and
+     the node the sheet described sat under the sheet. Closing it brings
+     them back. */
+  .app--detail .civ-hud {
+    display: none;
+  }
+
+  .app--touring .civ-tree-svg,
+  .app--detail .civ-tree-svg {
+    margin-top: 12px;
+  }
+
+  /* A simulation's banner sits under both rows of controls, and at the top
+     of the strip when a sheet has put them away. */
+  .civ-sim-wrap:not(.civ-finding-wrap) {
+    top: 86px;
+  }
+
+  .app--detail .civ-sim-wrap:not(.civ-finding-wrap) {
+    top: 8px;
+  }
+
+  .app-guide {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    right: 16px !important;
+    max-width: none;
+  }
+
+  /* A screenshot is recompressed by whatever carries it, and the map's
+     faintest marks go first. The names get a size a phone can read at the
+     zoom it frames to, and what is dimmed stays dimmed but survives. */
+  .civ-node-label {
+    font-size: var(--fs-md);
+  }
+
+  .civ-node--dim {
+    opacity: 0.4;
+  }
+
+  .civ-hud {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .civ-zoom-hud,
+  .civ-lens-hud {
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .civ-zoom-btn {
+    min-width: 24px;
+    height: 24px;
+    padding: 0 4px;
+  }
+
+  .civ-zoom-btn-label {
+    display: none;
+  }
+
+  .civ-lens-hud {
+    display: flex;
+  }
+
+  .civ-lens-hud .app-deck-tab {
+    padding: 3px 8px;
+    font-size: var(--fs-sm);
+  }
+
+  /* The map's tools take the second row, laid there apart from the first so
+     they do not widen it: as the wider row they set the left column's width,
+     and the lenses beside it ran past a 375px screen at "Authori". */
+  .civ-hud-row {
+    position: relative;
+  }
+
+  .civ-hud-row > .civ-zoom-hud + .civ-zoom-hud {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+  }
+
+  /* What a tool opens hangs under both rows, out of the flow for the same
+     reason: in it, the key's 200px set the left column's width and pushed the
+     lenses to "Auth" at the screen's edge. */
+  .civ-hud-left {
+    position: relative;
+  }
+
+  .civ-hud-left > .civ-key {
+    position: absolute;
+    top: 72px;
+    left: 0;
+  }
+
+  .tp-filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .tp-filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .loop-dashboard,
+  .setup {
+    padding: 16px 16px 40px;
+  }
+
+  .loop-hero {
+    align-items: flex-start;
+  }
+
+  .setup-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'name status' 'evidence evidence' 'provides provides';
+    gap: 4px 10px;
+  }
+
+  .setup-row-name {
+    grid-area: name;
+  }
+
+  .setup-row .tp-badge,
+  .setup-switch {
+    grid-area: status;
+  }
+
+  .setup-row-check {
+    grid-area: evidence;
+  }
+
+  .setup-row-provides {
+    grid-area: provides;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-deck {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .app-deck-btn-label {
+    display: none;
+  }
+
+  .app-deck-btn {
+    height: 36px;
+    padding: 0 9px;
+    min-width: 36px;
+  }
+
+  .app-deck-key {
+    display: none;
+  }
+
+  .app-brand {
+    font-size: var(--fs-base);
+  }
+
+  .app-deck-tab {
+    padding: 6px 8px;
+    font-size: var(--fs-md);
+    gap: 6px;
+  }
+
+  .fig-kpis {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .loop-hero {
+    margin-bottom: 10px;
+  }
+}
+
+/* The sample's top row is about 375px wide. At 360px, the width of many
+   Android phones, Map yours, Proposals and Docs wrapped to a third row that
+   ran over the map's controls. Map yours keeps its word and gives up its
+   arrow; at 320px the brand keeps its mark and gives up its name, except in
+   the tour, where the brand is all the header holds. */
+@media (max-width: 400px) {
+  .app-deck-btn--primary .app-deck-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .app:not(.app--touring) .app-brand {
+    display: none;
+  }
+}
+
+/* ── Scrollbars ────────────────────────────────────────────────────────────
+   Nothing styled these, so every scrolling panel drew the platform default:
+   on this palette a bright grey slab against the canvas, heavy enough to read as
+   chrome rather than as an affordance. The containers that scroll do need to —
+   the capability list is 2,600px tall and the tree is wider than any window —
+   so the bars stay, quietly.
+
+   Firefox takes the two standard properties; WebKit and Blink need the
+   pseudo-elements, and ignore the standard ones. Both are required. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-bright) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+  border-radius: var(--radius-full);
+  /* Inset via a transparent border so the thumb reads as floating in the
+     gutter rather than filling it. */
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+  background-clip: content-box;
+}
+
+/* A corner with no styling renders as an opaque platform-coloured square where
+   two scrollbars meet — most visible on the canvas, which scrolls both ways. */
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

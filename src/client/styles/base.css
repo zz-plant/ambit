@@ -1,0 +1,264 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  color-scheme: dark;
+  --deck-h: 52px;
+
+  /* Ink, not navy. A near-neutral dark with a trace of warmth, so the only
+     colour on the page is colour that means something. The last palette was
+     a framework's defaults (slate grounds, an indigo accent, two radial glows
+     behind everything) and read as one. */
+  --bg-canvas: #0f1013;
+  --bg-deep: #0f1013;
+  --bg-surface: #16171b;
+  --bg-elevated: #1d1f24;
+  --bg-glass: #131418;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+
+  /* One accent, a soft blue that reads on the dark ground as text (7.5:1) and
+     carries dark text when it is a fill (7.5:1 the other way). White on a
+     saturated indigo was 4.5:1 at best and glared at the size of a button. */
+  --accent: #7aa2f7;
+  --accent-dim: #6b93e8;
+  --accent-soft: rgba(122, 162, 247, 0.13);
+  --accent-line: rgba(122, 162, 247, 0.45);
+  --on-accent: #0f1013;
+
+  /* Semantic status colours, a step softer than the signal colours they
+     replace. Each clears 5:1 on the canvas and carries dark text as a fill. */
+  --ok: #56c28a;
+  --warn: #e0a94a;
+  --error: #ef6461;
+  --error-deep: #d8504d;
+  --ok-soft: rgba(86, 194, 138, 0.1);
+  --warn-soft: rgba(224, 169, 74, 0.1);
+  --error-soft: rgba(239, 100, 97, 0.1);
+  --error-line: rgba(239, 100, 97, 0.45);
+  --warn-line: rgba(224, 169, 74, 0.45);
+  --ok-line: rgba(86, 194, 138, 0.45);
+
+  /* The two directions an edge runs from the node in focus. What it needs is
+     drawn in violet, what it enables in the accent; the detail panel keys its
+     two lists with the same pair. It was teal, one step from the green that
+     means a check passed, and the two sat side by side on every node. */
+  --edge-needs: #b89af0;
+
+  /* A reached node: filled, so what the setup can do reads as ground held,
+     and the next steps, accent rings around nothing, read as its edge. It
+     was the accent mixed almost to the ground, the quietest mark on the map,
+     and a first look took the setup's own capabilities for disabled ones. */
+  --node-reached: #3a5288;
+  --node-reached-ring: #7896dc;
+
+  /* The attention lens: one hue, four steps, brighter with more. A magnitude
+     wants a sequential ramp, not two colours split at a threshold, and on a
+     dark ground more-is-brighter is the direction that reads. Every step
+     clears 3:1 against the canvas (4.2, 6.5, 9.7, 12.5) and the steps are
+     monotonic in luminance, which is what makes the order legible without the
+     legend. */
+  --heat-1: #a3691f;
+  --heat-2: #c98a2c;
+  --heat-3: #e8b04b;
+  --heat-4: #f5cd6e;
+
+  /* One colour per kind of node. The map, the detail panel, the list and the
+     docs all read these, so a server is the same amber everywhere. */
+  --type-framework: var(--accent);
+  --type-server: #e0a94a;
+  --type-agent: #e58bb4;
+  --type-skill: #56c28a;
+  --type-provider: #4fb0d6;
+  --type-model: #8c9cf2;
+  --type-combo: #a58cf0;
+  --type-tool: #d28a4f;
+  --type-device: #4db6a8;
+  --type-network: #5aa7d6;
+  --type-other: #8a8e96;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-bright: rgba(255, 255, 255, 0.13);
+  --border-hover: rgba(255, 255, 255, 0.2);
+
+  /* Typography. Off-white, not white, for the long reads; muted text clears
+     5:1 on every ground it sits on, elevated included. */
+  --text-primary: #e8e8ea;
+  --text-secondary: #a4a7ae;
+  --text-muted: #8a8e96;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Three faces, one job each (src/client/fonts.ts). Hubot Sans is the
+     readout: titles and figures set wide, column and section labels set
+     narrow, the way an instrument panel sets them. Mona Sans is everything
+     read as text, and Monaspace Neon is what a person types. Which selectors
+     take the readout face is listed once, under TYPE ROLES at the end. */
+  --font-display: 'Hubot Sans', 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Monaspace Neon', 'SF Mono', 'Menlo', Consolas, monospace;
+  --stretch-wide: 112.5%;
+  --stretch-narrow: 87.5%;
+
+  /* The type scale: eight steps, and nothing between them. There were
+     seventeen sizes, six of them a half pixel from a neighbour, and a reader
+     sees a half-pixel step as a mistake, not as a level. Text weights are 400,
+     500, 600 and 700; the readout face adds 750 for titles and 800 for
+     figures. */
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+  --lh-body: 1.5;
+
+  /* What a dialog lays over the page, and the recessed ground a segmented
+     control sits in. */
+  --scrim: rgba(0, 0, 0, 0.65);
+  --bg-inset: rgba(0, 0, 0, 0.3);
+  --band: rgba(255, 255, 255, 0.018);
+
+  /* A plate's top edge catching the light: one pixel, inside the border, so a
+     card reads as a surface laid on the canvas, not a box drawn on it. */
+  --surface-edge: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code, pre, .code, .sp-cli-cmd {
+  font-family: var(--font-mono);
+}
+
+/* One focus ring for everything that can take focus. Individual controls
+   used to reset the outline and only two of them put anything back, so a
+   keyboard user lost their place on most of the ~40 buttons in the app. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Browser surfaces: selection highlight and caret themed to Readout Blue. */
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  caret-color: var(--accent);
+}
+
+/* A dialog takes the focus itself when it opens, so it is announced by its
+   name; it is not a control, and a ring round the whole of it marks nothing. */
+[role='dialog'][tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+/* Placeholder text in the muted token, not the browser's #757575: that was
+   3.9:1 on the inset fields, under the 4.5:1 text needs. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* Text for screen readers only: the live region that announces a selection.
+   It rendered as visible text in the top-left corner while this was missing. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The first stop for a keyboard, past the header to the view: out of sight
+   until it has the focus, and then over the brand where the eye starts. */
+.app-skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.app-skip:focus {
+  transform: none;
+}
+
+/* The view takes the focus from the skip link and a finished tour, as a
+   place to start from; a ring round all of it marks nothing. */
+.app-scene:focus {
+  outline: none;
+}
+
+/* Under reduced motion, nothing transitions. A transition of 0.01ms is still
+   one, and the initial transition-property is all: every change of width,
+   height or position landed a frame late, so the map measured its old size
+   after a zoom, and a scroll aimed past the old end stopped there. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.app-scene {
+  position: absolute;
+  top: var(--deck-h);
+  bottom: 0;
+  left: 0;
+  right: 0;
+}

@@ -4,6 +4,7 @@
  * and one launch, so a fix to either reaches both.
  */
 import { type ChildProcess, spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 export const CHROME =
@@ -163,4 +164,125 @@ export class Cdp {
     const r = await this.send('Page.captureScreenshot', { format: 'png' }, 30_000);
     return Buffer.from(r.data, 'base64');
   }
+}
+
+/**
+ * Shared lifecycle harness for headless-Chrome scripts: tracks spawned process
+ * groups, close callbacks, and temp directories, and tears them all down once
+ * on exit or signal.
+ */
+export interface ScriptHarness {
+  procs: ChildProcess[];
+  closers: (() => unknown)[];
+  dirs: string[];
+  cleanup: () => void;
+  installSignalHandlers: () => void;
+}
+
+export function createHarness(): ScriptHarness {
+  const procs: ChildProcess[] = [];
+  const closers: (() => unknown)[] = [];
+  const dirs: string[] = [];
+  let cleanedUp = false;
+  const cleanup = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    for (const close of closers) {
+      try {
+        close();
+      } catch {}
+    }
+    for (const p of procs) {
+      try {
+        if (p.pid) process.kill(-p.pid, 'SIGKILL');
+      } catch {}
+      try {
+        p.kill('SIGKILL');
+      } catch {}
+    }
+    for (const dir of dirs) {
+      try {
+        rmSync(dir, { recursive: true, force: true });
+      } catch {}
+    }
+  };
+  const installSignalHandlers = () => {
+    process.on('exit', cleanup);
+    for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+      process.on(sig, () => {
+        cleanup();
+        process.exit(1);
+      });
+    }
+  };
+  return { procs, closers, dirs, cleanup, installSignalHandlers };
+}
+
+/**
+ * Spawn the local Ambit API server on `apiPort` and wait until `/api/health`
+ * answers 200 OK. Registers the child process with `harness` for teardown.
+ */
+export async function startApiServer(
+  harness: ScriptHarness,
+  opts: {
+    root: string;
+    apiPort: number;
+    webPort?: number;
+    env?: NodeJS.ProcessEnv;
+  }
+): Promise<ChildProcess> {
+  const env: NodeJS.ProcessEnv = {
+    ...(opts.env ?? process.env),
+    AMBIT_API_PORT: String(opts.apiPort),
+    ...(opts.webPort !== undefined ? { AMBIT_WEB_PORT: String(opts.webPort) } : {}),
+  };
+  const api = spawn(
+    process.execPath,
+    ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', 'src/server/api.ts'],
+    { cwd: opts.root, env, stdio: 'ignore', detached: true }
+  );
+  harness.procs.push(api);
+  let up = false;
+  for (let i = 0; i < 60 && api.exitCode === null && !up; i++) {
+    try {
+      up = (await fetch(`http://127.0.0.1:${opts.apiPort}/api/health`)).ok;
+    } catch {}
+    if (!up) await sleep(250);
+  }
+  if (!up) throw new Error(`Ambit API did not start on port ${opts.apiPort}`);
+  return api;
+}
+
+/**
+ * Launch headless Chrome on a free loopback port, attach CDP, enable Page and
+ * Runtime domains, and apply viewport and optional reduced-motion emulation.
+ */
+export async function openBrowser(
+  harness: ScriptHarness,
+  opts: {
+    profileDir: string;
+    width: number;
+    height: number;
+    reducedMotion?: boolean;
+  }
+): Promise<Cdp> {
+  const cdpPort = await freePort();
+  harness.procs.push(
+    launchChrome(cdpPort, opts.profileDir, { width: opts.width, height: opts.height })
+  );
+  const cdp = await Cdp.attach(cdpPort);
+  await cdp.send('Page.enable');
+  await cdp.send('Runtime.enable');
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: opts.width,
+    height: opts.height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  if (opts.reducedMotion) {
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+  }
+  return cdp;
 }

@@ -24,15 +24,20 @@
  *
  * Needs Chrome (CHROME_PATH, else the macOS default).
  */
-import { type ChildProcess, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHROME, Cdp, freePort, launchChrome, sleep } from './lib/chrome.ts';
+import {
+  CHROME,
+  createHarness,
+  freePort,
+  openBrowser,
+  sleep,
+  startApiServer,
+} from './lib/chrome.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const NODE = process.execPath;
 /** Wide enough that the specimen page sets its cards three to a row. */
 const WIDTH = 1600;
 const HEIGHT = 1000;
@@ -63,39 +68,11 @@ export function servedDir(out: string, root = ROOT): string | null {
   return null;
 }
 
-const procs: ChildProcess[] = [];
-const closers: (() => unknown)[] = [];
-/** Chrome's profile, for the run only. */
-let work: string | undefined;
-
-let cleanedUp = false;
-function cleanup() {
-  if (cleanedUp) return;
-  cleanedUp = true;
-  for (const close of closers) {
-    try {
-      close();
-    } catch {}
-  }
-  for (const p of procs) {
-    // Each child leads its own process group: the negative pid takes its
-    // subtree with it, as record-hero-gif.ts does for the same reason.
-    try {
-      if (p.pid) process.kill(-p.pid, 'SIGKILL');
-    } catch {}
-  }
-  try {
-    if (work) rmSync(work, { recursive: true, force: true });
-  } catch {}
-}
+const harness = createHarness();
+const cleanup = harness.cleanup;
 
 async function main() {
-  process.on('exit', cleanup);
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
-    process.on(sig, () => {
-      cleanup();
-      process.exit(1);
-    });
+  harness.installSignalHandlers();
   const { out, demo } = parseArgs(process.argv.slice(2));
   const served = servedDir(out);
   if (served) throw new Error(`${out} is under ${served}/, which is served; choose another --out`);
@@ -107,25 +84,7 @@ async function main() {
   if (!demo) {
     // The API accepts a page's Origin only on the port it was told the page
     // is on, as `npm run dev` tells it.
-    const api = spawn(
-      NODE,
-      ['--experimental-sqlite', '--disable-warning=ExperimentalWarning', 'src/server/api.ts'],
-      {
-        cwd: ROOT,
-        env: { ...process.env, AMBIT_API_PORT: String(apiPort), AMBIT_WEB_PORT: String(webPort) },
-        stdio: 'ignore',
-        detached: true,
-      }
-    );
-    procs.push(api);
-    let up = false;
-    for (let i = 0; i < 60 && !up; i++) {
-      try {
-        up = (await fetch(`http://127.0.0.1:${apiPort}/api/health`)).ok;
-      } catch {}
-      if (!up) await sleep(250);
-    }
-    if (!up) throw new Error('the API server did not start');
+    await startApiServer(harness, { root: ROOT, apiPort, webPort });
   }
 
   // vite.config.ts reads the API's port from here for its /api proxy.
@@ -137,24 +96,17 @@ async function main() {
     server: { host: '127.0.0.1', port: webPort, strictPort: true, hmr: false },
   });
   await vite.listen();
-  closers.push(() => vite.close());
+  harness.closers.push(() => vite.close());
 
-  work = mkdtempSync(join(tmpdir(), 'ambit-render-'));
-  const cdpPort = await freePort();
-  procs.push(launchChrome(cdpPort, join(work, 'profile'), { width: WIDTH, height: HEIGHT }));
-  const cdp = await Cdp.attach(cdpPort);
-  await cdp.send('Page.enable');
-  await cdp.send('Runtime.enable');
-  await cdp.send('Emulation.setDeviceMetricsOverride', {
-    width: WIDTH,
-    height: HEIGHT,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
+  const work = mkdtempSync(join(tmpdir(), 'ambit-render-'));
+  harness.dirs.push(work);
   // The map's simulation ripples are motion, and a still taken mid-ripple
   // draws a ring that is not there at rest. Reduced motion hides them.
-  await cdp.send('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  const cdp = await openBrowser(harness, {
+    profileDir: join(work, 'profile'),
+    width: WIDTH,
+    height: HEIGHT,
+    reducedMotion: true,
   });
 
   const page = (path: string) => `http://127.0.0.1:${webPort}/ambit/dev/${path}`;

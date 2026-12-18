@@ -117,7 +117,7 @@ test('when the header is short of room the status pill wraps, and nothing else g
   // Every other part keeps its size; the counts wrap onto a second line inside
   // the deck's height. A live engine's indicator, a failing segment and an
   // as-of date all widen the pill, so no breakpoint alone can promise room.
-  const css = readFileSync(join(import.meta.dirname, '..', 'App.css'), 'utf8');
+  const css = readFileSync(join(import.meta.dirname, '..', 'styles', 'docs.css'), 'utf8');
   const rule = (selector: string) =>
     css.match(
       new RegExp(`(?:^|\\n)${selector.replace(/[.>*]/g, m => `\\${m}`)}\\s*\\{([^}]*)\\}`)

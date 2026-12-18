@@ -82,6 +82,10 @@ import { listProposals, showProposal, pendingProposals } from '../engine/governa
 import { judgeGoal } from '../engine/judge.ts';
 import { council } from '../engine/council.ts';
 import { judgeUnrouted, specGoal } from '../engine/spec.ts';
+import { driftReport } from '../engine/drift.ts';
+import { carryReport } from '../engine/weight.ts';
+import { analyzeRepo } from '../engine/repo-inspect.ts';
+import { runDoctor } from '../engine/doctor.ts';
 import { REACHED_SQL, graphCounts, notSeeded, reachPhrase } from '../engine/vocabulary.ts';
 
 const DB_PATH = resolveDbPath();
@@ -101,7 +105,7 @@ function chosenProfile(): Profile {
   const at = argv.findIndex(a => a === '--profile' || a.startsWith('--profile='));
   const fromFlag =
     at < 0 ? undefined : argv[at].includes('=') ? argv[at].split('=')[1] : argv[at + 1];
-  const wanted = fromFlag ?? process.env.AMBIT_MCP_PROFILE ?? 'full';
+  const wanted = fromFlag ?? process.env.AMBIT_MCP_PROFILE ?? 'agent';
   if (!Object.hasOwn(PROFILES, wanted)) {
     process.stderr.write(
       `ambit mcp: unknown profile "${wanted}". Known: ${Object.keys(PROFILES).join(', ')}.\n`
@@ -134,7 +138,7 @@ const INSTRUCTIONS = [
   // is named as the command that answers it, never as tools to call.
   ...(PROFILE === 'agent'
     ? [
-        '- These ten tools are what a task needs. The rest (single points of failure, credentials, budgets, incidents, the audit trail, the council) is the ambit command in a shell: ambit help --all lists it. Started without --profile=agent, this server lists all of it as tools.',
+        '- These tools cover task gating, planning, and sprawl checks (drift, weigh, credentials). The rest is the ambit command in a shell (ambit help --all) or --profile=full.',
       ]
     : []),
 ].join('\n');
@@ -223,12 +227,29 @@ export function proposerFrom(clientName: unknown): string {
     .slice(0, 40);
   return slug ? `agent:${slug}` : 'agent';
 }
-function getWarmDb() {
+let ledgerIngested = false;
+const LEDGER_TOOLS = new Set([
+  'briefing',
+  'context',
+  'work',
+  'usage',
+  'digest',
+  'audit',
+  'opportunities',
+  'opportunity',
+  'signals',
+  'deficits',
+  'next',
+  'council',
+]);
+
+function getWarmDb(withLedger = false) {
   if (!dbHandle) {
     dbHandle = getDb(DB_PATH);
     migrate(dbHandle);
-    // Claude Code's and Cursor's tool calls, spooled by their hooks: read in when
-    // the agent's server opens the graph, so the briefing and the ledger see them.
+  }
+  if (withLedger && !ledgerIngested) {
+    ledgerIngested = true;
     try {
       ingestSpool(dbHandle);
     } catch {
@@ -239,8 +260,6 @@ function getWarmDb() {
     } catch {
       /* likewise: OpenCode's config changes, from its tracker */
     }
-    // The tokens Codex, OpenCode and Amp sessions used, from their own logs,
-    // within the time a command's read has; AMBIT_NO_LEDGER stops it.
     try {
       readSessionLogs(dbHandle, { budgetMs: SESSION_LOG_BUDGET_MS });
     } catch {
@@ -305,6 +324,7 @@ async function dispatchTool(name: string, rawArgs: unknown): Promise<any> {
   let capId: string | undefined = args.capId ?? args.capabilityId ?? args.capability;
 
   try {
+    if (LEDGER_TOOLS.has(tool.name)) getWarmDb(true);
     let res: unknown;
     if (capId !== undefined && RESOLVES.has(tool.name)) {
       const wanted = capId;
@@ -592,6 +612,18 @@ async function dispatchTool(name: string, rawArgs: unknown): Promise<any> {
         break;
       case 'tt_near':
         res = tt(db => nearMissCombos(db));
+        break;
+      case 'tt_drift':
+        res = driftReport(process.env.HOME || '/', process.cwd());
+        break;
+      case 'tt_weigh':
+        res = tt(db => carryReport(db));
+        break;
+      case 'tt_repo':
+        res = tt(db => analyzeRepo(args.dir || process.cwd(), undefined, db));
+        break;
+      case 'tt_doctor':
+        res = tt(db => runDoctor(db));
         break;
       // Unreachable while every listed tool has a case above, and the
       // test that calls each one holds that.

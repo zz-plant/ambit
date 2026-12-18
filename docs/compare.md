@@ -23,7 +23,7 @@ Ambit works beside the agent and does not need to be on the call path. It reads 
 - **What breaks if one piece goes away?** [The blast radius](./mcp-outage.md) of a server, model, or shared credential: what stops, and what survives through another provider.
 - **What should I add next?** Ranked by repo dependencies (`ambit repo`), missing prerequisites (`ambit goal`), or recurring blocks (`ambit next`).
 
-Ambit also has an opt-in brake (`ambit gate` for Claude Code, which can only deny or ask, never allow) and a frozen reference [control plane](./control-plane.md), but the core tool is the local inventory, health checks, and dependency map.
+Ambit also has an opt-in brake (`ambit gate` for Claude Code, which can only deny or ask, never allow), but the core tool is the local inventory, health checks, and dependency map.
 
 ## Side by side
 

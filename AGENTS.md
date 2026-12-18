@@ -66,7 +66,7 @@ Before editing a file, read the guide for its directory. Each has a one-line des
 | You are editing | Read first |
 | --- | --- |
 | `src/engine/` (the graph, the CLI, the gate, the ledger) | [src/engine/AGENTS.md](src/engine/AGENTS.md) |
-| `src/server/`, `src/mcp/`, `src/control_plane/` | [src/server/AGENTS.md](src/server/AGENTS.md) |
+| `src/server/`, `src/mcp/` | [src/server/AGENTS.md](src/server/AGENTS.md) |
 | `src/client/` (the map and every view), or any copy a person reads | [src/client/AGENTS.md](src/client/AGENTS.md) |
 | `src/shared/`, `scripts/`, `plugins/` | [src/shared/AGENTS.md](src/shared/AGENTS.md) |
 

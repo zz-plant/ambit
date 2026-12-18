@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { shellQuote } from '../../shared/shell.ts';
 import { formatCount, toUtcEpoch } from '../../shared/format.ts';
 import { ENGINE_DIR, loadTechTree } from '../paths.ts';
-import { findBottlenecks, singlePointsOfFailure } from '../inference.ts';
+import { credentialReport, findBottlenecks, singlePointsOfFailure } from '../inference.ts';
 import { ledgerHistory, ledgerSince } from '../ledger.ts';
 import { deficits } from '../planning.ts';
 import { listProposals } from '../governance.ts';
@@ -26,7 +26,8 @@ import { HELP_SHORT, helpTopic } from './help.ts';
 import { commandWords } from './groups.ts';
 import { nearest } from '../../shared/nearest.ts';
 import { setupGaps, type DoctorReport } from '../doctor.ts';
-import type { DriftReport } from '../drift.ts';
+import { driftReport, type DriftReport } from '../drift.ts';
+import { carryReport } from '../weight.ts';
 import { analyzeRepo } from '../repo-inspect.ts';
 import { markSeen, movedLines, unseenSince } from './seed.ts';
 import { seedSources } from '../discovery.ts';
@@ -272,6 +273,61 @@ function statusReport(db: any, env: { home?: string } = {}) {
   const worried = worries({ failing: g.failing, spofs, pending });
   const checkable = checkableNames(db);
 
+  // Roll sprawl signals into status so one command surfaces drift, recorded
+  // context weight, and shared credentials without running four separate verbs.
+  let drift:
+    | { diverged: number; shadowed: number; multi_runtime: number; total_servers: number }
+    | undefined;
+  try {
+    const d = driftReport(env.home ?? (process.env.HOME || '/'), process.cwd());
+    if (d.diverged > 0 || d.shadowed > 0) {
+      drift = {
+        diverged: d.diverged,
+        shadowed: d.shadowed,
+        multi_runtime: d.multi_runtime,
+        total_servers: d.total_servers,
+      };
+    }
+  } catch {
+    /* unreadable config never blocks status */
+  }
+
+  let context_weight:
+    | { runtimes: { runtime: string; tokens: number; servers: number }[] }
+    | undefined;
+  try {
+    const c = carryReport(db) as any;
+    if (!c.empty && Array.isArray(c.runtimes) && c.runtimes.length) {
+      context_weight = {
+        runtimes: c.runtimes.map((r: any) => ({
+          runtime: String(r.runtime),
+          tokens: Number(r.tokens) || 0,
+          servers: Number(r.servers) || 0,
+        })),
+      };
+    }
+  } catch {
+    /* unweighed graph */
+  }
+
+  let shared_credentials: { declared?: number; inferred?: number; names: string[] } | undefined;
+  try {
+    const cr = credentialReport(db) as any;
+    if (Array.isArray(cr) && cr.length) {
+      shared_credentials = {
+        declared: cr.length,
+        names: cr.map((x: any) => String(x.name || x.credential || x.id)),
+      };
+    } else if (Array.isArray(cr?.inferred_shared) && cr.inferred_shared.length) {
+      shared_credentials = {
+        inferred: cr.inferred_shared.length,
+        names: cr.inferred_shared.map((x: any) => String(x.env_var)),
+      };
+    }
+  } catch {
+    /* no credentials */
+  }
+
   const reach = reachPhrase(db);
   return {
     // The same sentence the head prints. It read "39/70 capabilities reached",
@@ -314,6 +370,9 @@ function statusReport(db: any, env: { home?: string } = {}) {
     // The empty case belongs to `ambit deficits`, which explains how they get
     // recorded. Here it would be a paragraph of advice inside a health report.
     deficits: Array.isArray(recorded) ? recorded : undefined,
+    ...(drift ? { drift } : {}),
+    ...(context_weight ? { context_weight } : {}),
+    ...(shared_credentials ? { shared_credentials } : {}),
     frontier: ledgerHistory(db).slice(-5),
     pending,
     // Last, because it is what the report ends on when a person reads it.
@@ -478,6 +537,34 @@ function renderStatus(report: StatusReport, c: Palette = C): string[] {
       named(d.name, fw, `${d.times_blocked}× · ${d.verdict}${d.why ? ` · last: ${d.why}` : ''}`)
     )
   );
+  const sprawlRows: string[] = [];
+  if (report.drift) {
+    const parts = [
+      report.drift.diverged ? `${report.drift.diverged} diverged` : null,
+      report.drift.shadowed ? `${report.drift.shadowed} shadowed` : null,
+    ].filter(Boolean);
+    sprawlRows.push(named('Config drift', 18, `${parts.join(' · ')} · ambit drift`));
+  }
+  if (report.context_weight?.runtimes.length) {
+    const top = report.context_weight.runtimes[0];
+    sprawlRows.push(
+      named(
+        'Context weight',
+        18,
+        `${top.runtime} ~${formatCount(top.tokens)} tokens (${top.servers} servers) · ambit weigh`
+      )
+    );
+  }
+  if (report.shared_credentials?.names.length) {
+    const shown = report.shared_credentials.names.slice(0, 3).join(', ');
+    const more =
+      report.shared_credentials.names.length > 3
+        ? ` +${report.shared_credentials.names.length - 3}`
+        : '';
+    sprawlRows.push(named('Shared credentials', 18, `${shown}${more} · ambit credentials`));
+  }
+  section('Sprawl', sprawlRows);
+
   const pending = report.pending as { id: string; goal: string; status: string }[];
   section(
     'Waiting on a decision',

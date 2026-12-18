@@ -1,0 +1,319 @@
+/* ─── WELCOME / LANDING VIEW ─── */
+/* Shown on its own, with none of the app chrome: there is no graph yet, so a
+   capability list reading "(0)" and a status pill reading "0 / 0" would be
+   the first thing a visitor saw. */
+/* Centred with auto margins, not align-items. A flex item centred with
+   align-items that is taller than its container overflows at both ends, so
+   on a phone the top of the hero sat above the scroll origin where no one
+   could reach it, and when web fonts arrived and it grew, it grew upward
+   and moved everything already on screen. Auto margins centre it when it
+   fits and top-align it when it does not. */
+.app-welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* One left-aligned column. Centring every line, headline to footer links,
+   made the page read as a template; a column with a left edge reads as a
+   page someone wrote, and on a phone it is the only layout that does not
+   ragged-centre a paragraph. */
+.app-welcome-hero {
+  margin: auto;
+  max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+}
+
+/* The sample's next step, already lit, beside the hero where there is room;
+   pressing it plays the step on the live map. */
+.app-welcome-still {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .app-welcome {
+    justify-content: center;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .app-welcome-hero {
+    margin: auto 0;
+    flex: 0 1 600px;
+  }
+
+  .app-welcome-still {
+    display: block;
+    flex: 0 1 520px;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-canvas);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-welcome-still:hover {
+    border-color: var(--accent-line);
+  }
+
+  .app-welcome-still svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.app-welcome-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* The question a visitor already has, as the headline. The product name
+   moved up into the brand line: nobody arrives asking what Ambit is called. */
+.app-welcome-title {
+  font-size: var(--fs-3xl);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-wrap: balance;
+  margin-top: 8px;
+}
+
+/* What it is, in concrete nouns: a visitor's first question is whether it
+   reads the tool they use. */
+.app-welcome-lede {
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* The install line, for a visitor who is already convinced. */
+.app-welcome-install {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.app-welcome-cmd {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.app-welcome-copy {
+  flex-shrink: 0;
+  padding: 0 14px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.app-welcome-copy:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.app-welcome-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--fs-base);
+}
+
+.app-welcome-more a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.app-welcome-more a:hover,
+.app-welcome-more .app-welcome-link:hover,
+.audit-field:hover,
+.audit-field:hover code {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* One number from the sample, and a button that shows it happening. It is
+   the first thing to do on the page because it is the fastest way to the
+   claim; the number carries the red, and the card around it stays quiet. */
+.app-welcome-fact {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-bright);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.app-welcome-fact:hover {
+  background: var(--bg-elevated);
+  border-color: var(--accent-line);
+}
+
+.app-welcome-fact-figure {
+  flex-shrink: 0;
+  min-width: 1ch;
+  font-size: var(--fs-3xl);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-welcome-fact-go {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.app-welcome-fact:hover .app-welcome-fact-go {
+  color: var(--text-primary);
+}
+
+.app-welcome-yours {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* When a developer would run it: the moment, the command, and what it says,
+   one row each and dense enough that the paste box stays near the fold. */
+.app-welcome-moments {
+  width: 100%;
+}
+
+.app-welcome-moments h2 {
+  margin: 0 0 8px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.app-welcome-moments ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-welcome-moments li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.app-welcome-when {
+  color: var(--text-primary);
+}
+
+.app-welcome-moments code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+
+.app-welcome-says {
+  flex-basis: 100%;
+  color: var(--text-muted);
+}
+
+.app-welcome-yours h2 {
+  margin: 0 0 10px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.app-welcome-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-weight: 400;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.app-welcome-local {
+  margin-top: -10px;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .app-welcome {
+    padding: 24px 16px;
+  }
+
+  .app-welcome-hero {
+    gap: 16px;
+  }
+
+  .app-welcome-title {
+    font-size: var(--fs-2xl);
+    margin-top: 4px;
+  }
+
+  .app-welcome-lede {
+    font-size: var(--fs-lg);
+  }
+
+  .app-welcome-fact {
+    gap: 14px;
+    padding: 14px;
+    font-size: var(--fs-base);
+  }
+
+  .app-welcome-fact-figure {
+    font-size: var(--fs-3xl);
+  }
+}

@@ -17,12 +17,13 @@ const HELP_SHORT = `ambit - MCP server inventory, health checks, and capability 
 A first session
   ambit                 inventory your agent configs and what one step opens
   ambit verify          check which configured servers and tools actually work
-  ambit status          full health report: verified, failing, and sole providers
+  ambit status          full health report: verified, failing, sole providers, sprawl
   ambit impact <id>     what breaks if a server or credential goes away
+  ambit drift           cross-runtime config drift, shadowing, and secret hygiene
+  ambit weigh           what each MCP server's tool list costs in context
   ambit repo            what MCP servers to add for the project you are in
   ambit web             open the interactive map on localhost
   ambit next            the three capabilities worth reaching next, and why
-  ambit goal <what>     ordered steps to a goal: ambit goal "deploy on merge"
   ambit connect         connect Ambit to Claude Code, OpenCode, or Cursor
 
 The rest sits in five groups; ambit help <group> lists one
@@ -47,12 +48,12 @@ looks back --days=30 unless told otherwise.
   briefing [--json] [--peek]   what an agent should know before its first tool
                     call — broken, waiting, blocked, next. --peek does not
                     move the "since last briefing" mark
-  status [--brief]  health · failing · sole providers · deficits · waiting approvals;
+  status [--brief]  health · failing · sole providers · deficits · sprawl · waiting approvals;
                     --brief is the short screen bare \`ambit\` shows
   web [--port=N] [--no-open]   open the map on localhost: the built page from
                     an install, Vite from a checkout
-  mcp [--profile=agent]   run the MCP server, exposing the same questions to an
-                    agent session: claude mcp add ambit -- ambit mcp
+  mcp [--profile=full]   run the MCP server (agent profile by default; --profile=full
+                    for every tool): claude mcp add ambit -- ambit mcp
   --version         the installed version, for a bug report
 
 graph — the structure, and what it would cost to lose a piece
