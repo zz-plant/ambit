@@ -21,7 +21,11 @@ beforeEach(() => {
 
 afterEach(() => {
   asPlatform(platform);
-  process.env = { ...env };
+  // Restore the variables in place. Replacing process.env with a plain object
+  // detaches it on Node 24: a child process then still gets the real PATH, and
+  // the test below that empties PATH would find sh.
+  for (const key of Object.keys(process.env)) if (!(key in env)) delete process.env[key];
+  Object.assign(process.env, env);
   rmSync(home, { recursive: true, force: true });
 });
 
