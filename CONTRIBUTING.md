@@ -69,7 +69,7 @@ The nine eras and their dependencies are curated and encode opinions that deserv
 
 ## Sending it
 
-Branch off `main` and keep the pull request to one thing. The template's checklist is conditional, so most changes tick nothing: it asks only when the change touches the API server, where the graph is stored, the curated tree, or the set of runtime readers and declared checks, and each question is the one a review would ask anyway. A first pull request gets an automatic reply, then a person.
+Branch off `main` and keep the pull request to one thing. The template's checklist is conditional, so most changes tick nothing: it asks only when the change touches the API server, where the graph is stored, the curated tree, or the set of runtime readers and declared checks, and each question is the one a review would ask anyway. A person reads every pull request; a first issue also gets an automatic reply.
 
 **Stacked pull requests.** When one pull request is based on another's branch, merge the bottom one, then retarget the next one up to `main` before merging it. Merged into the old base instead, its work stops on a branch nothing will merge again: that is how #97, #98 and #99 were merged and never shipped. The reach check fails the next one up as soon as the bottom merges, which is the time to retarget it.
 
