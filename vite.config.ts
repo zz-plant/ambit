@@ -10,7 +10,8 @@ const VERSION = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8')
 ).version;
 const API_ORIGIN = `http://127.0.0.1:${process.env.AMBIT_API_PORT || 3001}`;
-const REVISION = process.env.AMBIT_SITE_REVISION;
+/** The commit the page names as its own. Cloudflare's build sets the second variable by itself. */
+const REVISION = process.env.AMBIT_SITE_REVISION || process.env.WORKERS_CI_COMMIT_SHA;
 
 export default defineConfig({
   plugins: [
