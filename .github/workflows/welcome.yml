@@ -1,34 +1,35 @@
 name: Welcome
 
-# A first issue or pull request from someone is the moment they decide whether
-# the project is worth a second one. This posts a short, specific reply so that
-# moment is not silence. It runs only on a person's first interaction; a
-# second issue from the same account gets nothing.
+# A first issue from someone is the moment they decide whether the project is
+# worth a second one. This posts a short, specific reply so that moment is not
+# silence. It runs only on a person's first interaction; a second issue from
+# the same account gets nothing.
+#
+# It used to greet a first pull request too. That needs pull_request_target,
+# which GitHub has blocked in public repositories since 2026-12-02, so every
+# pull request left a failed run. A pull_request run from a fork cannot post a
+# comment, and the pull request template already links the checks CI runs.
 
 on:
   issues:
     types: [opened]
-  pull_request_target:
-    types: [opened]
 
 permissions:
   issues: write
-  pull-requests: write
+  pull-requests: read
 
 jobs:
   greet:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # The action's own first-interaction check greeted the repository owner on
-    # three consecutive pull requests. Someone who already holds write access
-    # is not a first-time contributor whatever the count says, so skip the
-    # owner, members and collaborators outright.
+    # The action's own first-interaction check once greeted the repository
+    # owner. Someone who already holds write access is not a first-time
+    # contributor whatever the count says, so skip the owner, members and
+    # collaborators outright.
     if: >-
       !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
-        github.event.pull_request.author_association || github.event.issue.author_association)
+        github.event.issue.author_association)
     steps:
-      # No checkout: pull_request_target runs with write access, and this job
-      # never executes anything from the contributor's branch.
       - uses: actions/first-interaction@v3
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
@@ -38,9 +39,5 @@ jobs:
             If it is about your own graph, `ambit share --redact` produces a snapshot that names nothing on your machine and usually reproduces a layout or cascade problem on its own. If it is about how a capability is modelled, say which era or prerequisite you would change and why; the curated tree encodes opinions, and arguing with them is the point of the capability-model template.
 
             Ambit is a personal project, so expect a reply in days rather than hours.
-          pr_message: |
-            Thanks for your first pull request.
-
-            CI runs the checks listed under [The checks CI runs](https://github.com/zz-plant/ambit/blob/main/CONTRIBUTING.md#the-checks-ci-runs), then bootstraps on a machine with no agent config; running them locally first is faster than a round trip. The PR template's checklist is conditional, so most changes tick nothing: it asks only when the change touches the API server, where the graph is stored, the curated tree, or the runtime readers.
-
-            Ambit is a personal project, so review may take a few days.
+          # The action fails without this input, though no pull request reaches it.
+          pr_message: Thanks for your first pull request.
