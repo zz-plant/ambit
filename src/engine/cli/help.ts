@@ -172,7 +172,9 @@ check — what is verified, what is permitted, what is currently broken
                           rm, tee, curl -o, git push, installs); nothing is
                           registered, you paste the block and type ambit verify
   check doctor            setup health: what works, what fails, what rests on one piece
-  check drift             cross-runtime config drift, project shadowing, and secret hygiene
+  check drift [--live|--dormant|--only=all|live|dormant] [--days=N] [--sort=priority|recent|name]
+                          cross-runtime config drift, project shadowing, and
+                          permission conflicts, prioritized by live reliance
   check connect [runtime] register Ambit's MCP server in each runtime config it can
                           write; cursor --ledger also adds the hooks that record
                           each conversation's tool runs into the work ledger;

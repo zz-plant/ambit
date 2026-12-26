@@ -613,9 +613,26 @@ async function dispatchTool(name: string, rawArgs: unknown): Promise<any> {
       case 'tt_near':
         res = tt(db => nearMissCombos(db));
         break;
-      case 'tt_drift':
-        res = driftReport(process.env.HOME || '/', process.cwd());
+      case 'tt_drift': {
+        const only = args?.only;
+        if (only !== undefined && only !== 'all' && only !== 'live' && only !== 'dormant') {
+          res = { error: `Invalid only value "${only}". Expected: all, live, dormant.` };
+          break;
+        }
+        const days = args?.days;
+        if (days !== undefined && (!Number.isFinite(days) || days <= 0)) {
+          res = { error: `Invalid days value "${days}". Expected a positive number of days.` };
+          break;
+        }
+        res = tt(db =>
+          driftReport(process.env.HOME || '/', process.cwd(), {
+            db,
+            only,
+            days,
+          })
+        );
         break;
+      }
       case 'tt_weigh':
         res = tt(db => carryReport(db));
         break;

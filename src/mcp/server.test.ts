@@ -1051,3 +1051,21 @@ test('ambit_briefing with a task says only what the task touches, and moves no m
   expect(none.touches).toEqual([]);
   expect(none.note).toContain('ambit_can');
 });
+
+test('ambit_drift accepts only and days filters read-only and rejects invalid filter values', () => {
+  const db = copyOfGraph('drift-filter.db');
+  const before = digest(db);
+
+  const ok = call('ambit_drift', { only: 'live', days: 14 }, db).result;
+  expect(ok.isError).toBeUndefined();
+  expect(ok.structuredContent.filter).toBe('live');
+  expect(ok.structuredContent.window_days).toBe(14);
+  expect(typeof ok.structuredContent.live_drifted).toBe('number');
+  expect(typeof ok.structuredContent.dormant_drifted).toBe('number');
+  expect(digest(db)).toEqual(before);
+
+  const bad = call('ambit_drift', { only: 'bad' }, db).result;
+  expect(bad.isError).toBe(true);
+  expect(bad.structuredContent.error).toContain('Invalid only value "bad"');
+  expect(digest(db)).toEqual(before);
+});

@@ -108,7 +108,7 @@ import {
   rollbackProposal,
 } from './governance.ts';
 import { runDoctor, setupGaps } from './doctor.ts';
-import { driftReport } from './drift.ts';
+import { driftReport, type DriftFilter, type DriftSort } from './drift.ts';
 import { analyzeRepo } from './repo-inspect.ts';
 import { gateNote } from './wiring.ts';
 import {
@@ -872,7 +872,77 @@ async function runCommand(
     }
     case 'drift': {
       const palette = terminalPalette();
-      emit(driftReport(process.env.HOME || '/', process.cwd()), r => renderDrift(r, palette));
+      const allowedFlag = (f: string) =>
+        f === '--json' ||
+        f === '--live' ||
+        f === '--dormant' ||
+        f.startsWith('--only=') ||
+        f.startsWith('--days=') ||
+        f.startsWith('--sort=');
+      const unknownFlag = [...flags].find(f => !allowedFlag(f));
+      if (unknownFlag) {
+        emit({
+          error: `Unknown flag "${unknownFlag}" for ambit drift. Supported: --live, --dormant, --only=all|live|dormant, --days=N, --sort=priority|recent|name.`,
+        });
+        break;
+      }
+      if (flags.has('--live') && flags.has('--dormant')) {
+        emit({ error: 'Choose either --live or --dormant, not both.' });
+        break;
+      }
+      const onlyRaw = value('only');
+      if (
+        onlyRaw !== undefined &&
+        onlyRaw !== 'all' &&
+        onlyRaw !== 'live' &&
+        onlyRaw !== 'dormant'
+      ) {
+        emit({ error: `Invalid --only value "${onlyRaw}". Expected: all, live, dormant.` });
+        break;
+      }
+      if (
+        (flags.has('--live') && onlyRaw !== undefined && onlyRaw !== 'live') ||
+        (flags.has('--dormant') && onlyRaw !== undefined && onlyRaw !== 'dormant')
+      ) {
+        emit({ error: 'Conflicting filter flags: pass one of --live, --dormant, or --only.' });
+        break;
+      }
+      const only: DriftFilter =
+        (onlyRaw as DriftFilter | undefined) ??
+        (flags.has('--live') ? 'live' : flags.has('--dormant') ? 'dormant' : 'all');
+
+      const sortRaw = value('sort');
+      if (
+        sortRaw !== undefined &&
+        sortRaw !== 'priority' &&
+        sortRaw !== 'recent' &&
+        sortRaw !== 'name'
+      ) {
+        emit({ error: `Invalid --sort value "${sortRaw}". Expected: priority, recent, name.` });
+        break;
+      }
+      const sort: DriftSort = (sortRaw as DriftSort | undefined) ?? 'priority';
+
+      const daysRaw = value('days');
+      let driftDays: number | undefined;
+      if (daysRaw !== undefined) {
+        const parsed = Number(daysRaw);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          emit({ error: `Invalid --days value "${daysRaw}". Expected a positive number of days.` });
+          break;
+        }
+        driftDays = Math.floor(parsed);
+      }
+
+      emit(
+        driftReport(process.env.HOME || '/', process.cwd(), {
+          db,
+          only,
+          days: driftDays,
+          sort,
+        }),
+        r => renderDrift(r, palette)
+      );
       break;
     }
     case 'connect': {
@@ -1010,6 +1080,9 @@ const VALUE_FLAGS = new Set([
   'command',
   'name',
   'threshold',
+  'only',
+  'days',
+  'sort',
 ]);
 
 /**
@@ -1278,6 +1351,12 @@ async function main() {
       } catch {
         /* the logs wait for the next command */
       }
+    }
+  } else if (cmd === 'drift') {
+    try {
+      ingestSpool(db);
+    } catch {
+      /* the spool waits for the next command */
     }
   }
   await runCommand(db, cmd, positional, flags, mappingOverride);

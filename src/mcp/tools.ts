@@ -596,8 +596,14 @@ const BASE_TOOLS: ToolDef[] = [
   {
     name: 'drift',
     title: 'Config Drift Check',
-    description: 'Servers configured differently across runtimes or shadowed by .mcp.json.',
-    inputSchema: NONE,
+    description: 'Config and permission drift across runtimes, prioritized by recent ledger usage.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        only: str('Filter: all, live, dormant'),
+        days: num('Usage window in days'),
+      },
+    },
     annotations: READS,
   },
   {

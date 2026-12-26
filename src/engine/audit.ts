@@ -554,16 +554,19 @@ function auditMarkdown(
   const counts = graphCounts(db);
   const reach = reachPhrase(db);
   const entries = collectServerEntries(home, cwd);
-  const drift = driftReport(home, cwd);
+  const drift = driftReport(home, cwd, { db, days });
   const hygiene = hygieneFindings(home, cwd);
   const stream = auditStream(db, { days, limit: 25 });
+  const driftReliance = drift.ledger_active
+    ? `, ${drift.live_drifted} live, ${drift.dormant_drifted} dormant`
+    : '';
 
   const lines: string[] = [
     '# Ambit Local Audit',
     '',
     `- **Reach:** ${reach}`,
     `- **Verified:** ${counts.proven} · **Unverified:** ${counts.unproven} · **Failing:** ${counts.failing}`,
-    `- **Servers discovered:** ${drift.total_servers} (${drift.multi_runtime} multi-runtime, ${drift.diverged} diverged, ${drift.shadowed} shadowed)`,
+    `- **Servers discovered:** ${drift.total_servers} (${drift.multi_runtime} multi-runtime, ${drift.diverged} diverged, ${drift.shadowed} shadowed${driftReliance})`,
     `- **Config hygiene findings:** ${hygiene.length} (${hygiene.filter(h => h.severity === 'high').length} high)`,
     '',
     '## Discovered MCP Servers',

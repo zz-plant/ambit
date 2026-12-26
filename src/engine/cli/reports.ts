@@ -34,9 +34,11 @@ import { seedSources } from '../discovery.ts';
 import type { ConnectResult } from '../connect.ts';
 import type { SetupStep } from '../wiring.ts';
 import { checkableNames, recovering } from '../assurance.ts';
+import { usable } from '../assure/lifecycle.ts';
 import {
   CHECK_RUN_SQL,
   COUNTED_SQL,
+  DEFAULT_WINDOW_DAYS,
   FAILING_SQL,
   PROBE_COMMAND,
   REACHED_SQL,
@@ -276,16 +278,35 @@ function statusReport(db: any, env: { home?: string } = {}) {
   // Roll sprawl signals into status so one command surfaces drift, recorded
   // context weight, and shared credentials without running four separate verbs.
   let drift:
-    | { diverged: number; shadowed: number; multi_runtime: number; total_servers: number }
+    | {
+        diverged: number;
+        shadowed: number;
+        multi_runtime: number;
+        total_servers: number;
+        live_drifted?: number;
+        dormant_drifted?: number;
+        permission_drift?: number;
+        live_permission_drift?: number;
+      }
     | undefined;
   try {
-    const d = driftReport(env.home ?? (process.env.HOME || '/'), process.cwd());
-    if (d.diverged > 0 || d.shadowed > 0) {
+    const d = driftReport(env.home ?? (process.env.HOME || '/'), process.cwd(), { db });
+    const permTotal = d.permission_drift?.length ?? 0;
+    if (d.diverged > 0 || d.shadowed > 0 || permTotal > 0) {
       drift = {
         diverged: d.diverged,
         shadowed: d.shadowed,
         multi_runtime: d.multi_runtime,
         total_servers: d.total_servers,
+        ...(d.ledger_active
+          ? { live_drifted: d.live_drifted, dormant_drifted: d.dormant_drifted }
+          : {}),
+        ...(permTotal > 0
+          ? {
+              permission_drift: permTotal,
+              ...(d.ledger_active ? { live_permission_drift: d.live_permission_drift ?? 0 } : {}),
+            }
+          : {}),
       };
     }
   } catch {
@@ -542,6 +563,10 @@ function renderStatus(report: StatusReport, c: Palette = C): string[] {
     const parts = [
       report.drift.diverged ? `${report.drift.diverged} diverged` : null,
       report.drift.shadowed ? `${report.drift.shadowed} shadowed` : null,
+      report.drift.live_drifted ? `${report.drift.live_drifted} live` : null,
+      report.drift.permission_drift
+        ? `${report.drift.permission_drift} permission ${report.drift.permission_drift === 1 ? 'conflict' : 'conflicts'}`
+        : null,
     ].filter(Boolean);
     sprawlRows.push(named('Config drift', 18, `${parts.join(' · ')} · ambit drift`));
   }
@@ -1681,34 +1706,100 @@ function renderRepo(report: any, c: Palette = C): string[] {
 
 function renderDrift(report: DriftReport, c: Palette = C): string[] {
   const head = 'Cross-runtime config drift';
+  const windowDays = report.window_days ?? DEFAULT_WINDOW_DAYS;
+  const summaryParts = [
+    `${report.total_servers} servers`,
+    `${report.multi_runtime} in 2+ runtimes`,
+    `${report.diverged} diverged`,
+    `${report.shadowed} shadowed`,
+  ];
+  if (report.ledger_active) {
+    summaryParts.push(
+      `${report.live_drifted} live`,
+      `${report.dormant_drifted} dormant (${windowDays}d)`
+    );
+  }
   const lines = [
     '',
     `${GUTTER}${c.bold}${head}${c.reset}`,
     `${GUTTER}${c.grey}${'─'.repeat(head.length)}${c.reset}`,
-    `${GUTTER}${report.total_servers} servers · ${report.multi_runtime} in 2+ runtimes · ${report.diverged} diverged · ${report.shadowed} shadowed`,
+    `${GUTTER}${summaryParts.join(' · ')}`,
   ];
-  if (!report.servers.length) {
+  if (report.filter && report.filter !== 'all') {
     lines.push(
-      `${GUTTER}${c.grey}No server is configured in more than one runtime or project override.${c.reset}`,
-      ''
+      `${GUTTER}${c.grey}Filter: ${report.filter} · sort: ${report.sort ?? 'priority'}${c.reset}`
     );
-    return lines;
   }
-  for (const s of report.servers) {
-    const badge =
-      s.status === 'diverged'
-        ? `${c.yellow}!${c.reset}`
-        : s.status === 'shadowed'
-          ? `${c.accent}›${c.reset}`
-          : `${c.green}✓${c.reset}`;
-    lines.push('', `  ${badge} ${c.bold}${s.name}${c.reset} ${c.grey}(${s.status})${c.reset}`);
-    for (const d of s.differences) {
-      lines.push(`${GUTTER}  ${c.yellow}${d.field}:${c.reset} ${d.detail}`);
+  if (!report.ledger_active) {
+    lines.push(
+      `${GUTTER}${c.grey}${report.note ?? `No usage recorded in the last ${windowDays} days; reliance is unknown, not dormant.`}${c.reset}`
+    );
+  }
+  if (!report.servers.length) {
+    const emptyMsg =
+      report.multi_runtime === 0
+        ? 'No server is configured in more than one runtime or project override.'
+        : report.filter && report.filter !== 'all'
+          ? `No ${report.filter} config drift in the last ${windowDays} days.`
+          : 'No multi-runtime servers to show.';
+    lines.push(`${GUTTER}${c.grey}${emptyMsg}${c.reset}`);
+  } else {
+    for (const s of report.servers) {
+      const badge =
+        s.status === 'aligned'
+          ? `${c.green}✓${c.reset}`
+          : s.severity === 'high'
+            ? `${c.red}!${c.reset}`
+            : s.severity === 'medium'
+              ? `${c.yellow}›${c.reset}`
+              : `${c.grey}·${c.reset}`;
+      const meta = [
+        s.status,
+        s.reliance === 'unknown' ? 'usage unknown' : s.reliance,
+        s.lifecycle && !usable(s.lifecycle) ? s.lifecycle : null,
+        s.last_used_at ? `used ${ago(s.last_used_at) ?? s.last_used_at}` : null,
+        s.recent_failures
+          ? `${s.recent_failures} ${s.recent_failures === 1 ? 'failure' : 'failures'}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      lines.push('', `  ${badge} ${c.bold}${s.name}${c.reset} ${c.grey}(${meta})${c.reset}`);
+      for (const d of s.differences) {
+        lines.push(`${GUTTER}  ${c.yellow}${d.field}:${c.reset} ${d.detail}`);
+      }
+      for (const e of s.entries) {
+        const state = e.enabled ? 'on' : 'off';
+        lines.push(
+          `${GUTTER}  ${e.label.padEnd(16)} ${state.padEnd(3)} ${c.grey}${e.transport} · ${e.target}${c.reset}`
+        );
+      }
     }
-    for (const e of s.entries) {
-      const state = e.enabled ? 'on' : 'off';
+  }
+  if (report.permission_drift?.length) {
+    const permCounts = report.ledger_active
+      ? ` ${c.grey}(${report.live_permission_drift ?? 0} live · ${report.dormant_permission_drift ?? 0} dormant)${c.reset}`
+      : '';
+    lines.push('', `${GUTTER}${c.bold}Permission drift${c.reset}${permCounts}`);
+    for (const p of report.permission_drift) {
+      const badge =
+        p.severity === 'high'
+          ? `${c.red}!${c.reset}`
+          : p.severity === 'medium'
+            ? `${c.yellow}›${c.reset}`
+            : `${c.grey}·${c.reset}`;
+      const meta = [
+        p.reliance === 'unknown' ? 'usage unknown' : p.reliance,
+        p.last_used_at ? `used ${ago(p.last_used_at) ?? p.last_used_at}` : null,
+        p.recent_failures
+          ? `${p.recent_failures} ${p.recent_failures === 1 ? 'failure' : 'failures'}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       lines.push(
-        `${GUTTER}  ${e.label.padEnd(16)} ${state.padEnd(3)} ${c.grey}${e.transport} · ${e.target}${c.reset}`
+        `  ${badge} ${c.bold}${p.rule}${c.reset} ${c.grey}(${meta})${c.reset}`,
+        `${GUTTER}  Claude Code says ${p.says}; Ambit says ${p.ambit} · ${c.grey}${p.holds}${c.reset}`
       );
     }
   }
