@@ -6,7 +6,7 @@ Ambit reads the MCP and agent configs on a machine into one local map: what the 
 
 ### How is this different from listing my MCP servers?
 
-A list shows what is configured in one file; Ambit reads all 16 runtimes into one local graph and separates **configured**, **working**, and **allowed**. Because it tracks dependencies and health checks, it answers questions a list cannot: which configured servers actually answer right now, what breaks downstream if a server or API key is revoked, and what one addition would unlock. [Ambit and MCP gateways](./compare.md) places it next to gateways and neighbouring tools, and [the ideas behind Ambit](./ideas.md) explains the model.
+A list shows what is configured in one file; Ambit reads all 16 runtimes into one local graph and separates **configured**, **working**, and **allowed**. Because it tracks dependencies and health checks, it answers questions a list cannot: which configured servers actually answer right now, what breaks downstream if a server or API key is revoked, and what one addition would unlock. [Ambit and MCP gateways](./compare.md) places it next to gateways and neighbouring tools.
 
 ### Do I need Claude Code for this?
 
@@ -115,7 +115,7 @@ Reached is structural: something in your config provides the capability, and its
 
 ### I use Jev. Where does it fit?
 
-Ambit maps TypeSafe's Jev as **Typed Judgment**, in the Model Access era, and finds it as an MCP server, as a TypeSafe provider, or as a local clone (such as Kev or LitJev, which also reaches **Local Typed Judgment**). Cloudflare's Clef models are mapped the same way. `ambit verify combo:local-typed-judgment` checks a local clone on loopback without contacting the hosted API, and `ambit goal "<sentence>" --judge` can route goals that do not match the tree's phrases. Use Jev to decide what to try, and `ambit_can` to decide whether it may run; Ambit's grants come from rules a person set, not model probabilities. See [Ambit and Jev](./jev.md) for the full details.
+Ambit maps TypeSafe's Jev as **Typed Judgment**, in the Model Access era, and finds it as an MCP server, as a TypeSafe provider, or as a local clone (such as Kev or LitJev, which also reaches **Local Typed Judgment**). Cloudflare's Clef models are mapped the same way. `ambit verify combo:local-typed-judgment` checks a local clone on loopback without contacting the hosted API, and `ambit goal "<sentence>" --judge` can route goals that do not match the tree's phrases. Use Jev to decide what to try, and `ambit_can` to decide whether it may run; Ambit's grants come from rules a person set, not model probabilities.
 
 ## Something else?
 

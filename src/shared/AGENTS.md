@@ -64,9 +64,6 @@ scripts/site.ts            The origin and path prefix the site is published unde
                            AMBIT_SITE_ORIGIN and AMBIT_SITE_BASE, defaulting to the production site
 scripts/rewrite-site-origin.ts  The hand-written absolute URLs in dist/, pointed at that origin
                            and prefix; a build on the default host writes nothing
-scripts/adapters/          Deeper runtime readers than mcp-clients.ts: hermes.ts · surface.ts (a
-                           published capability surface) · telemetry.ts (work events piped to
-                           /api/telemetry)
 plugins/ambit-telemetry.js Tool executions and permission prompts, into the work ledger
 plugins/ambit-tracker.js   Configuration changes, appended to a spool that src/engine/tracker-spool.ts
                            reads into whichever graph the engine opens next

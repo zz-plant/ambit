@@ -69,7 +69,7 @@ export const PAGES: Page[] = [
     slug: '',
     title: 'Ambit docs: map and audit your MCP servers and agent configs',
     description:
-      'Every Ambit document in one place: the guide, the FAQ, where each agent keeps its MCP config, the reference, the roadmap, the changelog, and how to contribute.',
+      'Every Ambit document in one place: the guide, the FAQ, where each agent keeps its MCP config, the reference, security, changelog, and how to contribute.',
     card: 'Every Ambit document, in one place',
   },
   {
@@ -97,36 +97,12 @@ export const PAGES: Page[] = [
     card: 'What it reads, and what never leaves your machine',
   },
   {
-    src: 'docs/loadout.md',
-    slug: 'loadout',
-    title: 'Seven steps from config files to work done',
-    description:
-      'Seven steps from a pile of agent configs to work that runs without you: what Ambit shows at each step, the command for it, and where the demo shows it.',
-    card: 'Step into your loadout',
-  },
-  {
     src: 'docs/agents.md',
     slug: 'agents',
     title: 'For agents: your sessions before and after Ambit',
     description:
       'For an agent deciding whether to suggest Ambit: its sessions before and after, what it and the person each do as the ambit widens, and how to put it to them.',
     card: "Before and after, from the agent's side",
-  },
-  {
-    src: 'docs/solo.md',
-    slug: 'solo',
-    title: 'Building alone: launch checklist and production guardrails',
-    description:
-      'For a one-person company: what to set up before real users arrive, what an agent may do to production without asking, and how you hear when it breaks.',
-    card: 'What a CTO would ask, answered from your agent setup',
-  },
-  {
-    src: 'docs/ideas.md',
-    slug: 'ideas',
-    title: 'The ideas behind Ambit: what is new, and where it comes from',
-    description:
-      'What an agent setup can do is composed from separately configured pieces, and working is not the same as permitted. What is new in Ambit, and what is not.',
-    card: 'How reach composes, and why working is separate from permitted',
   },
   {
     src: 'docs/mcp-config-locations.md',
@@ -185,14 +161,6 @@ export const PAGES: Page[] = [
     render: 'glossary',
   },
   {
-    src: 'docs/jev.md',
-    slug: 'jev',
-    title: 'Ambit and Jev: typed judgment on the capability map',
-    description:
-      "How Ambit maps TypeSafe's Jev and its local clones, proves a local model answers, routes goals through it, and keeps its probabilities off the authority path.",
-    card: 'A judgment model on the map, kept off the authority path',
-  },
-  {
     src: 'docs/deep-dive.md',
     slug: 'deep-dive',
     title: 'Ambit reference: nodes, authority, ledgers and every MCP tool',
@@ -207,22 +175,6 @@ export const PAGES: Page[] = [
     description:
       'Why Ambit exists: agent stacks get capable through composition, so their reach is worth widening on purpose, with each widening verified, legible and governed.',
     card: 'Agents get capable by composition, so grow it on purpose',
-  },
-  {
-    src: 'docs/affordance-frontier.md',
-    slug: 'affordance-frontier',
-    title: 'The affordance frontier · Ambit',
-    description:
-      'The theory under Ambit: what human-machine systems can achieve, how outcomes could be tested, and applications from shared work to economic agency.',
-    card: 'What a human-machine system can reach, and what limits it',
-  },
-  {
-    src: 'docs/roadmap.md',
-    slug: 'roadmap',
-    title: 'Ambit roadmap and design rationale',
-    description:
-      "Ambit's design rationale, section by section: what each part decided, what is built, and what it still lacks.",
-    card: 'What is built, what is missing, and why',
   },
   {
     src: 'SECURITY.md',

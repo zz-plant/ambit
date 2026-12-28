@@ -43,7 +43,7 @@ function exportGraph(db: Db) {
  * The durable version is an export the runtime owns — and the first runtime to
  * own one can only be Ambit, so this emits the manifest in the shape an export
  * should take. A runtime that publishes this lets the adapter consume it
- * directly instead of parsing private config (see scripts/adapters/surface.ts).
+ * directly instead of parsing private config.
  *
  * The surface is the graph's vocabulary, not its state: what the system can
  * be, what relations mean, and what is permitted — the things that survive a

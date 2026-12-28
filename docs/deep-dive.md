@@ -1,6 +1,6 @@
 # Ambit reference
 
-This is the long-form reference for how Ambit models capability. The [README](../README.md) covers getting started and the three surfaces; this covers the model underneath, every command and tool, and the map in full. The argument for building it is [why-ambit.md](./why-ambit.md); the theory under that is [the affordance frontier](./affordance-frontier.md).
+This is the long-form reference for how Ambit models capability. The [README](../README.md) covers getting started and the three surfaces; this covers the model underneath, every command and tool, and the map in full. The argument for building it is [why-ambit.md](./why-ambit.md).
 
 <details>
 <summary><b>Contents</b></summary>
@@ -25,7 +25,7 @@ This is the long-form reference for how Ambit models capability. The [README](..
 
 ### The core idea
 
-Configuration tells you what is declared. Ambit tries to tell you what those declarations amount to: what the setup can do, composed from its pieces, verified by checks, and kept apart from what it is allowed to do. [The ideas behind Ambit](./ideas.md) is that claim in one page, with what is new in it.
+Configuration tells you what is declared. Ambit tries to tell you what those declarations amount to: what the setup can do, composed from its pieces, verified by checks, and kept apart from what it is allowed to do.
 
 A capability in a tool registry looks like *"GitHub access: yes."* The useful form is closer to:
 
@@ -183,23 +183,6 @@ The models on this machine come from the folders their servers keep them in, not
 
 `ambit impact runtime:<name>` then answers what would be lost if that runtime went away. Where another runtime configures the same servers, the answer is smaller than the runtime's capability count, because what they share survives.
 
-**From a checkout.** `scripts/adapters/hermes.ts` reads Hermes, which `ambit seed` does not. It prints what the runtime provides before anything is written, and adds it with `--seed`:
-
-```bash
-node --experimental-strip-types scripts/adapters/hermes.ts          # what Hermes provides
-node --experimental-strip-types scripts/adapters/hermes.ts --seed   # add it to the graph
-```
-
-On one machine running both, that yields:
-
-```
-runtime:opencode — contributes 127 capabilities
-runtime:hermes   — contributes 32 capabilities
-shared by both   — mcp:fetch · mcp:filesystem · mcp:git · mcp:sequential-thinking
-```
-
-and `ambit impact runtime:hermes` leaves the shared four standing. The Hermes adapter also passes through what the runtime states about itself, such as `approvals: manual` and `cron_mode: deny`, and whether it has scheduled jobs, which is the difference between a capability that persists and one that lasts a session. Hermes has no machine-readable config export today, so the adapter reads its documented paths. That is a stopgap: the durable contract is for runtimes to publish their capability surface (`ambit graph surface` is that vocabulary) and for Ambit to consume it.
-
 **What each runtime carries.** A runtime loads every tool server's tool list into the model's context at the start of each session, called or not. The list holds each tool's name, description and input schema. `ambit weigh` measures that by starting each local server the configs declare, asking for its tools over MCP and stopping it. It reads the configs the seed reads, never a project's committed `.mcp.json`, and does not contact a server with a `url`. The figure is an estimate at four characters a token of the list as the server sends it. A runtime that holds tool definitions back until the agent searches for them, as Claude Code's tool search does, carries much less, so read the figure as an upper bound there. Each runtime carries its own servers, so the total is per runtime and a server two runtimes declare counts in both. A server that would not start keeps the figure it last had, and one never weighed shows none. Once the session history has recorded calls, the report also names the servers carried into every session and never called in thirty days. My Setup prints each server's figure and each runtime's total from the same sum.
 
 ### Infrastructure belongs in the graph
@@ -210,7 +193,7 @@ Ambit scans infrastructure from an explicit local manifest (`INFRA_MANIFEST`, de
 
 The Infra part of My Setup's Environment section draws that scan as a table: a status, a name, how old the reading is, and for each machine what an agent may do there. The modes are the gate's answer with the machine as the target (`device:nuc`), for the actions the tree gives Shell Execution, so they differ between machines only where a grant is scoped to one. They come from this machine's own grants, and a forbidden grant wins at any scope, as it does for `apply`. The gate does not apply a capability's grants to the actions it confers, so the tab also asks about Shell Execution itself and shows the stricter answer wherever that one speaks to the machine. Two times sit on a row and are never the same one. Probed is the age of the scan in front of you, and a row the scan had nothing to probe says so. Last seen is when `ambit incidents` last got an answer from it, read from the graph, so a machine that has gone quiet reads as days old and never as just now; a row with no answer recorded shows a dash. The scan itself records nothing.
 
-The manifest is not specific to servers. A device is anything that can act (a Pi, a GPU host, a robot arm, a sensor, a decoder), and they seed as first-class nodes in a `physical` domain. Devices and services seed into the engine graph itself: a device is a `resource` with a `runs_on` edge to every service hosted on it, so `ambit impact device:nuc` answers what actually breaks when the machine disappears, and a plan can point at capacity the graph counts. Whether that generalization is the right one is argued in [the affordance frontier](./affordance-frontier.md); what is implemented is that the model does not assume software.
+The manifest is not specific to servers. A device is anything that can act (a Pi, a GPU host, a robot arm, a sensor, a decoder), and they seed as first-class nodes in a `physical` domain. Devices and services seed into the engine graph itself: a device is a `resource` with a `runs_on` edge to every service hosted on it, so `ambit impact device:nuc` answers what actually breaks when the machine disappears, and a plan can point at capacity the graph counts. What is implemented is that the model does not assume software.
 
 ```json
 {
@@ -250,7 +233,7 @@ This lets technical capability accumulate without silently broadening authority.
 
 Authority is recorded per action, and from two sources. The curated model says what an action is like in general; the runtime that would execute it says what it permits here: Claude Code's `permissions.defaultMode`, which `ambit seed` reads, and Hermes's `approvals.mode` and `approvals.cron_mode`, which its adapter passes through. Where the two disagree the narrower wins, and `ambit authority` names which source narrowed it. A runtime's setting is stored once against the runtime and reaches every capability it contributes and every action those confer; `ambit authority` and the gate behind `ambit can`, `apply` and the control plane resolve it through the same reach, so the report can never be stricter than what is enforced.
 
-**How grants resolve.** A forbidden grant wins outright, at any scope: a narrower scope is never a way to reach something refused. It covers what it names, though, and at the gate a forbidden grant on a capability does not by itself cover the actions that capability confers. After `ambit authority grant shell-execution forbidden --scope=device:nuc`, the gate still answers `act:shell-execution/read_output` on that device from the action's own grants; [the interface specs](./interface-specs.md) keep this on their Open list. Among the grants left, the most specific scope that covers the target decides, ties going to the narrower mode, so "autonomous on staging" can beat a standing "confirm everywhere" on staging and nowhere else. A question that names no target is inside no scope, so a scoped grant may narrow it and never widen it.
+**How grants resolve.** A forbidden grant wins outright, at any scope: a narrower scope is never a way to reach something refused. It covers what it names, though, and at the gate a forbidden grant on a capability does not by itself cover the actions that capability confers. After `ambit authority grant shell-execution forbidden --scope=device:nuc`, the gate still answers `act:shell-execution/read_output` on that device from the action's own grants. Among the grants left, the most specific scope that covers the target decides, ties going to the narrower mode, so "autonomous on staging" can beat a standing "confirm everywhere" on staging and nowhere else. A question that names no target is inside no scope, so a scoped grant may narrow it and never widen it.
 
 **Where it is enforced.** `ambit can <cap> [--target=X] [--spend=N]` is the decision API, with the spend in dollars as a budget is set in them: it returns ALLOW, CONFIRM or DENY with the governing grant, the scope, and the remaining budget. Three places act on that answer:
 
@@ -260,7 +243,7 @@ Authority is recorded per action, and from two sources. The curated model says w
 
 No other runtime is interposed yet: one that never calls `ambit can` is unaffected by any grant here.
 
-Whether an action may run comes from a grant a person set in advance, and nothing an agent reads can widen it. A calibrated classifier's probability is read from state an agent fetched, and whoever wrote that state can steer it, so a classifier may help decide what to try and never stands in for a grant. [Ambit and Jev](./jev.md) says where a typed judgment model fits.
+Whether an action may run comes from a grant a person set in advance, and nothing an agent reads can widen it. A calibrated classifier's probability is read from state an agent fetched, and whoever wrote that state can steer it, so a classifier may help decide what to try and never stands in for a grant.
 
 ### The frontier ledger
 
@@ -309,12 +292,7 @@ Token counts also come from the session logs Claude Code, Codex, OpenCode and Am
 
 The Claude Code and OpenCode bridges time a call from the hook before it to the hook after it, pairing the two by the runtime's id for the call, and the use starts where the call did. A call whose start was not seen has no length. Neither does a call a person was asked to approve while it ran, since the runtime asks after that first hook and the span holds the person's wait; when the ask does not name its call, every call open in that session at the time goes untimed. Cursor states each shell command's and MCP call's length itself, with the wait for approval left out, so its bridge pairs nothing and dates the use that long before the hook ran. `ambit work` and `ambit usage` sum the lengths that exist and say how many uses that sum covers. The control plane still writes a fixed length for the execution it gates.
 
-Anything else can post to the visualizer API's loopback `POST /api/telemetry`, which speaks the ledger's own verbs (`run`, `end`, `event`, `use`, `intervention`, `resource`, `outcome`, `failure`), so a runtime adapter records actual work without knowing the schema. A `use` may name the `tool` that ran in place of a capability, and the engine records it against whatever that tool exercises, as the gate would find it. From a checkout, `scripts/adapters/telemetry.ts` is the ingestion client: it reads one JSON object per line from stdin and posts each there.
-
-```bash
-echo '{"run":{"goal":"recover production service","runType":"incident"}}' \
-    | node --experimental-strip-types scripts/adapters/telemetry.ts
-```
+Anything else can post to the visualizer API's loopback `POST /api/telemetry`, which speaks the ledger's own verbs (`run`, `end`, `event`, `use`, `intervention`, `resource`, `outcome`, `failure`), so a runtime adapter records actual work without knowing the schema. A `use` may name the `tool` that ran in place of a capability, and the engine records it against whatever that tool exercises, as the gate would find it.
 
 The endpoint is loopback-only and origin-allowlisted like every other route, and it needs the API token, because work recorded there counts toward promotion. The server writes the token to `~/.config/opencode/ambit-api.token` when it starts, and the adapter and the OpenCode plugin read it from there or from `AMBIT_API_TOKEN`. A telemetry payload is structured data, never a command.
 
