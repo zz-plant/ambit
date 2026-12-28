@@ -121,6 +121,8 @@ src/client/                React frontend
     civ/ZoomHud.tsx        Zoom and lens controls, lifted out of the tree, and the map's tools
                            beside zoom: the key, the timeline, the saved image
     civ/MapKey.tsx         The key, opened from those tools; it opens itself under a lens
+    civ/compare.ts         Pure comparison logic for overlaying a second machine snapshot
+    civ/CompareMenu.tsx    Popover for loading a snapshot or redacted JSON share in the tab
     civ/ImageMenu.tsx      What Image offers, opened where the key opens: the finding as a card to
                            post, the whole map as an SVG or a PNG at twice its size, or the relief
     civ/Relief.tsx         The map as a plate in relief, saved and never drawn on the page: what is

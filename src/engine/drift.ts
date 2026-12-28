@@ -9,16 +9,16 @@
  * printing any secret value.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { toUtcEpoch } from '../shared/format.ts';
 import { mcpEntries, parseJsonc } from '../shared/opencode.ts';
 import { usable } from './assure/lifecycle.ts';
-import { claudeConfigPath, mcpServersIn } from './claude-code.ts';
+import { mcpServersIn } from './claude-code.ts';
 import type { Db } from './db.ts';
 import { mcpServerName } from './failures.ts';
 import { runtimeRulesBeside } from './gate.ts';
 import { discoverMcpClients } from './mcp-clients.ts';
-import { configDefault, recordingHint } from './paths.ts';
+import { opencodeConfigIn, recordingHint } from './paths.ts';
 import { DEFAULT_WINDOW_DAYS } from './vocabulary.ts';
 import { launchOf } from './weight.ts';
 import { ruleCovers } from './wiring.ts';
@@ -104,7 +104,19 @@ export interface DriftReport {
   dormant_permission_drift?: number;
   filter?: DriftFilter;
   sort?: DriftSort;
+  portability?: PortabilityFinding[];
   note?: string;
+}
+
+export interface PortabilityFinding {
+  severity: 'high' | 'warn';
+  kind: 'missing_path' | 'non_portable_path' | 'unset_env';
+  server: string;
+  runtime: string;
+  label: string;
+  path: string;
+  field: string;
+  message: string;
 }
 
 export interface HygieneFinding {
@@ -149,7 +161,22 @@ function envShapeOf(env: Record<string, string>): Record<string, 'ref' | 'litera
   return out;
 }
 
-function rawServerEntries(
+const PLACEHOLDER_RE = /(?:\$\{|{env:)([A-Z][A-Z0-9_]+)\}/g;
+const HAS_PLACEHOLDER_RE = /(?:\$\{|{env:)([A-Z][A-Z0-9_]+)\}/;
+const USER_HOME_PATH_RE = /^\/(?:Users|home)\/([^/]+)\//;
+const VERSION_MANAGER_PATH_RE =
+  /(?:^|\/)\.(?:nvm\/versions|fnm\/node-versions|volta\/tools|pyenv\/versions|asdf\/installs)\//;
+
+/** Extracts `${VAR}` and `{env:VAR}` placeholder names from a string. */
+export function extractPlaceholders(text: string): string[] {
+  const vars = new Set<string>();
+  for (const match of text.matchAll(PLACEHOLDER_RE)) {
+    vars.add(match[1]);
+  }
+  return [...vars];
+}
+
+export function rawServerEntries(
   home = process.env.HOME || '/',
   cwd = process.cwd()
 ): { entry: ServerEntry; rawEnv: Record<string, string> }[] {
@@ -182,7 +209,7 @@ function rawServerEntries(
     });
   };
 
-  const ocPath = configDefault();
+  const ocPath = process.env.OPENCODE_CONFIG || opencodeConfigIn(join(home, '.config', 'opencode'));
   const oc = mcpEntries(readJsonSafe(ocPath) ?? {}).bag;
   for (const [name, raw] of Object.entries(oc ?? {})) {
     const rt = process.env.AMBIT_RUNTIME || 'opencode';
@@ -190,7 +217,7 @@ function rawServerEntries(
   }
 
   if (!process.env.OPENCODE_CONFIG) {
-    const ccPath = claudeConfigPath();
+    const ccPath = process.env.CLAUDE_CONFIG || join(home, '.claude.json');
     for (const { name, server } of mcpServersIn(readJsonSafe(ccPath))) {
       push('claude-code', 'Claude Code', ccPath, name, server, 'user');
     }
@@ -699,6 +726,8 @@ export function driftReport(
       ? `No usage recorded in the last ${windowDays} days; reliance is unknown, not dormant. A bridge fills the ledger: ${recordingHint(db)}.`
       : undefined;
 
+  const portability = portabilityFindings(home, cwd);
+
   return {
     total_servers: totalServers,
     multi_runtime: multiRuntime,
@@ -717,6 +746,7 @@ export function driftReport(
       : {}),
     ...(db || options.only !== undefined ? { filter } : {}),
     ...(db || options.sort !== undefined ? { sort } : {}),
+    ...(portability.length > 0 ? { portability } : {}),
     ...(note ? { note } : {}),
   };
 }
@@ -798,5 +828,142 @@ export function hygieneFindings(
       }
     }
   }
+  return findings;
+}
+
+function isCheckableAbsPath(value: string): boolean {
+  return (
+    isAbsolute(value) &&
+    value !== '/' &&
+    !value.startsWith('//') &&
+    !/^--/.test(value) &&
+    !/^[a-z]+:\/\//i.test(value) &&
+    !HAS_PLACEHOLDER_RE.test(value)
+  );
+}
+
+/**
+ * Checks enabled user-level MCP server definitions for issues that break when
+ * moving configs between machines: missing absolute paths, hardcoded user home
+ * or version-manager paths, and unset `${VAR}` / `{env:VAR}` references.
+ * Never returns or logs secret values.
+ */
+export function portabilityFindings(
+  home = process.env.HOME || '/',
+  cwd = process.cwd(),
+  env: NodeJS.ProcessEnv = process.env
+): PortabilityFinding[] {
+  const findings: PortabilityFinding[] = [];
+  const currentUserMatch = USER_HOME_PATH_RE.exec(home.endsWith('/') ? home : `${home}/`);
+  const currentUser = currentUserMatch?.[1];
+
+  for (const { entry, rawEnv } of rawServerEntries(home, cwd)) {
+    if (entry.scope !== 'user' || !entry.enabled) continue;
+
+    // 1. Missing absolute paths on command and args.
+    if (!entry.remote && entry.command && isCheckableAbsPath(entry.command)) {
+      if (!existsSync(entry.command)) {
+        findings.push({
+          severity: 'high',
+          kind: 'missing_path',
+          server: entry.name,
+          runtime: entry.runtime,
+          label: entry.label,
+          path: entry.path,
+          field: 'command',
+          message: `${entry.name} (${entry.label}) command points to missing path "${entry.command}".`,
+        });
+      }
+    }
+
+    for (const arg of entry.args) {
+      if (!isCheckableAbsPath(arg)) continue;
+      if (!existsSync(arg)) {
+        findings.push({
+          severity: 'high',
+          kind: 'missing_path',
+          server: entry.name,
+          runtime: entry.runtime,
+          label: entry.label,
+          path: entry.path,
+          field: 'args',
+          message: `${entry.name} (${entry.label}) arg points to missing path "${arg}".`,
+        });
+      }
+    }
+
+    // 2. Hardcoded user home or version-pinned runtime manager paths.
+    const seenNonPortable = new Set<string>();
+    const checkPortable = (field: 'command' | 'args', value: string) => {
+      if (seenNonPortable.has(value)) return;
+      const userMatch = USER_HOME_PATH_RE.exec(value);
+      const isVersionMgr = VERSION_MANAGER_PATH_RE.test(value);
+      if (userMatch) {
+        seenNonPortable.add(value);
+        const pathUser = userMatch[1];
+        const otherUser = Boolean(currentUser && pathUser !== currentUser);
+        const note = otherUser
+          ? ` (names user "${pathUser}", different from current home)`
+          : isVersionMgr
+            ? ' (includes version-pinned runtime path)'
+            : '';
+        findings.push({
+          severity: 'warn',
+          kind: 'non_portable_path',
+          server: entry.name,
+          runtime: entry.runtime,
+          label: entry.label,
+          path: entry.path,
+          field,
+          message: `${entry.name} (${entry.label}) ${field} hardcodes "${value}"${note}.`,
+        });
+      } else if (isVersionMgr) {
+        seenNonPortable.add(value);
+        findings.push({
+          severity: 'warn',
+          kind: 'non_portable_path',
+          server: entry.name,
+          runtime: entry.runtime,
+          label: entry.label,
+          path: entry.path,
+          field,
+          message: `${entry.name} (${entry.label}) ${field} hardcodes version-pinned runtime path "${value}".`,
+        });
+      }
+    };
+
+    if (!entry.remote && entry.command) checkPortable('command', entry.command);
+    for (const arg of entry.args) checkPortable('args', arg);
+
+    // 3. Referenced env placeholders that are currently unset.
+    const refs = new Set<string>();
+    for (const v of Object.values(rawEnv)) {
+      for (const name of extractPlaceholders(v)) refs.add(name);
+    }
+    if (entry.command) {
+      for (const name of extractPlaceholders(entry.command)) refs.add(name);
+    }
+    for (const arg of entry.args) {
+      for (const name of extractPlaceholders(arg)) refs.add(name);
+    }
+    if (entry.url) {
+      for (const name of extractPlaceholders(entry.url)) refs.add(name);
+    }
+    for (const varName of [...refs].sort()) {
+      if (!env[varName]) {
+        findings.push({
+          severity: 'warn',
+          kind: 'unset_env',
+          server: entry.name,
+          runtime: entry.runtime,
+          label: entry.label,
+          path: entry.path,
+          field: `env.${varName}`,
+          message: `${entry.name} (${entry.label}) references \${${varName}}, which is unset in this environment.`,
+        });
+      }
+    }
+  }
+
   return findings;
 }

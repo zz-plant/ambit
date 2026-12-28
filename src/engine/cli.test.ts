@@ -165,7 +165,7 @@ test('the exit code says what the words say', () => {
     // bytes it always printed.
     const usage = piped(dir, 'sync', '--json');
     expect(usage.status).toBe(1);
-    const error = 'Usage: ambit sync export [path] | ambit sync import <path>';
+    const error = 'Usage: ambit sync export [path] | ambit sync import <path> [--history-only]';
     expect(usage.stdout).toBe(`${JSON.stringify({ error }, null, 2)}\n`);
     expect(piped(dir, 'goal', '--paths').status).toBe(1);
     expect(piped(dir, 'help', 'no-such-concept').status).toBe(1);

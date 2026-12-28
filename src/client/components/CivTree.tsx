@@ -55,6 +55,8 @@ import {
 import { useOutagePlayhead } from './civ/useOutagePlayhead.ts';
 import { GAINED_THIS_WEEK, LOST_THIS_WEEK, MapFinding } from './civ/MapFinding.tsx';
 import { hasHistory } from './civ/history.ts';
+import { COMPARE_LABEL, compareNodeStatus } from './civ/compare.ts';
+import { CompareMenu } from './civ/CompareMenu.tsx';
 import { ImageMenu, type ImageKind } from './civ/ImageMenu.tsx';
 import { MapKey } from './civ/MapKey.tsx';
 import { AUTHORITY_FILL, AUTHORITY_SYM, heatBins, MapScene } from './civ/MapScene.tsx';
@@ -129,6 +131,8 @@ export default function CivTree({
 }: CivTreeProps) {
   const requestedLens = useAmbitStore(s => s.activeLens);
   const setActiveLens = useAmbitStore(s => s.setActiveLens);
+  const comparedMachine = useAmbitStore(s => s.comparedMachine);
+  const setComparedMachine = useAmbitStore(s => s.setComparedMachine);
   // The era whose ladder is open, so its header reads as pressed.
   const selectedEra = useAmbitStore(s => s.selectedEra);
   const selectEra = useAmbitStore(s => s.selectEra);
@@ -603,6 +607,8 @@ export default function CivTree({
   // open where the key does, and in its place while they are open.
   const [imageOpen, setImageOpen] = useState(false);
   const closeImage = React.useCallback(() => setImageOpen(false), []);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const closeCompare = React.useCallback(() => setCompareOpen(false), []);
   const history = useAmbitStore(s => s.history);
   const historyOpen = useAmbitStore(s => s.historyOpen);
   const setHistoryOpen = useAmbitStore(s => s.setHistoryOpen);
@@ -1258,7 +1264,11 @@ export default function CivTree({
               className={`civ-zoom-btn${keyOpen ? ' is-on' : ''}`}
               aria-expanded={keyOpen}
               data-key-toggle
-              onClick={() => setKeyToggled(!keyOpen)}
+              onClick={() => {
+                setCompareOpen(false);
+                setImageOpen(false);
+                setKeyToggled(!keyOpen);
+              }}
               title="What each mark on the map means"
             >
               Key
@@ -1280,10 +1290,41 @@ export default function CivTree({
                 className={`civ-zoom-btn${imageOpen ? ' is-on' : ''}`}
                 aria-expanded={imageOpen}
                 data-image-toggle
-                onClick={() => setImageOpen(!imageOpen)}
+                onClick={() => {
+                  setCompareOpen(false);
+                  setKeyToggled(false);
+                  setImageOpen(!imageOpen);
+                }}
                 title="Save the whole map, or its headline as a card to post"
               >
                 Image
+              </button>
+            )}
+            {!asOf && (
+              <button
+                type="button"
+                className={`civ-zoom-btn${compareOpen || comparedMachine ? ' is-on' : ''}`}
+                aria-expanded={compareOpen}
+                data-compare-toggle
+                onClick={() => {
+                  setImageOpen(false);
+                  setKeyToggled(false);
+                  setCompareOpen(!compareOpen);
+                }}
+                title="Compare this map against another machine's snapshot"
+              >
+                Compare
+              </button>
+            )}
+            {comparedMachine && !asOf && (
+              <button
+                type="button"
+                className="civ-zoom-btn civ-spot-pill"
+                onClick={() => setComparedMachine(null)}
+                title="Clear machine comparison"
+                aria-label={`Comparing against ${comparedMachine.name}. Clear comparison`}
+              >
+                vs {comparedMachine.name} <span aria-hidden="true">×</span>
               </button>
             )}
             {spotlight && (
@@ -1300,7 +1341,15 @@ export default function CivTree({
           </>
         }
         popover={
-          imageOpen && onSaveImage && !asOf ? (
+          compareOpen && !asOf ? (
+            <CompareMenu
+              items={items}
+              compared={comparedMachine}
+              onLoad={setComparedMachine}
+              onClear={() => setComparedMachine(null)}
+              onClose={closeCompare}
+            />
+          ) : imageOpen && onSaveImage && !asOf ? (
             <ImageMenu onSave={onSaveImage} onClose={closeImage} />
           ) : (
             keyOpen && (
@@ -1445,6 +1494,7 @@ export default function CivTree({
             view={{
               lens: activeLens,
               attention: attentionInterventions,
+              compare: comparedMachine,
               selectedId,
               focusId,
               needs,
@@ -1498,25 +1548,43 @@ export default function CivTree({
               // to it: the line that names a texture the map draws.
               const role = outageRole(ni, drawn);
               const evidence = evidenceOf(ni);
-              const said = role
-                ? {
-                    text: `${role === 'down' ? 'Down' : role === 'stops' ? 'Stops working' : role === 'cut off' ? 'Cut off before it was set up' : 'Loses a provider, keeps another'} in this simulation`,
-                    color: role === 'loses a provider' ? 'var(--warn)' : 'var(--error)',
-                  }
-                : evidence
-                  ? {
-                      text: isFailing(ni)
-                        ? '! Failing its check'
-                        : isProven(ni)
-                          ? '✓ Passing its check'
-                          : `${evidence[0].toUpperCase()}${evidence.slice(1)}`,
-                      color: isFailing(ni)
-                        ? 'var(--error)'
-                        : isProven(ni)
-                          ? 'var(--ok)'
-                          : 'var(--text-secondary)',
-                    }
+              const cmpStatus =
+                comparedMachine && simulationMode === 'none' && ni.type === 'possibility'
+                  ? compareNodeStatus(ni, comparedMachine)
                   : null;
+              const said = cmpStatus
+                ? {
+                    text: `${COMPARE_LABEL[cmpStatus]} (${comparedMachine!.name})`,
+                    color:
+                      cmpStatus === 'broken-here'
+                        ? 'var(--error)'
+                        : cmpStatus === 'only-there'
+                          ? 'var(--warn)'
+                          : cmpStatus === 'both'
+                            ? 'var(--ok)'
+                            : cmpStatus === 'only-here'
+                              ? 'var(--accent)'
+                              : 'var(--text-muted)',
+                  }
+                : role
+                  ? {
+                      text: `${role === 'down' ? 'Down' : role === 'stops' ? 'Stops working' : role === 'cut off' ? 'Cut off before it was set up' : 'Loses a provider, keeps another'} in this simulation`,
+                      color: role === 'loses a provider' ? 'var(--warn)' : 'var(--error)',
+                    }
+                  : evidence
+                    ? {
+                        text: isFailing(ni)
+                          ? '! Failing its check'
+                          : isProven(ni)
+                            ? '✓ Passing its check'
+                            : `${evidence[0].toUpperCase()}${evidence.slice(1)}`,
+                        color: isFailing(ni)
+                          ? 'var(--error)'
+                          : isProven(ni)
+                            ? 'var(--ok)'
+                            : 'var(--text-secondary)',
+                      }
+                    : null;
 
               const W = 236;
               const headH = 22;

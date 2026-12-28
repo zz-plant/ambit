@@ -15,6 +15,7 @@ import { addEvent, beginRun, cli, dir, getDb, recordUse, seed, LOCAL_ONLY } from
 import { makeGraph } from './testing/graph.ts';
 import { captureFailure } from './failures.ts';
 import { detectRuntimes, runDoctor } from './doctor.ts';
+import { syncedFolderWarning } from '../shared/db-path.ts';
 import { CURSOR_LEDGER_EVENTS, cursorLedgerHook, runConnect, statusLineEntry } from './connect.ts';
 import { discoverMcpClients } from './mcp-clients.ts';
 import { ambitCommand, cursorLedgerScript, typedCommand } from './paths.ts';
@@ -120,6 +121,36 @@ describe('ambit doctor', () => {
     expect(JSON.stringify(doc)).not.toMatch(/tokens|dollars/);
     expect(doc.recommendations.some(r => r.includes('Fix 1 failing'))).toBe(true);
     db.close();
+  });
+
+  test('warns when graph DB sits in a cloud-synced folder or server paths are missing', () => {
+    expect(syncedFolderWarning('/Users/me/.local/share/ambit/graph.db')).toBeNull();
+    expect(
+      syncedFolderWarning('/Users/me/Library/Mobile Documents/com~apple~CloudDocs/ambit.db')
+        ?.service
+    ).toBe('iCloud Drive');
+    expect(syncedFolderWarning('/Users/me/Dropbox/ambit/graph.db')?.service).toBe('Dropbox');
+    expect(
+      syncedFolderWarning('/Users/me/Library/CloudStorage/OneDrive-Work/graph.db')?.service
+    ).toBe('OneDrive');
+
+    writeFileSync(
+      join(testDir, '.claude.json'),
+      JSON.stringify({
+        mcpServers: {
+          gone: { command: '/nonexistent/path/to/mcp-bin' },
+        },
+      })
+    );
+    const db = makeGraph({ capabilities: [] });
+    const doc = runDoctor(db, testDir, {
+      dbPath: '/Users/me/Library/Mobile Documents/com~apple~CloudDocs/graph.db',
+    });
+    db.close();
+    expect(doc.synced_db_warning?.service).toBe('iCloud Drive');
+    expect(doc.portability?.some(p => p.kind === 'missing_path' && p.server === 'gone')).toBe(true);
+    expect(doc.recommendations.some(r => r.includes('iCloud Drive'))).toBe(true);
+    expect(doc.recommendations.some(r => r.includes('Broken paths'))).toBe(true);
   });
 });
 

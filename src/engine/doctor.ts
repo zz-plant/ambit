@@ -8,7 +8,13 @@ import { parseJsonc } from '../shared/opencode.ts';
 import { checkableNames } from './assurance.ts';
 import { carryById } from './weight.ts';
 import { carryByRuntime } from '../shared/carry.ts';
-import { type HygieneFinding, hygieneFindings } from './drift.ts';
+import { resolveDbPath, type SyncedFolderWarning, syncedFolderWarning } from '../shared/db-path.ts';
+import {
+  type HygieneFinding,
+  type PortabilityFinding,
+  hygieneFindings,
+  portabilityFindings,
+} from './drift.ts';
 import { type SetupStep, claudePluginEnabled, setupSteps } from './wiring.ts';
 
 export interface DoctorRuntime {
@@ -46,6 +52,8 @@ export interface DoctorReport {
   runtimes_detected: DoctorRuntime[];
   bloat?: DoctorBloat[];
   hygiene?: HygieneFinding[];
+  portability?: PortabilityFinding[];
+  synced_db_warning?: SyncedFolderWarning;
   recommendations: string[];
 }
 
@@ -206,7 +214,11 @@ function computeScore(
 }
 
 /** Runs the full environment diagnostic audit. */
-export function runDoctor(db: Db, home?: string): DoctorReport {
+export function runDoctor(
+  db: Db,
+  home?: string,
+  options?: { dbPath?: string; env?: NodeJS.ProcessEnv }
+): DoctorReport {
   const counts = graphCounts(db);
   const rawSpofs = singlePointsOfFailure(db);
   const spofs = Array.isArray(rawSpofs) ? rawSpofs : [];
@@ -315,11 +327,25 @@ export function runDoctor(db: Db, home?: string): DoctorReport {
     );
   }
 
-  const hygiene = hygieneFindings(home ?? process.env.HOME ?? '/');
+  const resolvedHome = home ?? process.env.HOME ?? '/';
+  const syncedDbWarning = syncedFolderWarning(options?.dbPath ?? resolveDbPath({ create: false }));
+  if (syncedDbWarning) {
+    recommendations.push(syncedDbWarning.message);
+  }
+
+  const hygiene = hygieneFindings(resolvedHome);
   const highHygiene = hygiene.filter(h => h.severity === 'high').length;
   if (highHygiene > 0) {
     recommendations.push(
       `Plaintext secrets: ${highHygiene} ${highHygiene === 1 ? 'entry holds' : 'entries hold'} a literal credential in config JSON. Run "ambit drift" or replace with \${VAR} references`
+    );
+  }
+
+  const portability = portabilityFindings(resolvedHome, process.cwd(), options?.env ?? process.env);
+  const missingPaths = portability.filter(p => p.kind === 'missing_path').length;
+  if (missingPaths > 0) {
+    recommendations.push(
+      `Broken paths: ${missingPaths} MCP server ${missingPaths === 1 ? 'entry points' : 'entries point'} at an absolute path that does not exist here. Run "ambit drift" to inspect them`
     );
   }
 
@@ -349,6 +375,8 @@ export function runDoctor(db: Db, home?: string): DoctorReport {
     runtimes_detected: runtimes,
     bloat: bloat.length ? bloat : undefined,
     hygiene: hygiene.length ? hygiene : undefined,
+    portability: portability.length ? portability : undefined,
+    ...(syncedDbWarning ? { synced_db_warning: syncedDbWarning } : {}),
     recommendations,
   };
 }
