@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mcpEntries, parseJsonc } from '../shared/opencode.ts';
-import { RUNTIME_MODEL } from '../shared/runtimes.ts';
+import { mcpEnabled, RUNTIME_MODEL } from '../shared/runtimes.ts';
 import { defaultMapping } from './seed/writers.ts';
 
 export interface McpClientSeed {
@@ -56,7 +56,9 @@ function readCodexToml(raw: string): Record<string, unknown> | null {
     const kv = trimmed.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
     if (!kv) continue;
     const [, key, value] = kv;
-    if (value.startsWith('"')) current[key] = value.replace(/^"|"\s*$/g, '');
+    if ((key === 'enabled' || key === 'disabled') && /^(true|false)\s*(?:#.*)?$/.test(value)) {
+      current[key] = value.startsWith('true');
+    } else if (value.startsWith('"')) current[key] = value.replace(/^"|"\s*$/g, '');
     else if (value.startsWith('[')) {
       const items = value.match(/"([^"]*)"/g);
       current[key] = items ? items.map(s => s.slice(1, -1)) : [];
@@ -568,7 +570,7 @@ const PROJECT_CLIENTS: readonly {
 ];
 
 /**
- * Project-level MCP configs in `cwd`, read by server name and kind only.
+ * Project-level MCP configs in `cwd`, keeping only name, kind and an explicit off switch.
  *
  * A committed project file travelled from another machine, so commands, args,
  * URLs, env and headers are never kept (AGENTS.md rule 7).
@@ -597,7 +599,10 @@ export function discoverProjectMcpClients(cwd = process.cwd()): McpClientSeed[] 
           server?.type === 'sse' ||
           server?.type === 'remote'
       );
-      mcp[name] = { type: remote ? 'remote' : 'local' };
+      mcp[name] = {
+        type: remote ? 'remote' : 'local',
+        ...(mcpEnabled(server) ? {} : { enabled: false }),
+      };
     }
     if (Object.keys(mcp).length === 0) continue;
 

@@ -45,6 +45,9 @@ export function launchChrome(
       '--disable-gpu',
       '--no-first-run',
       '--no-default-browser-check',
+      // A cached page can hold its event stream open. After several
+      // navigations the next fixture view stalls waiting for a connection.
+      '--disable-back-forward-cache',
       '--disable-background-networking',
       '--disable-component-update',
       '--disable-sync',

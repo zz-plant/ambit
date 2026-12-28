@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { makeGraph } from './testing/graph.ts';
 import { ingestTrackerSpool } from './tracker-spool.ts';
 
@@ -20,8 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
-  delete process.env.AMBIT_TRACKER_SPOOL;
-  delete process.env.AMBIT_NO_LEDGER;
+  vi.unstubAllEnvs();
 });
 
 const rows = (db: ReturnType<typeof makeGraph>) =>
@@ -77,7 +76,7 @@ test('a line that does not parse, names no node or no known action is skipped', 
 });
 
 test('the plugin appends to the spool and opens no graph of its own', async () => {
-  process.env.AMBIT_TRACKER_SPOOL = spool;
+  vi.stubEnv('AMBIT_TRACKER_SPOOL', spool);
   const plugin = await import(
     `${pathToFileURL(join(import.meta.dirname, '..', '..', 'plugins', 'ambit-tracker.js')).href}?t=${Date.now()}`
   );
@@ -90,7 +89,7 @@ test('the plugin appends to the spool and opens no graph of its own', async () =
   expect(line).toMatchObject({ id: 'mcp:git', action: 'built' });
   expect(Object.keys(line).sort()).toEqual(['action', 'id', 'notes', 't']);
 
-  process.env.AMBIT_NO_LEDGER = '1';
+  vi.stubEnv('AMBIT_NO_LEDGER', '1');
   handlers['config:removed']({ properties: { name: 'git', type: 'mcp' } });
   expect(readFileSync(spool, 'utf8').trim().split('\n')).toHaveLength(1);
 });

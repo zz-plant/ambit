@@ -1,3 +1,4 @@
+import { mcpEnabled } from '../../shared/runtimes.ts';
 import type { NodeType } from '../../shared/api';
 
 export interface Item {
@@ -28,6 +29,7 @@ export interface OpenCodeConfig {
       command?: string[];
       env?: Record<string, string>;
       enabled?: boolean;
+      disabled?: boolean;
     }
   >;
   agent?: Record<string, { description?: string; mode?: string; color?: string; model?: string }>;
@@ -124,7 +126,7 @@ function fromMcpServers(data: Record<string, unknown>): OpenCodeConfig | null {
       url,
       command: typeof s.command === 'string' ? [s.command, ...args] : undefined,
       env: s.env && typeof s.env === 'object' ? (s.env as Record<string, string>) : undefined,
-      enabled: s.disabled !== true,
+      enabled: mcpEnabled(s),
     };
   }
   return Object.keys(mcp).length ? { mcp } : null;
@@ -182,11 +184,12 @@ export function importConfig(config: OpenCodeConfig): { items: Item[]; connectio
   // ── MCP Servers ──
   const mcp = config.mcp || {};
   for (const [name, m] of Object.entries(mcp)) {
+    const enabled = mcpEnabled(m);
     items.push({
       id: `mcp:${name}`,
       name,
       type: 'mcp-server',
-      status: m.enabled !== false ? 'built' : 'specified',
+      status: enabled ? 'built' : 'specified',
       description: `${m.type || 'local'} MCP server` + (m.url ? ` — ${m.url}` : ''),
       meta: {
         url: m.url,
@@ -194,11 +197,11 @@ export function importConfig(config: OpenCodeConfig): { items: Item[]; connectio
         envKeys: Object.keys(m.env || {}),
         type: m.type,
         domain: inferDomain(name, 'mcp-server', `${m.url || ''} ${(m.command || []).join(' ')}`),
-        maturity: m.enabled !== false ? 0.8 : 0.3,
+        maturity: enabled ? 0.8 : 0.3,
       },
       group: m.type === 'remote' ? 'Cloudflare' : 'Local',
     });
-    if (m.enabled !== false) {
+    if (enabled) {
       connections.push({ from: RUNTIME_ID, to: `mcp:${name}`, type: 'connects' });
     }
   }

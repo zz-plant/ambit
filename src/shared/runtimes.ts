@@ -70,3 +70,8 @@ export const BUILT_INS: ReadonlyArray<{
     maturity: 0.95,
   },
 ];
+
+/** Either spelling of an explicit off switch wins, even if both are present. */
+export function mcpEnabled(entry: { enabled?: unknown; disabled?: unknown } | undefined): boolean {
+  return entry?.enabled !== false && entry?.disabled !== true;
+}

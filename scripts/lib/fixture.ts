@@ -103,6 +103,8 @@ export function seedFixtureGraph(label = 'ambit-fixture', baseEnv = process.env)
     // The same for session logs: a CLAUDE_CONFIG_DIR, CODEX_HOME or AMP_DATA_DIR in the generating
     // shell outlives the HOME above, so the fixture reads none.
     AMBIT_NO_LEDGER: '1',
+    AMBIT_SPOOL: join(work, 'claude-code.jsonl'),
+    AMBIT_TRACKER_SPOOL: join(work, 'opencode-config.jsonl'),
   };
 
   const engine = (args: string[]) =>

@@ -90,6 +90,16 @@ export const PICKS: { label: string; server: string }[] = [
   { label: 'Cloudflare', server: 'cloudflare' },
   { label: 'Docker', server: 'docker' },
   { label: 'Ollama', server: 'ollama' },
+  { label: 'Context7', server: 'context7' },
+  { label: 'npm registry', server: 'npm-registry' },
+  { label: 'Figma', server: 'figma' },
+  { label: 'Notion', server: 'notion' },
+  { label: 'axe-core', server: 'axe-core' },
+  { label: 'Lighthouse', server: 'lighthouse' },
+  { label: 'S3', server: 's3' },
+  { label: 'LaunchDarkly', server: 'launchdarkly' },
+  { label: 'Loki', server: 'loki' },
+  { label: 'PagerDuty', server: 'pagerduty' },
 ];
 
 /**

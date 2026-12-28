@@ -93,6 +93,27 @@ function page(config: object): Brief {
 }
 
 const CASES: Record<string, object> = {
+  'library, design, quality and operations servers': {
+    mcpServers: {
+      context7: { command: 'test-server' },
+      'npm-registry': { command: 'test-server' },
+      figma: { command: 'test-server' },
+      notion: { command: 'test-server' },
+      'axe-core': { command: 'test-server' },
+      lighthouse: { command: 'test-server' },
+      s3: { command: 'test-server' },
+      launchdarkly: { command: 'test-server' },
+      loki: { command: 'test-server' },
+      pagerduty: { command: 'test-server' },
+    },
+  },
+  'only servers switched on contribute': {
+    mcpServers: {
+      figma: { command: 'test-server', enabled: false },
+      notion: { command: 'test-server', disabled: true },
+      context7: { command: 'test-server' },
+    },
+  },
   'three servers': {
     mcpServers: {
       github: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'] },

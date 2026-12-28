@@ -356,6 +356,8 @@ export function buildDemoData(): {
           NODE_NO_WARNINGS: '1',
           // The fixture's graph never reads this machine's session logs.
           AMBIT_NO_LEDGER: '1',
+          AMBIT_SPOOL: join(work, 'claude-code.jsonl'),
+          AMBIT_TRACKER_SPOOL: join(work, 'opencode-config.jsonl'),
         },
         stdio: ['ignore', 'ignore', 'inherit'],
       }

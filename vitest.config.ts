@@ -17,9 +17,8 @@ export default defineConfig({
     execArgv: ['--experimental-sqlite'],
     // Engine tests seed real SQLite files in temp directories; a seed is
     // slower than a unit assertion and CI runners are not fast.
-    // Every `ambit` command reads the Claude Code spool into its graph and
-    // deletes it. A test that runs the CLI must never consume the developer's
-    // own spool into a throwaway graph, so the whole suite points elsewhere.
+    // The CLI and MCP server consume both event files on ledger reads.
+    // Keep the Claude Code and OpenCode queues out of throwaway graphs.
     // Every seed also lists the models Ollama and LM Studio keep on disk, and
     // every command reads token counts from the transcripts Claude Code keeps
     // and the session logs Codex, OpenCode and Amp keep, so all of them point
@@ -39,6 +38,7 @@ export default defineConfig({
       AMBIT_DB: join(tmpdir(), `ambit-test-no-graph-${process.pid}`, 'graph.db'),
       AMBIT_EMBED_URL: 'http://127.0.0.1:9',
       AMBIT_SPOOL: join(tmpdir(), `ambit-test-spool-${process.pid}.jsonl`),
+      AMBIT_TRACKER_SPOOL: join(tmpdir(), `ambit-test-tracker-${process.pid}.jsonl`),
       OLLAMA_MODELS: join(tmpdir(), `ambit-test-no-ollama-${process.pid}`),
       AMBIT_LMSTUDIO_MODELS: join(tmpdir(), `ambit-test-no-lmstudio-${process.pid}`),
       CLAUDE_CONFIG_DIR: join(tmpdir(), `ambit-test-no-logs-${process.pid}`, 'claude'),

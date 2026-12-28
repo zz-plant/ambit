@@ -46,6 +46,7 @@ test('discovers Codex CLI config from TOML', () => {
     codexFile,
     `
 [mcp_servers.fs]
+enabled = false # temporarily off
 command = "mcp-server-filesystem"
 args = ["/Users/dev/repo"]
 
@@ -60,6 +61,7 @@ type = "sse"
   const codex = found.find(c => c.runtime === 'codex');
   expect(codex).toBeDefined();
   expect(codex?.config.mcp.fs).toEqual({
+    enabled: false,
     command: 'mcp-server-filesystem',
     args: ['/Users/dev/repo'],
     type: 'local',
@@ -398,13 +400,14 @@ test('discovers Kiro mcp.json and keeps a server it marks disabled', () => {
   expect(kiro?.config.mcp.remote).toMatchObject({ disabled: true, type: 'remote' });
 });
 
-test('discoverProjectMcpClients reads project configs across runtimes by name and kind only', () => {
+test('discoverProjectMcpClients keeps only names, kinds and off switches across runtimes', () => {
   mkdirSync(join(dir, '.cursor'), { recursive: true });
   writeFileSync(
     join(dir, '.cursor', 'mcp.json'),
     JSON.stringify({
       mcpServers: {
         postgres: { command: 'npx', args: ['-y', 'pg-mcp'], env: { PG_KEY: 'secret' } },
+        figma: { command: 'npx', disabled: true },
         '../escape': { command: 'rm -rf /' },
       },
     })
@@ -438,7 +441,10 @@ test('discoverProjectMcpClients reads project configs across runtimes by name an
   const found = discoverProjectMcpClients(dir);
   const byRuntime = Object.fromEntries(found.map(f => [f.runtime, f]));
 
-  expect(byRuntime.cursor?.config.mcp).toEqual({ postgres: { type: 'local' } });
+  expect(byRuntime.cursor?.config.mcp).toEqual({
+    postgres: { type: 'local' },
+    figma: { type: 'local', enabled: false },
+  });
   expect(byRuntime.vscode?.config.mcp).toEqual({ linear: { type: 'remote' } });
   expect(byRuntime.opencode?.config.mcp).toEqual({ sentry: { type: 'remote' } });
   expect(byRuntime['claude-code']?.config.mcp).toEqual({ playwright: { type: 'local' } });

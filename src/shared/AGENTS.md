@@ -29,7 +29,8 @@ src/shared/nextSteps.ts    What to reach next, by one rule: which capabilities a
                            `stepEffect` is what one step brings, what it reaches and the next steps
                            that leaves, which the map lights and the sentence names
 src/shared/runtimes.ts     What every runtime brings (`BUILT_INS`) and the hosted model a runtime
-                           runs on when its config names none (`RUNTIME_MODEL`)
+                           runs on when its config names none (`RUNTIME_MODEL`), and whether a server
+                           is switched on (`mcpEnabled`)
 src/shared/nearest.ts      The few names a mistyped one was probably meant to be: it suggests, never decides
 src/shared/jsonEdit.ts     `setIn` and `removeIn`: a member spliced into or out of a JSON or JSONC file's
                            text, so `ambit apply` keeps comments and layout and a rollback gives the bytes back

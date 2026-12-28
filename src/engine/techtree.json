@@ -723,6 +723,125 @@
       }
     },
     {
+      "id": "library-docs",
+      "name": "Library Docs",
+      "goal": [
+        "library docs",
+        "library documentation",
+        "look up API docs",
+        "read API documentation",
+        "check the SDK docs"
+      ],
+      "era": 3,
+      "domain": "meta",
+      "description": "Look up an API signature or example for the library version a project uses",
+      "requires": [
+        "tool-protocol"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:context7|microsoft[-_]learn|aws[-_]documentation|library[-_]docs)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a documentation server such as Context7 and look up a symbol from a pinned dependency",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "Context7 or a documentation server for your SDK",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "find_library",
+          "read_docs"
+        ]
+      }
+    },
+    {
+      "id": "package-metadata",
+      "name": "Package Metadata",
+      "goal": [
+        "package versions",
+        "package metadata",
+        "latest package version",
+        "check a package",
+        "package registry",
+        "inspect dependencies"
+      ],
+      "era": 3,
+      "domain": "devops",
+      "description": "Check published versions and dependency requirements before changing a lockfile",
+      "requires": [
+        "tool-protocol"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:npm[-_]registry|pypi|crates[._-]io|package[-_]registry|nuget)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a read-only registry server and check a version from your lockfile",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "Read-only access to the project’s package registry",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "list_versions",
+          "read_dependencies"
+        ]
+      }
+    },
+    {
+      "id": "design-inspection",
+      "name": "Design Inspection",
+      "goal": [
+        "inspect a design",
+        "read a design file",
+        "design tokens",
+        "figma",
+        "inspect a component",
+        "design specs"
+      ],
+      "era": 3,
+      "domain": "frontend",
+      "description": "Read component dimensions, spacing and styles from a design file",
+      "requires": [
+        "tool-protocol"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:figma|penpot)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect Figma or Penpot with view access to the file you want to inspect",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A Figma or Penpot server with access to one design file",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "inspect_component",
+          "read_styles"
+        ]
+      }
+    },
+    {
       "id": "embeddings",
       "name": "Embeddings",
       "goal": [
@@ -1006,6 +1125,46 @@
             "recurring_cost": "none",
             "privacy": "local"
           }
+        ]
+      }
+    },
+    {
+      "id": "project-wiki",
+      "name": "Project Wiki",
+      "goal": [
+        "project wiki",
+        "wiki page",
+        "internal docs",
+        "team documentation",
+        "find a runbook",
+        "search the wiki"
+      ],
+      "era": 4,
+      "domain": "meta",
+      "description": "Find a project decision or runbook and read the page where the team recorded it",
+      "requires": [
+        "tool-protocol"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:notion|confluence|outline[-_]wiki|wiki[._-]js)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a wiki server such as Notion or Confluence and share only the project pages it needs",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A wiki server scoped to one project space",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "find_page",
+          "read_page"
         ]
       }
     },
@@ -1423,6 +1582,92 @@
             "recurring_cost": "none",
             "privacy": "local"
           }
+        ]
+      }
+    },
+    {
+      "id": "accessibility-checks",
+      "name": "Accessibility Checks",
+      "goal": [
+        "check accessibility",
+        "accessibility audit",
+        "accessibility issues",
+        "a11y",
+        "wcag",
+        "accessible page"
+      ],
+      "era": 6,
+      "domain": "quality",
+      "description": "Check a page for accessibility issues and locate the affected elements",
+      "requires": [
+        "tool-protocol"
+      ],
+      "optional": [
+        "browser-automation"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:axe(?:[-_]core)?|pa11y|a11y|accessibility)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect an axe or Pa11y server and check a test page with a known missing label",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A local axe or Pa11y server",
+            "setup_seconds": 600,
+            "privacy": "local"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "check_page",
+          "list_violations"
+        ]
+      }
+    },
+    {
+      "id": "web-performance",
+      "name": "Web Performance",
+      "goal": [
+        "page speed",
+        "web performance",
+        "core web vitals",
+        "lighthouse",
+        "layout shift",
+        "page load time"
+      ],
+      "era": 6,
+      "domain": "frontend",
+      "description": "Measure loading time and layout shifts on a page",
+      "requires": [
+        "tool-protocol"
+      ],
+      "optional": [
+        "browser-automation"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:lighthouse|page[-_]?speed|webpagetest|web[-_]vitals)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a Lighthouse server and compare the same page before and after a change",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A local Lighthouse server",
+            "setup_seconds": 600,
+            "privacy": "local"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "measure_page",
+          "read_metrics"
         ]
       }
     },
@@ -1969,6 +2214,85 @@
       }
     },
     {
+      "id": "object-storage",
+      "name": "Object Storage",
+      "goal": [
+        "object storage",
+        "bucket objects",
+        "list a bucket",
+        "storage bucket",
+        "read an object",
+        "s3 bucket"
+      ],
+      "era": 8,
+      "domain": "backend",
+      "description": "List objects in a bucket and inspect their sizes, types and modification dates",
+      "requires": [
+        "tool-protocol"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:s3|r2|minio|gcs|azure[-_]blob|object[-_]storage)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a storage server with permission to list one test bucket and read its object metadata",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A read-only bucket connection for S3, R2 or MinIO",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "list_objects",
+          "read_metadata"
+        ]
+      }
+    },
+    {
+      "id": "feature-flags",
+      "name": "Feature Flags",
+      "goal": [
+        "feature flag",
+        "feature toggle",
+        "rollout rules",
+        "rollout percentage",
+        "flag targeting"
+      ],
+      "era": 8,
+      "domain": "devops",
+      "description": "See which feature flags and rollout rules apply in an environment",
+      "requires": [
+        "tool-protocol"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:launchdarkly|flagsmith|unleash|growthbook|feature[-_]flags)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a flag server such as LaunchDarkly or Flagsmith with read access to a test environment",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A read-only connection to the flag service",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "read_flag",
+          "inspect_rollout"
+        ]
+      }
+    },
+    {
       "id": "error-tracking",
       "name": "Error Tracking",
       "goal": [
@@ -2227,6 +2551,93 @@
           "create_backup",
           "restore_backup",
           "delete_backup"
+        ]
+      }
+    },
+    {
+      "id": "log-search",
+      "name": "Log Search",
+      "goal": [
+        "search logs",
+        "production logs",
+        "query logs",
+        "application logs",
+        "find a request id",
+        "log search"
+      ],
+      "era": 9,
+      "domain": "infra",
+      "description": "Find log lines for a request ID over a specific time range",
+      "requires": [
+        "tool-protocol"
+      ],
+      "optional": [
+        "error-tracking"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:loki|splunk|cloudwatch[-_]logs|logtail|papertrail)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect a log server such as Loki or Splunk and try a known request ID in a test log stream",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "A log server scoped to one application",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "list_streams",
+          "query_logs"
+        ]
+      }
+    },
+    {
+      "id": "incident-triage",
+      "name": "Incident Triage",
+      "goal": [
+        "triage an incident",
+        "open incidents",
+        "incident timeline",
+        "who is on call",
+        "on-call schedule",
+        "incident triage"
+      ],
+      "era": 9,
+      "domain": "devops",
+      "description": "Review open incidents, their timelines and who is on call",
+      "requires": [
+        "tool-protocol"
+      ],
+      "optional": [
+        "log-search",
+        "uptime-monitoring"
+      ],
+      "detect": {
+        "any": [
+          "^mcp:(?:.*[/:._-])?(?:pagerduty|opsgenie|incident[._-]io|firehydrant)(?:$|[/:._-])"
+        ]
+      },
+      "setup_seconds": 600,
+      "hint": "Connect an incident server such as PagerDuty or Opsgenie with read access to one service",
+      "acquisition": {
+        "alternatives": [
+          {
+            "name": "Read-only access to the incident queue and on-call schedule",
+            "setup_seconds": 600,
+            "privacy": "hosted"
+          }
+        ]
+      },
+      "contract": {
+        "can": [
+          "read_incident",
+          "read_on_call"
         ]
       }
     },

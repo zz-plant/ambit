@@ -11,7 +11,7 @@ import {
   opencodeAuthority,
   parseJsonc,
 } from '../shared/opencode.ts';
-import { BUILT_INS } from '../shared/runtimes.ts';
+import { BUILT_INS, mcpEnabled } from '../shared/runtimes.ts';
 import type { Db } from './db.ts';
 import { deriveLifecycles } from './assurance.ts';
 import { recordFrontier } from './ledger.ts';
@@ -108,6 +108,9 @@ function seedFromConfig(db: Db, configPath?: string, mappingStr?: string, record
     const entries = config[key] || {};
     for (const [name, val] of Object.entries<any>(entries)) {
       const type = cfg.type || 'tool';
+      // The source inventory lists all servers. Only an enabled declaration
+      // contributes to the graph, so switching off the last one retires it.
+      if (type === 'mcp' && !mcpEnabled(val)) continue;
       const domain = cfg.domain || cfg.domain_map?.[val[cfg.domain_field || 'type']] || 'infra';
       const desc =
         (cfg.desc_field
@@ -256,7 +259,8 @@ function seedEverySource(db: Db, mappingOverride?: string) {
       const projectClaude = projectByRuntime.get('claude-code');
       if (projectClaude) {
         for (const [name, def] of Object.entries<any>(projectClaude)) {
-          if (!fragment.mcp[name]) fragment.mcp[name] = { type: def.type, enabled: true };
+          if (!fragment.mcp[name])
+            fragment.mcp[name] = { type: def.type, enabled: mcpEnabled(def) };
         }
         projectByRuntime.delete('claude-code');
       }
