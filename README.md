@@ -41,6 +41,7 @@ Or `brew install zz-plant/tap/ambit && ambit`, or [open the hosted demo](https:/
 | Where did my configs drift across editors? | `ambit drift` | Servers enabled in one runtime and off in another, differing args/URLs, `.mcp.json` shadows, and plaintext secrets |
 | How much context do my MCP servers burn? | `ambit weigh` | Per-runtime and per-server token cost of tool schemas, flagging servers carried but never called |
 | What breaks if this server or API key goes away? | `ambit impact <id>` / `ambit credentials` | Downstream capabilities that stop working, shared-key single points of failure, and key-rotation blast radius |
+| Which server can help with a task? | `ambit goal "check accessibility"` | The [capability](./docs/deep-dive.md#tasks-and-their-servers) that fits, which servers provide it or what setup remains |
 | What is active in this repo? | `ambit repo` | Stack-matched suggestions plus active global vs. `.mcp.json` scope and shadowed servers |
 | What can run without asking, and what happened? | `ambit authority` / `ambit audit --format=md` | Per-action permissions beside Claude Code's rules, plus a local Markdown or redacted (`ambit share --redact`) audit snapshot |
 
@@ -56,7 +57,7 @@ Ambit separates three facts that config files blur: **configured**, **working**,
 ```console
 $ ambit status
 
-    15 of 46 reached, and 20 of your own · 0 verified · 8 with a single provider
+    15 of 56 reached, and 20 of your own · 0 verified · 8 with a single provider
     ────────────────────────────────────────────────────────────────────────
     verified        0
   › unverified     15  11 provable now · 4 with no check
@@ -68,8 +69,8 @@ $ ambit status
 
     By domain
       ████░░░░░░ ai-ml     5/13
-      ██████░░░░ backend   7/11
-      █████░░░░░ devops    4/8
+      ██████░░░░ backend   7/12
+      ████░░░░░░ devops    4/11
     …
 
     Next  ambit verify · turns 11 of the unverified into evidence
@@ -112,7 +113,7 @@ Run `ambit help` for the first-session commands, `ambit help <command>` for flag
 
 ### What it reads
 
-Ambit reads the user-level MCP configs of **OpenCode, Claude Code** (including enabled plugins), **Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code, Continue, Zed, VS Code, Copilot CLI, Amp, Goose, and Kiro**; project-level MCP files in your current directory (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`, read by server name and kind only); skill directories (`~/.agents/skills`, `~/.opencode/skills`, `~/.config/opencode/skills`); and local models on disk for **Ollama** and **LM Studio**. See [Where each AI agent keeps its MCP config](./docs/mcp-config-locations.md) for every path.
+Ambit reads the user-level MCP configs of **OpenCode, Claude Code** (including enabled plugins), **Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code, Continue, Zed, VS Code, Copilot CLI, Amp, Goose, and Kiro**; project-level MCP files in your current directory (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`, read by server name, kind and enabled status only); skill directories (`~/.agents/skills`, `~/.opencode/skills`, `~/.config/opencode/skills`); and local models on disk for **Ollama** and **LM Studio**. See [Where each AI agent keeps its MCP config](./docs/mcp-config-locations.md) for every path.
 
 It writes only to its own local SQLite file (`~/.local/share/ambit/graph.db` for an installed copy). It modifies no agent config unless you explicitly approve and run `ambit apply`. Deleting that database removes everything Ambit recorded.
 

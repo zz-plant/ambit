@@ -30,6 +30,7 @@ import { configDefault } from './paths.ts';
 import { claudeConfigPath, mcpServersIn } from './claude-code.ts';
 import { MCP_CLIENTS, discoverMcpClients } from './mcp-clients.ts';
 import { mcpEntries, parseJsonc } from '../shared/opencode.ts';
+import { mcpEnabled } from '../shared/runtimes.ts';
 import { carryByRuntime } from '../shared/carry.ts';
 import { nearest } from '../shared/nearest.ts';
 import { DEFAULT_WINDOW_DAYS, isReached, tokensOf } from './vocabulary.ts';
@@ -97,7 +98,7 @@ function launchOf(
       raw?.httpUrl ||
       ['http', 'sse', 'remote', 'streamable-http'].includes(raw?.type)
   );
-  const enabled = raw?.enabled !== false && raw?.disabled !== true;
+  const enabled = mcpEnabled(raw);
   let command: string | undefined;
   let args: string[] = [];
   let env: Record<string, string> = {};

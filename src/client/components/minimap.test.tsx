@@ -18,6 +18,7 @@ import { mergeGraphs, useAmbitStore } from '../store/ambitStore';
 import { demoConfigGraph, demoTreeGraph } from '../store/demo';
 import type { Item } from '../utils/configImporter';
 import { findAll, type Props } from '../testing/elements';
+import techtree from '../../engine/techtree.json';
 import CivTree from './CivTree';
 import { mapFindings, rungOf, visibleItems } from './civ/layout';
 import { MapFinding } from './civ/MapFinding';
@@ -62,9 +63,8 @@ const draw = (extra: Partial<Parameters<typeof MinimapView>[0]> = {}) =>
 test('the thumbnail has an era bar for every column and a dot for every node', () => {
   const html = draw();
   expect(html.match(/civ-minimap-band/g)).toHaveLength(9);
-  // The demo tree is 46 curated nodes: the machine's own entries are not on the map.
-  expect(nodes).toHaveLength(46);
-  expect(html.match(/civ-minimap-dot /g)).toHaveLength(46);
+  expect(nodes.map(n => n.id).sort()).toEqual(techtree.nodes.map(n => `combo:${n.id}`).sort());
+  expect(html.match(/civ-minimap-dot /g)).toHaveLength(nodes.length);
 });
 
 test('a failing node is a red dot, drawn last, and larger than the rest', () => {

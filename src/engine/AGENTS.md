@@ -47,14 +47,14 @@ src/engine/techtree.json   The curated tree itself: authored content, the same f
 src/engine/mcp-clients.ts  Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code,
                            Continue, Zed, VS Code, Copilot CLI, Amp, Goose and Kiro config readers,
                            plus `discoverProjectMcpClients` for project-level MCP files in `cwd`
-                           (server name and kind only, never commands or URLs, per rule 7)
+                           (server name, kind and off switch only, never commands or URLs, per rule 7)
 src/engine/credential-hints.ts  Scans user-level MCP configs for credential env-var names shared
                            by 2+ servers (never secret values) so `ambit credentials` can suggest
                            a `credentials` block without auto-inserting inferred nodes
 src/engine/claude-code.ts  Reads a Claude Code install into the shape seedFromConfig accepts:
                            ~/.claude.json, the servers and skills of each plugin the settings
-                           turn on, and each known project's committed `.mcp.json`, by name and
-                           kind only, with no command kept
+                           turn on, and each known project's committed `.mcp.json`, by name, kind
+                           and enabled status only, with no command kept
 src/engine/local-models.ts The models Ollama and LM Studio keep on disk, by folder and file name
                            only: never a model file, a manifest's contents, or a socket
 ```

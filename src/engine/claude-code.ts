@@ -11,7 +11,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { authorityBlock } from '../shared/authority.ts';
-import { RUNTIME_MODEL } from '../shared/runtimes.ts';
+import { mcpEnabled, RUNTIME_MODEL } from '../shared/runtimes.ts';
 import { defaultMapping } from './seed/writers.ts';
 
 /**
@@ -205,7 +205,7 @@ function plainName(name: string): boolean {
 
 /**
  * The servers each project Claude Code knows commits in its own `.mcp.json`,
- * by name and kind alone. Claude Code starts one only after the person
+ * by name, kind and enabled status alone. Claude Code starts one only after the person
  * approves it, so a server listed in `enabledMcpjsonServers`, or every server
  * when `enableAllProjectMcpServers` is on, counts as on, and the rest as
  * configured and off. The file came with a clone, so nothing here keeps its
@@ -233,7 +233,7 @@ export function projectMcpJsonServers(
         name,
         project,
         remote: isRemote(server),
-        enabled: !refused.includes(name) && (all || approved.includes(name)),
+        enabled: mcpEnabled(server) && !refused.includes(name) && (all || approved.includes(name)),
       });
     }
   }
@@ -293,7 +293,7 @@ export function readClaudeCode(
     fragment.mcp[name] = {
       type: isRemote(server) ? 'remote' : 'local',
       command: server?.command ? [server.command, ...(server.args || [])].flat() : undefined,
-      enabled: server?.enabled !== false,
+      enabled: mcpEnabled(server),
     };
   }
   // A plugin is how many servers arrive now, most of them remote, and none of
@@ -304,7 +304,7 @@ export function readClaudeCode(
     for (const [server, def] of Object.entries<any>(pluginServers(plugin.root))) {
       const name = pluginServerName(plugin.plugin, server);
       if (fragment.mcp[name]) continue;
-      fragment.mcp[name] = { type: isRemote(def) ? 'remote' : 'local', enabled: true };
+      fragment.mcp[name] = { type: isRemote(def) ? 'remote' : 'local', enabled: mcpEnabled(def) };
       pluginServerCount++;
     }
   }

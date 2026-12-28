@@ -28,7 +28,7 @@ Partly. Ambit reads the token counts in the session logs Claude Code, Codex, Ope
 
 ### How do I list every MCP server I have?
 
-Run `ambit status`: it reads every runtime's user-level config at once, plus enabled Claude Code plugins and project-level MCP files in your current working directory (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`, by server name and kind only). Without Ambit, read each file by hand; [Where each AI agent keeps its MCP config](./mcp-config-locations.md) has the path and key for all sixteen.
+Run `ambit status`: it reads every runtime's user-level config at once, plus enabled Claude Code plugins and project-level MCP files in your current working directory (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`, by server name, kind and enabled status only). Without Ambit, read each file by hand; [Where each AI agent keeps its MCP config](./mcp-config-locations.md) has the path and key for all sixteen.
 
 ### Why isn't my MCP server working, or not showing up?
 

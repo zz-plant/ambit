@@ -6,7 +6,7 @@ An audit of an agent's MCP servers answers four questions: which servers are dec
 
 Servers are declared per runtime and sometimes per project, in files with different names, keys and formats. [Where each AI agent keeps its MCP config](./mcp-config-locations.md) lists them. A server can be declared in more than one, on in one project and off in another, or left in a file for a runtime you no longer use.
 
-[Ambit](./README.md) reads every runtime's user-level file into one local graph, the servers each enabled Claude Code plugin brings, and the project-level MCP files in your current repository (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`) by server name and kind only.
+[Ambit](./README.md) reads every runtime's user-level file into one local graph, the servers each enabled Claude Code plugin brings, and the project-level MCP files in your current repository (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.gemini/settings.json`, `opencode.json`, `.amp/settings.json`, `.kiro/settings/mcp.json`) by server name, kind and enabled status only.
 
 ```bash
 npx ambit-cli              # reads every runtime's user-level config on this machine

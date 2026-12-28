@@ -29,7 +29,7 @@ VS Code's `globalStorage` directory is `~/Library/Application Support/Code/User/
 
 ## Project files
 
-Each is read only when the runtime works in that repository, and is usually checked in with it. Ambit reads all seven project files in your current working directory (and Claude Code's `.mcp.json` for projects `~/.claude.json` names) by server name and kind only, never keeping commands, URLs, or credentials.
+Each is read only when the runtime works in that repository, and is usually checked in with it. Ambit reads all seven project files in your current working directory (and Claude Code's `.mcp.json` for projects `~/.claude.json` names) by server name, kind and enabled status only, never keeping commands, URLs, or credentials.
 
 | Runtime | Project file | Where the servers are |
 | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ Claude Code has three scopes. User servers, available in every project, are the 
 
 Plugins bring servers too, and most of them are remote. A plugin turned on in `~/.claude/settings.json` (`enabledPlugins`, by `name@marketplace`) is installed where `~/.claude/plugins/installed_plugins.json` records, and its servers are in a `.mcp.json` at the plugin's root or under `mcpServers` in its `.claude-plugin/plugin.json`. Claude Code names each one `plugin:<plugin>:<server>`, and its tools `mcp__plugin_<plugin>_<server>__<tool>`.
 
-Ambit reads the user and local servers, the servers and skills of every plugin that is turned on, and each known project's `.mcp.json` by name and kind, never its commands. It counts a server once, wherever it is declared. It also reads skills, agents and settings under `~/.claude/`. `CLAUDE_CONFIG` and `CLAUDE_HOME` point Ambit at a different file or directory.
+Ambit reads the user and local servers, the servers and skills of every plugin that is turned on, and each known project's `.mcp.json` by name, kind and enabled status, never its commands. It counts a server once, wherever it is declared. It also reads skills, agents and settings under `~/.claude/`. `CLAUDE_CONFIG` and `CLAUDE_HOME` point Ambit at a different file or directory.
 
 ## Claude Desktop
 
@@ -63,7 +63,7 @@ One JSON file with a top-level `mcpServers` object. The macOS path is under `~/L
 
 ## Cursor
 
-`~/.cursor/mcp.json`, with `mcpServers` at the top, for servers in every project. A project can add its own in `.cursor/mcp.json`, in the same shape; Ambit reads it in your current working directory by server name and kind only, never keeping commands or URLs. `CURSOR_MCP_CONFIG` overrides the global path for Ambit.
+`~/.cursor/mcp.json`, with `mcpServers` at the top, for servers in every project. A project can add its own in `.cursor/mcp.json`, in the same shape; Ambit reads it in your current working directory by server name, kind and enabled status only, never keeping commands or URLs. `CURSOR_MCP_CONFIG` overrides the global path for Ambit.
 
 ## Windsurf
 
@@ -71,7 +71,7 @@ One JSON file with a top-level `mcpServers` object. The macOS path is under `~/L
 
 ## Gemini CLI
 
-`~/.gemini/settings.json`. The servers are under `mcpServers`, beside Gemini CLI's other settings. A project's `.gemini/settings.json` can declare more, in the same shape; Ambit reads it in your current working directory by server name and kind only. `GEMINI_MCP_CONFIG` overrides the global path for Ambit.
+`~/.gemini/settings.json`. The servers are under `mcpServers`, beside Gemini CLI's other settings. A project's `.gemini/settings.json` can declare more, in the same shape; Ambit reads it in your current working directory by server name, kind and enabled status only. `GEMINI_MCP_CONFIG` overrides the global path for Ambit.
 
 ## Codex CLI
 
@@ -89,7 +89,7 @@ args = ["-y", "@modelcontextprotocol/server-github"]
 
 `~/.config/opencode/opencode.json`, or `opencode.jsonc` when that is the one present. Servers are under `mcp`, and each can carry `enabled: false` to stay declared and off. OpenCode is the format Ambit's own config switch writes, and `OPENCODE_CONFIG` points Ambit at a different file.
 
-OpenCode also reads an `opencode.json` (or `opencode.jsonc`) at a project's root. Ambit reads it in your current working directory by server name and kind only, and the **Environment** section of My Setup compares project configs under `REPO_PATH` against the global one.
+OpenCode also reads an `opencode.json` (or `opencode.jsonc`) at a project's root. Ambit reads it in your current working directory by server name, kind and enabled status only, and the **Environment** section of My Setup compares project configs under `REPO_PATH` against the global one.
 
 ## Cline and Roo Code
 
@@ -105,7 +105,7 @@ Zed's `settings.json`, under `context_servers`. Linux keeps it in `~/.config/zed
 
 ## VS Code
 
-VS Code's user-level `mcp.json`, under `servers`. Linux keeps it in `~/.config/Code/User/mcp.json`, macOS in `~/Library/Application Support/Code/User/mcp.json`. A workspace can carry its own in `.vscode/mcp.json`, in the same shape; Ambit reads it in your current working directory by server name and kind only. `VSCODE_MCP_CONFIG` overrides the user-level path for Ambit.
+VS Code's user-level `mcp.json`, under `servers`. Linux keeps it in `~/.config/Code/User/mcp.json`, macOS in `~/Library/Application Support/Code/User/mcp.json`. A workspace can carry its own in `.vscode/mcp.json`, in the same shape; Ambit reads it in your current working directory by server name, kind and enabled status only. `VSCODE_MCP_CONFIG` overrides the user-level path for Ambit.
 
 ## Copilot CLI
 
@@ -113,7 +113,7 @@ GitHub Copilot CLI keeps `~/.copilot/mcp-config.json`, with `mcpServers` at the 
 
 ## Amp
 
-Amp's user settings, `~/.config/amp/settings.json` or `settings.jsonc`. The servers are under `"amp.mcpServers"`, which is one key with a dot in its name, like the settings beside it. Each is a `command` and `args`, or a `url` and `headers`. A workspace can declare more in `.amp/settings.json`; Ambit reads it in your current working directory by server name and kind only. `AMP_MCP_CONFIG` overrides the user-level path for Ambit.
+Amp's user settings, `~/.config/amp/settings.json` or `settings.jsonc`. The servers are under `"amp.mcpServers"`, which is one key with a dot in its name, like the settings beside it. Each is a `command` and `args`, or a `url` and `headers`. A workspace can declare more in `.amp/settings.json`; Ambit reads it in your current working directory by server name, kind and enabled status only. `AMP_MCP_CONFIG` overrides the user-level path for Ambit.
 
 ## Goose
 
@@ -132,7 +132,7 @@ The command is `cmd`, and a remote server is `type: streamable_http` with its ad
 
 ## Kiro
 
-`~/.kiro/settings/mcp.json`, with `mcpServers` at the top: a `command`, `args` and `env`, or a `url` and `headers`. `disabled: true` keeps a server configured and off. A workspace's `.kiro/settings/mcp.json` can add more, in the same shape; Ambit reads it in your current working directory by server name and kind only. `KIRO_MCP_CONFIG` overrides the user-level path for Ambit.
+`~/.kiro/settings/mcp.json`, with `mcpServers` at the top: a `command`, `args` and `env`, or a `url` and `headers`. `disabled: true` keeps a server configured and off. A workspace's `.kiro/settings/mcp.json` can add more, in the same shape; Ambit reads it in your current working directory by server name, kind and enabled status only. `KIRO_MCP_CONFIG` overrides the user-level path for Ambit.
 
 ## Seeing every runtime's servers at once
 

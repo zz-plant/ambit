@@ -131,6 +131,25 @@ The curated tree is authored content, the same for everyone: each node names the
 
 **Redundancy is counted by what fails together.** A capability with three providers survives losing one, unless all three present the same token. Counting providers assumes they fail independently, and providers sharing a credential do not: one revocation takes all of them at once, while the capability reads as robust and, having several providers, stays off the single-point-of-failure report. Once a [`credentials` block](#what-a-node-is) declares the sharing, `ambit status` lists the capability among its spofs, `ambit impact` calls what survives `nominal` and not `redundant`, and `ambit credentials` answers the question you have before rotating a token: what stops working. Only a credential *every* provider presents counts: given providers holding `{A}`, `{A,B}` and `{B}`, losing either leaves one standing, and calling that fragile would be the same overstatement inverted.
 
+### Tasks and their servers
+
+Run `ambit seed` after a config change. Try `ambit goal "check accessibility"` to find a provider or see what setup remains. With a server named `axe-core`, use `ambit impact mcp:axe-core` to see what would stop if it went away. If Pa11y also provides Accessibility Checks, the report counts one remaining provider.
+
+| Try with `ambit goal` | Capability | Example MCP server names |
+| --- | --- | --- |
+| "look up library docs" | Library Docs | `context7`, `microsoft-learn` |
+| "check package versions" | Package Metadata | `npm-registry`, `pypi` |
+| "inspect a design" | Design Inspection | `figma`, `penpot` |
+| "find a wiki page" | Project Wiki | `notion`, `confluence` |
+| "check accessibility" | Accessibility Checks | `axe-core`, `pa11y` |
+| "measure page speed" | Web Performance | `lighthouse`, `pagespeed-insights` |
+| "list bucket objects" | Object Storage | `s3`, `minio` |
+| "inspect feature flags" | Feature Flags | `launchdarkly`, `flagsmith` |
+| "search production logs" | Log Search | `loki`, `splunk` |
+| "triage an incident" | Incident Triage | `pagerduty`, `opsgenie` |
+
+Ambit matches these names in MCP config entries, including names such as `team-figma`. A custom alias can hide a match. An explicit `enabled: false` or `disabled: true` excludes that entry from the map's providers. Each match describes a possible use. Check the actual tools and their scope before relying on one. None of these entries adds a permission grant or runs a check.
+
 ### People in the graph
 
 Humans supply what machines cannot (legal authority, money, physical access, judgment), so they are nodes, not users of the graph. An `actors` block declares them:

@@ -7,7 +7,7 @@
 - Requires: Node 22.18 or newer, nothing else. Local SQLite only, no account, no telemetry.
 - License: MIT.
 
-Ambit reads the user-level MCP configs of OpenCode, Claude Code (with enabled plugins), Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code, Continue, Zed, VS Code, Copilot CLI, Amp, Goose, and Kiro; project-level MCP files in the current working directory (by server name and kind only); local skill folders; and Ollama/LM Studio models on disk. Three surfaces read the graph: the CLI (`ambit`), the MCP server (`ambit mcp --profile=agent`), and the loopback web map (`ambit web`).
+Ambit reads the user-level MCP configs of OpenCode, Claude Code (with enabled plugins), Cursor, Windsurf, Gemini CLI, Claude Desktop, Codex CLI, Cline, Roo Code, Continue, Zed, VS Code, Copilot CLI, Amp, Goose, and Kiro; project-level MCP files in the current working directory (by server name, kind and enabled status only); local skill folders; and Ollama/LM Studio models on disk. Three surfaces read the graph: the CLI (`ambit`), the MCP server (`ambit mcp --profile=agent`), and the loopback web map (`ambit web`).
 
 Ambit separates three facts config files blur: **configured**, **working**, and **allowed**. A server in JSON may fail its check, and a working server may still require confirmation. Ambit modifies no agent config without an explicit local approval (`ambit apply`), and sends nothing over the network unless you run a command that asks for it ([FAQ: what leaves my machine](https://ambit.kanav.net/docs/faq/#does-anything-leave-my-machine)).
 

@@ -589,12 +589,12 @@ test('an era header is a control, and it counts only what is working', () => {
     />
   );
   expect(html).toContain(
-    'aria-label="Tool Use, era 3: 4 of 6 reached, 1 failing. Show its ladder"'
+    'aria-label="Tool Use, era 3: 4 of 9 reached, 1 failing. Show its ladder"'
   );
   const text = html.replace(/<[^>]+>/g, '');
   // The count under the name; the era's number and what is left say so on hover.
-  expect(text).toContain('Era 3: 4 of 6 reached');
-  expect(text).not.toContain('Era 3: 5 of 6');
+  expect(text).toContain('Era 3: 4 of 9 reached');
+  expect(text).not.toContain('Era 3: 5 of 9');
   // An era with nothing failing counts as it always did.
   expect(text).toContain('Era 1: 4 of 4 reached');
   // The failing node is its own red segment of the bar, in that era alone.
@@ -607,13 +607,14 @@ test('an era opens as a ladder in the detail panel: reached, next step with its 
   const html = renderToStaticMarkup(<NodeDetailPanel />);
 
   expect(html).toContain('<div class="sp-designation">Memory</div>');
-  expect(html).toContain('1 of 5 reached · 1 next step · about 1.1h of setup left');
+  expect(html).toContain('1 of 6 reached · 2 next steps · about 1.3h of setup left');
   expect(html).toContain('<span class="sp-rung-state">Next step · 10m</span>');
   expect(html).toContain('<span class="sp-rung-state">Reached</span>');
   expect(html).toContain('<span class="sp-rung-state">Blocked</span>');
   expect(html).toContain('Waits for Embeddings, about 10m of setup first');
   // One rung per node of the era, and no node's own panel beside it.
-  expect(html.match(/class="sp-rung /g)).toHaveLength(5);
+  expect(html.match(/class="sp-rung /g)).toHaveLength(6);
+  expect(html).toContain('Project Wiki');
   expect(html).not.toContain('Simulate');
 });
 
@@ -623,7 +624,7 @@ test('the ladder lists a failing node as failing, first, and never among those r
   const html = renderToStaticMarkup(<NodeDetailPanel />);
 
   // The count in the header of the era and the rungs agree: four reached, one failing.
-  expect(html).toContain('4 of 6 reached · 1 failing');
+  expect(html).toContain('4 of 9 reached · 1 failing');
   expect(html.match(/sp-rung--reached/g)).toHaveLength(4);
   expect(html.match(/sp-rung--failing/g)).toHaveLength(1);
   expect(html).toContain('<span class="sp-rung-state">Failing</span>');
