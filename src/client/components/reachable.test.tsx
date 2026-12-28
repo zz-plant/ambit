@@ -233,8 +233,7 @@ test('nothing fragile draws no finding', () => {
     loopEmpty: false,
   });
 
-  // The fragility line, by its class: the council's seat on the same
-  // question is named "What could break" too.
+  // The fragility line, by its class.
   expect(renderToStaticMarkup(<LoopDashboard />)).not.toContain('fig--line');
 });
 

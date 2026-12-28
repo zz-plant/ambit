@@ -114,16 +114,15 @@ test('My Setup leads with what is failing and what provides nothing', () => {
   expect(html).not.toContain('check passed');
 });
 
-test('Time & cost opens on the saving and the step the map and the council name', () => {
+test('Time & cost opens on the saving and the step the map names', () => {
   seed({ ...merged, loop: demoSnapshot(), loopSource: 'sample', loopEmpty: false });
   const html = renderToStaticMarkup(<LoopDashboard onShowOnMap={() => {}} />);
-  // One next step on the page: the engine's first, which the council reads and
-  // the map's best next step names. The opportunity that paid back soonest
-  // used to head it, a third answer by a rule the page never stated.
+  // One next step on the page: the engine's first, which the map's best next
+  // step names. The opportunity that paid back soonest used to head it, a
+  // third answer by a rule the page never stated.
   const [first] = demoSnapshot().next;
   expect(html).toContain('loop-lead');
   expect(text(html)).toContain(`Next: ${first.capability}`);
-  expect(text(html)).toContain(`on ${first.capability}, the first step to reach`);
   const ranked = demoSnapshot().next.map(n => n.id);
   expect(mapFindings(merged.items, merged.connections, ranked).best?.item.id).toBe(first.id);
   // Something configured and not working is an alert above the figures.

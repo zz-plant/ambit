@@ -344,7 +344,7 @@ const TOKEN_SOURCES: Readonly<Record<string, string>> = {
 /**
  * How far back a report over the work ledger looks when no window is given:
  * attention, the audit trail, failure signals, usage, unmapped use, token
- * counts, the council and the opportunity ranking, and the loop page that
+ * counts, the opportunity ranking, and the loop page that
  * shows them. They had settled on 30 days apiece, except `attention` and
  * `audit`, at 7, so `ambit attention` and the Time & cost page read the same
  * ledger over different months. A window that means something else keeps its

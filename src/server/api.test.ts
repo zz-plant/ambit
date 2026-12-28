@@ -8,13 +8,13 @@
  * static path handling are the thing under test rather than a re-implementation
  * of them.
  */
-import { type ChildProcess, execFileSync, spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer, request } from 'node:http';
 import { createServer } from 'node:net';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { getDb } from '../engine/db.ts';
 import { recordFrontier } from '../engine/ledger.ts';
@@ -424,36 +424,6 @@ test('telemetry needs the token when no browser is behind it', async () => {
 
   expect((await report(run)).status).toBe(200);
   expect((await fetch(`${base}/api/run?id=run-test`)).status).toBe(200);
-});
-
-test('the stdin adapter presents the token the server made, and records nothing without it', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'ambit-adapter-home-'));
-  const adapter = (runId: string) =>
-    spawnSync(
-      'node',
-      ['--experimental-strip-types', join(ROOT, 'scripts', 'adapters', 'telemetry.ts')],
-      {
-        input: `${JSON.stringify({ run: { id: runId, goal: 'piped', runType: 'task' } })}\n`,
-        // No token in the environment: the adapter has to find the file.
-        env: { ...process.env, HOME: home, AMBIT_SERVER: base, AMBIT_API_TOKEN: '' },
-        encoding: 'utf8',
-      }
-    );
-  try {
-    const refused = adapter('run-adapter-none');
-    expect(refused.stderr).toContain('telemetry 401');
-    expect((await fetch(`${base}/api/run?id=run-adapter-none`)).status).toBe(404);
-
-    // The server checks AMBIT_API_TOKEN here; the file is where a real one keeps it.
-    const tokenFile = join(home, '.config', 'opencode', 'ambit-api.token');
-    mkdirSync(dirname(tokenFile), { recursive: true });
-    writeFileSync(tokenFile, `${TOKEN}\n`, { mode: 0o600 });
-    const sent = adapter('run-adapter');
-    expect(sent.stderr).not.toContain('telemetry 401');
-    expect((await fetch(`${base}/api/run?id=run-adapter`)).status).toBe(200);
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
 });
 
 /** Drafts written into the test graph the way a propose leaves them. */

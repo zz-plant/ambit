@@ -158,8 +158,6 @@ src/client/                React frontend
     DocsModal.tsx          The help overlay (`?`): the glossary, how to read the map's states and
                            lines, what the page and the CLI can do, and the keys, the shell's apart
                            from the map's
-    Council.tsx            The council: the first step to reach, read by five seats, each a
-                           sentence with its command and a stance; it says when they are split
     LoopDashboard.tsx      The Time & cost view — the work ledger on shared scales, what may act
                            without asking, what to reach next, and the week's movement, from
                            /api/loop on a real machine and from the fixture on the hosted demo;
