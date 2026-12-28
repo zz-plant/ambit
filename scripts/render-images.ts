@@ -36,6 +36,7 @@ import {
   sleep,
   startApiServer,
 } from './lib/chrome.ts';
+import { BASE } from './site.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Wide enough that the specimen page sets its cards three to a row. */
@@ -109,7 +110,7 @@ async function main() {
     reducedMotion: true,
   });
 
-  const page = (path: string) => `http://127.0.0.1:${webPort}/ambit/dev/${path}`;
+  const page = (path: string) => `http://127.0.0.1:${webPort}${BASE}dev/${path}`;
   /** Navigate, and wait until `ready` (an expression) holds. */
   const open = async (url: string, ready: string) => {
     await cdp.send('Page.navigate', { url });

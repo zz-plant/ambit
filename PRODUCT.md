@@ -35,7 +35,7 @@ The word *ambit* is unfamiliar to most readers. It is defined wherever a reader 
 ## Operating Context
 
 - **Views.** The map (the curated tree in era columns), My Setup (Entries, Environment, Briefing), Audit (the trail), Proposals (the decision desk) and Time & cost (the session history). Search, the finder and keyboard navigation reach all of them.
-- **Arrival.** Search visitors land on the docs pages under `/ambit/docs/`, not the home tour. The demo's tour is reachable directly through `?tour=outage|failing|yours`.
+- **Arrival.** Search visitors land on the docs pages under `/docs/`, not the home tour. The demo's tour is reachable directly through `?tour=outage|failing|yours`.
 - **Decisions.** Agents draft changes; a person approves or rejects each one, on the page or with `ambit approve`. An approval mints a signed artifact that only `ambit apply` and the control plane spend.
 - **Artifacts that leave the page.** The Image menu saves the map, the relief and a finding card for posting; `ambit share` writes a self-contained HTML snapshot. The README's images come from `npm run render:images` and `npm run shots`.
 - **The terminal beside it.** `ambit status`, `ambit next`, `ambit goal` and the rest report the same ledger in the same words, and the page often ends on a command to paste.
