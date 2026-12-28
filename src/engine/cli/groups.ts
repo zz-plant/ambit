@@ -9,7 +9,7 @@
  */
 const GROUPS: Record<string, string[]> = {
   graph: ['impact', 'where', 'share', 'catalog', 'skills', 'sync', 'objects'],
-  plan: ['goal', 'next', 'council', 'opportunities', 'roi', 'propose', 'reversible', 'repo'],
+  plan: ['goal', 'next', 'opportunities', 'roi', 'propose', 'repo'],
   check: [
     'verify',
     'fix',

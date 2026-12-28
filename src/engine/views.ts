@@ -35,7 +35,6 @@ import { frontierSeries, ledgerSince } from './ledger.ts';
 import { machineModes } from './machines.ts';
 import { runTimeline, tokenUsage, unmappedUse } from './telemetry.ts';
 import { nextSteps } from './next.ts';
-import { council } from './council.ts';
 import { seedSources } from './discovery.ts';
 import { observedPreferences, preferredOption, traitsOf } from './observed.ts';
 import { opportunitiesFor } from './opportunities.ts';
@@ -862,7 +861,6 @@ export function loopView(db: Db): LoopResponse {
     command: typedCommand('ambit'),
     since: loopSince(db),
     demand: loopDemand(db),
-    council: council(db),
     tokens,
     // The ledger is what fills this page. With nothing in it the figures would
     // all be zero, which reads as "you waste no time" rather than "nothing has

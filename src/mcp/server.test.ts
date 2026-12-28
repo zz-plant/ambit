@@ -449,7 +449,7 @@ test('usage answers what was used and is not on the map when asked', () => {
   expect(answer.note).toContain('ambit-telemetry.js');
 });
 
-test('ambit_goal routes goals and accepts judge option', () => {
+test('ambit_goal routes goals', () => {
   const [replyStandard] = rpc([
     {
       jsonrpc: '2.0',
@@ -460,21 +460,6 @@ test('ambit_goal routes goals and accepts judge option', () => {
   ]);
   const standardAnswer = replyStandard.result.structuredContent;
   expect(standardAnswer).toBeDefined();
-
-  const [replyJudged] = rpc([
-    {
-      jsonrpc: '2.0',
-      id: 2,
-      method: 'tools/call',
-      params: {
-        name: 'ambit_goal',
-        arguments: { goal: 'unmatched unusual requirement', judge: true },
-      },
-    },
-  ]);
-  const judgedAnswer = replyJudged.result.structuredContent;
-  expect(judgedAnswer).toBeDefined();
-  expect(judgedAnswer.judged).toBeDefined();
 });
 
 test('ambit_goal reads a spec as data and routes its tasks', () => {

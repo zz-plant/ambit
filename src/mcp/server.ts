@@ -66,7 +66,6 @@ import {
   unmappedUse,
 } from '../engine/telemetry.ts';
 import { budgetReport } from '../engine/budgets.ts';
-import { reversibilityReport } from '../engine/reversibility.ts';
 import { objectReport } from '../engine/objects.ts';
 import { briefing, briefingText, taskBriefing } from '../engine/briefing.ts';
 import { nextSteps } from '../engine/next.ts';
@@ -79,9 +78,7 @@ import { opportunitiesFor, opportunityFor } from '../engine/opportunities.ts';
 import { catalogReport } from '../engine/catalog.ts';
 import { auditFor } from '../engine/audit.ts';
 import { listProposals, showProposal, pendingProposals } from '../engine/governance.ts';
-import { judgeGoal } from '../engine/judge.ts';
-import { council } from '../engine/council.ts';
-import { judgeUnrouted, specGoal } from '../engine/spec.ts';
+import { specGoal } from '../engine/spec.ts';
 import { driftReport } from '../engine/drift.ts';
 import { carryReport } from '../engine/weight.ts';
 import { analyzeRepo } from '../engine/repo-inspect.ts';
@@ -240,7 +237,6 @@ const LEDGER_TOOLS = new Set([
   'signals',
   'deficits',
   'next',
-  'council',
 ]);
 
 function getWarmDb(withLedger = false) {
@@ -419,21 +415,13 @@ async function dispatchTool(name: string, rawArgs: unknown): Promise<any> {
         res = tt(db => planFor(db, capId));
         break;
       case 'tt_goal':
-        // A spec is read as data, the way the CLI reads it, and only
-        // `judge` sends anything, to this machine, about the tasks the
-        // words could not route.
         if (args?.spec !== undefined) {
-          const read = tt(db => specGoal(db, args.spec));
-          res = args.judge ? await judgeUnrouted(read, args.judgeUrl) : read;
+          res = tt(db => specGoal(db, args.spec));
         } else if (args?.goal === undefined) {
           return toolResult({
             error: 'ambit_goal: goal is required, unless spec names a spec to read.',
             takes: signature(tool),
           });
-        } else if (args?.judge) {
-          const base = tt(db => goalFor(db, args.goal));
-          const judged = await judgeGoal(args.goal, { url: args.judgeUrl });
-          res = { ...base, judged };
         } else {
           res = tt(db => goalFor(db, args.goal));
         }
@@ -495,9 +483,6 @@ async function dispatchTool(name: string, rawArgs: unknown): Promise<any> {
       case 'tt_next':
         res = tt(db => nextSteps(db, args?.limit));
         break;
-      case 'tt_council':
-        res = tt(db => council(db));
-        break;
       case 'tt_record_failure':
         res = tt(db => captureFailure(db, { ...args, source: args?.source || 'agent' }));
         break;
@@ -515,9 +500,6 @@ async function dispatchTool(name: string, rawArgs: unknown): Promise<any> {
         break;
       case 'tt_budgets':
         res = tt(db => budgetReport(db));
-        break;
-      case 'tt_reversible':
-        res = tt(db => reversibilityReport(db));
         break;
       case 'tt_pending':
         res = tt(db => pendingProposals(db));

@@ -201,8 +201,6 @@ const BASE_TOOLS: ToolDef[] = [
       type: 'object',
       properties: {
         goal: str('Goal prompt'),
-        judge: bool('Local judge'),
-        judgeUrl: str('Judge URL'),
         spec: str('Spec path'),
       },
     },
@@ -511,13 +509,6 @@ const BASE_TOOLS: ToolDef[] = [
     annotations: READS,
   },
   {
-    name: 'council',
-    description:
-      'The top next capability read five ways: frontier, fragility, ledger, authority, checks.',
-    inputSchema: NONE,
-    annotations: READS,
-  },
-  {
     name: 'record_failure',
     title: 'Tool Failure Logger',
     description: 'Log a tool failure (tool, exit code, error). Permission: ambit_can.',
@@ -578,12 +569,6 @@ const BASE_TOOLS: ToolDef[] = [
   {
     name: 'budgets',
     description: 'Spend budgets: limits, spent, headroom. Check a call: ambit_can.',
-    inputSchema: NONE,
-    annotations: READS,
-  },
-  {
-    name: 'reversible',
-    description: 'Unreached capabilities acquirable without asking. Plan: ambit_plan.',
     inputSchema: NONE,
     annotations: READS,
   },

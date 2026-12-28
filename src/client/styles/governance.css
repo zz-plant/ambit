@@ -102,8 +102,7 @@
 }
 
 .fig-next,
-.journey-legs,
-.council {
+.journey-legs {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -147,8 +146,7 @@
   color: var(--text-muted);
 }
 
-.fig-next-why,
-.council-says {
+.fig-next-why {
   font-size: var(--fs-md);
   line-height: 1.45;
   color: var(--text-secondary);

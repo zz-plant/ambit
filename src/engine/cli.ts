@@ -61,12 +61,10 @@ import {
   grantAuthority,
 } from './assurance.ts';
 import { setBudget, budgetReport, clearBudget, parseAmount } from './budgets.ts';
-import { reversibilityReport } from './reversibility.ts';
 import { observedReport } from './observed.ts';
 import { objectReport } from './objects.ts';
 import { briefing, briefingText, taskBriefing } from './briefing.ts';
 import { nextSteps } from './next.ts';
-import { council } from './council.ts';
 import { recordRefusal, signalReport } from './failures.ts';
 import { registerSkill, registeredSkills } from './skills.ts';
 import { exportSync, importSync } from './sync.ts';
@@ -81,8 +79,7 @@ import {
 import { capabilityToAsk, resolveCapability } from './resolve.ts';
 import { goalFor, pathsFor } from './goals.ts';
 import { loadTechTree, typedCommand } from './paths.ts';
-import { judgeGoal } from './judge.ts';
-import { judgeUnrouted, specDirHint, specGoal } from './spec.ts';
+import { specDirHint, specGoal } from './spec.ts';
 import { humanDigest } from './attention.ts';
 import { workReport, usageReport, unmappedUse } from './telemetry.ts';
 import { capacityReport } from './capacity.ts';
@@ -202,9 +199,6 @@ async function runCommand(
       }
       break;
     }
-    case 'council':
-      emit(council(db));
-      break;
     case 'signals':
       emit(signalReport(db, days()));
       break;
@@ -244,9 +238,6 @@ async function runCommand(
       else emit(budgetReport(db));
       break;
     }
-    case 'reversible':
-      emit(reversibilityReport(db));
-      break;
     case 'objects':
       emit(objectReport(db, arg));
       break;
@@ -296,15 +287,10 @@ async function runCommand(
       // paths, simulation and preferences are views of the same decision.
       if (flags.has('--spec') || value('spec') !== undefined) {
         // A spec's tasks, each routed as a sentence would be. Read as data:
-        // nothing in the file runs, and only --judge opens a socket, to this
-        // machine, for the tasks the words could not route.
+        // nothing in the file runs.
         const report = specGoal(db, value('spec') || arg);
-        const judged =
-          flags.has('--judge') || value('judge') !== undefined
-            ? await judgeUnrouted(report, value('judge'))
-            : report;
         // A path that is not a spec is an error and reads as one.
-        emit(judged, r =>
+        emit(report, r =>
           r.error ? formatGeneric(r, terminalPalette()) : renderSpec(r, terminalPalette())
         );
       } else if (flags.has('--prefs')) emit(preferencesReport(db, arg));
@@ -322,12 +308,6 @@ async function runCommand(
               : { error: asked.error, did_you_mean: asked.did_you_mean }
           );
         }
-      } else if (flags.has('--judge') || value('judge') !== undefined) {
-        // async: asks a judgment model on this machine, and only when the
-        // vocabulary could not recommend. A goal the words cover opens no socket.
-        const routed = goalFor(db, arg) as any;
-        if (!arg || routed.error || routed.exact || routed.recommended) emit(routed);
-        else emit({ ...routed, judged: await judgeGoal(arg, { url: value('judge') }) });
       } else {
         // A plan reads as a checklist. A sentence the vocabulary routed is
         // drawn as the plan for what it was taken to mean, said first; the
@@ -1157,8 +1137,7 @@ function result(argv: string[], state: { value: unknown; calls: number }): any {
  * Synchronous on purpose. `runCommand` is declared async because `notify`,
  * `notify`, `dispatch` and `incidents` reach the network, `weigh`
  * waits on the tool servers it starts (and
- * `propose`/`approve` do when asked to `--dispatch`, and `goal` asks a local
- * judgment model when given `--judge`), but every other case
+ * `propose`/`approve` do when asked to `--dispatch`), but every other case
  * runs to completion before the call returns, so the result is already in hand.
  * Making the seam synchronous is what lets a test read
  * `cli('status').health` rather than parenthesising an await at 137 call sites.

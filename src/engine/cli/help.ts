@@ -81,17 +81,10 @@ graph — the structure, and what it would cost to lose a piece
 plan — what to acquire next, and whether it paid
   plan next [n]           the capabilities worth reaching next, each with why,
                           what it costs, and the command that proposes it
-  plan council            the first of those read five ways: what it opens, what
-                          it would rest on, what it costs, what it may do, and
-                          whether its foundation works; each with its command
-  plan goal <cap-or-sentence> [--paths|--simulate|--prefs|--judge[=url]]   route a
+  plan goal <cap-or-sentence> [--paths|--simulate|--prefs]   route a
                           goal, plan the delta, compare acquisition paths, check
-                          preferences; --judge asks a judgment model on this
-                          machine (AMBIT_JUDGE_URL, or a default loopback
-                          port) when no words match, then an embedding model
-                          there (AMBIT_EMBED_URL, Ollama's port by default)
-                          when no judge answers, and suggests without writing
-  plan goal --spec <dir|tasks.md> [--judge[=url]]   a spec's tasks, each routed
+                          preferences
+  plan goal --spec <dir|tasks.md>   a spec's tasks, each routed
                           as a sentence is: what they need, which is reached,
                           a next step, blocked or failing, the steps in order,
                           and the tasks nothing routed. Spec Kit and OpenSpec;
@@ -104,8 +97,6 @@ plan — what to acquire next, and whether it paid
                           its simulation; --by records who drafted it
   plan roi [proposal-id]  cumulative savings and forecast accuracy, or one
                           proposal's before/after verdict
-  plan reversible         which unreached capabilities could be acquired without
-                          a person, and which need hands
   plan repo [dir]         what the project in a folder uses, and the servers to add
                           for it: one another runtime runs, or the goal that
                           reaches one
@@ -256,11 +247,9 @@ const INDEX: Record<string, [string, string][]> = {
   plan: [
     ['next [n]', 'the capabilities worth reaching next, and why'],
     ['goal <what>', 'the steps to a capability, in order'],
-    ['council', 'the first next step, read five ways'],
     ['propose <cap>', 'draft a change for a person to approve'],
     ['opportunities', 'structural changes worth making, ranked and priced'],
     ['roi', 'whether the changes you applied paid'],
-    ['reversible', 'what could be acquired without a person'],
     ['repo [dir]', 'what to add for the project you are in'],
   ],
   check: [

@@ -46,7 +46,7 @@ Not unless you type a command that does. [Does anything leave my machine?](#does
 
 ### How do I get from here to a goal?
 
-State the goal in a sentence. `ambit goal "launch my saas"` routes it to a capability on the map and prints the steps in order, each with setup time and the usual ways to do it. A step you have half done says so. If no phrase in the curated tree matches, `--judge` asks a judgment model on this machine and returns a suggestion that writes nothing.
+State the goal in a sentence. `ambit goal "launch my saas"` routes it to a capability on the map and prints the steps in order, each with setup time and the usual ways to do it. A step you have half done says so.
 
 ## Installing and running
 
@@ -80,7 +80,6 @@ Not unless you ask it to. The graph is a local SQLite file (`ambit where` prints
 | `ambit notify <topic> --approvals` | Proposals waiting to be applied, by id and goal; and unapproved drafts, each with its id, goal, cost, recurring billing, and up to three capabilities it would unlock. | The same POST. |
 | `ambit dispatch <id>` (and `propose`/`approve` with `--dispatch`) | One proposal: its id, goal, cost and what it unlocks, with the approve and reject commands; once approved, the signed artifact too. Never a command to run. | One POST to the URL in `AMBIT_APPROVAL_WEBHOOK` or `--to`, in Slack, Discord, Telegram, ntfy or plain JSON shape. Nothing is sent without one. |
 | `ambit incidents` | Nothing. It sends an empty GET to each device status URL and service URL named in your infrastructure manifest (`$INFRA_MANIFEST`, or `~/.config/opencode/infrastructure.json`), to see which are answering, and records what it found in the local graph. | Those hosts, and nowhere else. |
-| `ambit goal "<sentence>" --judge` (and `goal --spec <path> --judge`) | The sentence you typed, and the name and one-line description of every node in the curated tree, with a "none of these" option, as one Choice question. Only when no goal phrase in the tree matches it. With `--spec`, one question for each task no goal phrase matches. | One POST to a judgment model on this machine: `--judge=<url>`, `AMBIT_JUDGE_URL`, or Kev's default `http://127.0.0.1:8009`. If nothing answers there, the same sentence and nodes go to an embedding model on this machine instead: a GET of the server's model list (Ollama's, else the OpenAI-style `/v1/models`), unless `AMBIT_EMBED_MODEL` names one, and one POST to `/api/embed`, or `/v1/embeddings` if that is a 404, at `AMBIT_EMBED_URL` or `http://127.0.0.1:11434`. Any other host is refused before anything is sent. |
 | `ambit verify --mcp --remote` (or `--mcp` naming a remote server) | One `initialize` request to each remote MCP server your user-level configs or enabled Claude Code plugins switch on, and a GET for an event stream where that path answers 404 or 405. No sign-in, header or token from the config, no query string, and no redirect followed; a URL holding a credential or a variable is not contacted, and nothing a project's committed `.mcp.json` names is. | Those servers' hosts, and nowhere else. |
 | `ambit verify [cap]` (and `ambit apply`, which runs the check of what it applied) | Whatever the check's command sends. A declared check is a command, and the curated one for Web Research fetches `https://example.com`. An agent's `ambit_verify` call runs the same checks; the server never does. | Wherever that command reaches. |
 | `ambit weigh [server]` | Whatever your tool servers send when they start. It starts each local server your user-level configs declare, as your runtime does, asks for its tools over stdio and stops it; `npx` fetching a package is the usual network traffic. It never contacts a remote server, and the server never runs it. | Wherever those servers reach. |
@@ -115,7 +114,7 @@ Reached is structural: something in your config provides the capability, and its
 
 ### I use Jev. Where does it fit?
 
-Ambit maps TypeSafe's Jev as **Typed Judgment**, in the Model Access era, and finds it as an MCP server, as a TypeSafe provider, or as a local clone (such as Kev or LitJev, which also reaches **Local Typed Judgment**). Cloudflare's Clef models are mapped the same way. `ambit verify combo:local-typed-judgment` checks a local clone on loopback without contacting the hosted API, and `ambit goal "<sentence>" --judge` can route goals that do not match the tree's phrases. Use Jev to decide what to try, and `ambit_can` to decide whether it may run; Ambit's grants come from rules a person set, not model probabilities.
+Ambit maps TypeSafe's Jev as **Typed Judgment**, in the Model Access era, and finds it as an MCP server, as a TypeSafe provider, or as a local clone (such as Kev or LitJev, which also reaches **Local Typed Judgment**). Cloudflare's Clef models are mapped the same way. `ambit verify combo:local-typed-judgment` checks a local clone on loopback without contacting the hosted API. Use Jev to decide what to try, and `ambit_can` to decide whether it may run; Ambit's grants come from rules a person set, not model probabilities.
 
 ## Something else?
 

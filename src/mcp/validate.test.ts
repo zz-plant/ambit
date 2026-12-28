@@ -15,7 +15,7 @@ const tool = (name: string): ToolDef => {
 
 const plan = tool('plan'); // capId*
 const digest = tool('digest'); // days (number)
-const goal = tool('goal'); // goal, judge (boolean), judgeUrl, spec
+const briefing = tool('briefing'); // text (boolean)
 const runEnd = tool('run_end'); // runId*, outcome*, outcomeValueCents (number)
 const verify = tool('verify'); // capId, optional
 
@@ -54,8 +54,8 @@ describe('what is accepted', () => {
   test('a number sent as a string, and a boolean sent as a word', () => {
     expect(checkArguments(digest, { days: '14' })).toEqual({ ok: true, args: { days: 14 } });
     expect(checkArguments(digest, { days: ' 2.5 ' })).toEqual({ ok: true, args: { days: 2.5 } });
-    const r = checkArguments(goal, { goal: 'x', judge: 'TRUE' });
-    expect(r).toEqual({ ok: true, args: { goal: 'x', judge: true } });
+    const r = checkArguments(briefing, { text: 'TRUE' });
+    expect(r).toEqual({ ok: true, args: { text: true } });
   });
 
   test('a string given as a number, which an id or a name sometimes is', () => {

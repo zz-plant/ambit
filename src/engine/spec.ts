@@ -42,7 +42,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import type { Db } from './db.ts';
 import { routeSentence } from './goals.ts';
-import { judgeGoal } from './judge.ts';
 import { readableCost } from './next.ts';
 import { loadTechTree } from './paths.ts';
 import { planFor } from './planning.ts';
@@ -397,37 +396,4 @@ function specGoal(db: Db, path?: string) {
   };
 }
 
-/**
- * Puts the tasks the vocabulary could not route to a judgment model on this
- * machine, the way `ambit goal --judge` puts one sentence. Loopback only, by
- * `judgeUrl`; a suggestion is attached to its task and never becomes a need,
- * since a probability is not a match. The first failure stops the asking, so
- * a judge that is not running costs one timeout and not one per task.
- */
-async function judgeUnrouted(report: any, url?: string) {
-  if (report?.error || !report?.unrouted?.length) return report;
-  const unrouted = report.unrouted.map((l: SpecLine) => ({ ...l }));
-  let asked: string | undefined;
-  let model: string | undefined;
-  let by: string | undefined;
-  for (const line of unrouted) {
-    const judged = await judgeGoal(line.text, { url });
-    if ('error' in judged) return { ...report, unrouted, judged: { error: judged.error } };
-    asked = judged.asked;
-    by = judged.by;
-    model = judged.model ?? model;
-    if (judged.suggested) line.suggested = judged.suggested;
-  }
-  return {
-    ...report,
-    unrouted,
-    judged: {
-      asked,
-      by,
-      ...(model ? { model } : {}),
-      suggested: unrouted.filter((l: any) => l.suggested).length,
-    },
-  };
-}
-
-export { judgeUnrouted, parseMarkdown, readSpec, specGoal };
+export { parseMarkdown, readSpec, specGoal };
