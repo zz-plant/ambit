@@ -34,6 +34,7 @@ import {
   startApiServer,
 } from './lib/chrome.ts';
 import { servedDir } from './render-images.ts';
+import { BASE } from './site.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const COMMIT_SHA = /^[0-9a-f]{40}$/;
@@ -56,7 +57,7 @@ const PASTE = JSON.stringify({
 
 export interface Shot {
   name: string;
-  /** Under the page's base, `/ambit/`. */
+  /** Under the site's base, e.g. `/?demo=1`. */
   path: string;
   sizes: SizeName[];
   /** An expression that holds once the view has drawn. */
@@ -71,7 +72,7 @@ export interface Shot {
   offline?: boolean;
 }
 
-const D = '/ambit/?demo=1';
+const D = '/?demo=1';
 const LOADED = "!document.querySelector('.app-loading')";
 export const SHOTS: Shot[] = [
   {
@@ -176,7 +177,7 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'welcome',
-    path: '/ambit/',
+    path: '/',
     sizes: ['desk', 'phone'],
     fresh: true,
     offline: true,
@@ -184,7 +185,7 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'live-first',
-    path: '/ambit/',
+    path: '/',
     sizes: ['desk', 'phone'],
     fresh: true,
     live: true,
@@ -193,7 +194,7 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'live-setup',
-    path: '/ambit/?view=setup&guide=off',
+    path: '/?view=setup&guide=off',
     sizes: ['desk'],
     live: true,
     ready: "document.querySelector('.setup-group')",
@@ -255,7 +256,7 @@ const harness = createHarness();
 
 const HELP = `Usage: npm run shots -- [options]
 
-  --url <url>    Use a running dev or hosted site at /ambit/ (default: build locally)
+  --url <url>    Use a running dev or hosted site (default: build locally)
   --only <names> Comma-separated shot names
   --size <name>  Capture one viewport: ${Object.keys(SIZES).join(', ')}
   --strict       Exit nonzero when a frame is flagged
@@ -287,6 +288,7 @@ export function parseShotArgs(args: string[]) {
   if (revision !== undefined && !COMMIT_SHA.test(revision))
     throw new Error('--expect-revision requires a full commit SHA');
   let origin: string | undefined;
+  let base = BASE;
   if (url !== undefined) {
     const target = URL.parse(url);
     if (
@@ -304,11 +306,13 @@ export function parseShotArgs(args: string[]) {
     }
     if (home !== undefined) throw new Error('--home applies only to the API started by the runner');
     origin = target.origin;
+    base = target.pathname === '/' ? '/' : '/ambit/';
   }
   if (size !== undefined && !Object.hasOwn(SIZES, size)) throw new Error(`Unknown size: ${size}`);
   if (out === '' || home === '') throw new Error('--out and --home require a directory');
   return {
     origin,
+    base,
     size: size as SizeName | undefined,
     out: out ? resolve(out) : join(ROOT, 'output', 'shots'),
     home: home ? resolve(home) : undefined,
@@ -318,6 +322,11 @@ export function parseShotArgs(args: string[]) {
     revision,
     help,
   };
+}
+
+/** A page under the site's base, e.g. `https://ambit.kanav.net/?demo=1`. */
+export function pageUrl(origin: string, base: string, path: string): string {
+  return `${origin}${base === '/' ? '' : base.replace(/\/$/, '')}${path}`;
 }
 
 export function selectShots({
@@ -420,7 +429,7 @@ async function main(): Promise<number> {
     console.log(HELP);
     return 0;
   }
-  const { out, live, home, origin, size, strict, revision } = options;
+  const { out, live, home, origin, base, size, strict, revision } = options;
   const shots = selectShots(options);
   const served = servedDir(out);
   if (served) throw new Error(`${out} is under ${served}/, which is served; choose another --out`);
@@ -430,7 +439,7 @@ async function main(): Promise<number> {
   const work = mkdtempSync(join(tmpdir(), 'ambit-shots-'));
   harness.dirs.push(work);
   const sites = origin ? { main: origin, offline: origin } : await startPreview(work, live, home);
-  const target = origin ? `${origin}/ambit/` : 'local build';
+  const target = origin ? pageUrl(origin, base, '/') : 'local build';
   console.log(`Capturing ${target}`);
   const apiMissing = origin && shots.some(shot => shot.live) && !(await hasApi(origin));
 
@@ -488,7 +497,9 @@ async function main(): Promise<number> {
         });
       }
       const navigationError =
-        shot.live && apiMissing ? 'No live Ambit API at /api/health' : await go(origin + shot.path);
+        shot.live && apiMissing
+          ? 'No live Ambit API at /api/health'
+          : await go(pageUrl(origin, base, shot.path));
       // Read from the same document as the frame. A deploy may land between
       // navigations, and a separate request could hit a different cache.
       const revisionTag: unknown = navigationError

@@ -259,7 +259,7 @@ async function main() {
       }
       return;
     }
-    let p = u.pathname.replace(/^\/ambit/, '') || '/';
+    let p = u.pathname;
     if (p === '/' || !extname(p)) p = '/index.html';
     try {
       const buf = await readFile(join(dist, normalize(p)));
@@ -300,7 +300,7 @@ async function main() {
   };
 
   console.log('Recording…');
-  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${webPort}/ambit/` });
+  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${webPort}/` });
   await sleep(3500);
   // The first-run guide is a teaching aid for a person sitting in front of it,
   // not part of the map, and it covers a third of the canvas.
@@ -313,7 +313,7 @@ async function main() {
   // re-render, and when it silently does not, the recording continues against
   // the config view and produces a picture of the wrong screen. Which is what
   // it did.
-  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${webPort}/ambit/?view=tree` });
+  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${webPort}/?view=tree` });
   await sleep(4000);
 
   // The tab must also read as active, and the tree must actually have loaded.
@@ -589,7 +589,7 @@ async function main() {
 
   // 8 — My Setup, for the README's second still. Not a beat of the GIF: a
   // list holds still for as long as a reader wants, which a frame cannot.
-  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${webPort}/ambit/?view=setup` });
+  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${webPort}/?view=setup` });
   await sleep(3000);
   await cdp.eval(`(() => {
     const rows = document.querySelectorAll('.setup-row');
