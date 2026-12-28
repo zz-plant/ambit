@@ -8,8 +8,6 @@
  */
 import { Socket } from 'node:net';
 import { afterEach, expect, test, vi } from 'vitest';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { runCommand } from './cli.ts';
 import { renderSpec } from './cli/reports.ts';
 import { PLAIN } from './cli/output.ts';
@@ -17,7 +15,6 @@ import { parseMarkdown } from './spec.ts';
 import { asProcess } from './testing/terminal.ts';
 import {
   cli,
-  cliAsync,
   dir,
   existsSync,
   getDb,
@@ -369,106 +366,6 @@ test('a path that is not a spec prints its error, never a half-drawn report', ()
     process.exitCode = exitCode;
   }
   expect(out.join('\n')).toContain('holds no tasks.md');
-});
-
-test('--judge asks a judge on this machine about unrouted tasks only, and writes nothing', async () => {
-  seed(BUILDER).close();
-  const asked: string[] = [];
-  const server = createServer((req, res) => {
-    let raw = '';
-    req.on('data', c => {
-      raw += c;
-    });
-    req.on('end', () => {
-      asked.push(JSON.parse(raw).state);
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          answers: { capability: { probabilities: { 'file-editing': 0.8, hosting: 0.1 } } },
-        })
-      );
-    });
-  });
-  await new Promise<void>(r => server.listen(0, '127.0.0.1', () => r()));
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  try {
-    const before = cli('status');
-    const report = await cliAsync('goal', '--spec', specKitFeature(), `--judge=${url}`);
-    expect(asked).toEqual([
-      'Create project structure per implementation plan',
-      'Initialize TypeScript project with Next.js dependencies',
-      'Configure linting and formatting tools',
-      'Create Team and Subscription models in src/models/',
-    ]);
-    expect(report.unrouted[0].suggested.id).toBe('combo:file-editing');
-    expect(report.judged).toEqual({ asked: url, by: 'judgment', suggested: 4 });
-    // A suggestion is not a need.
-    expect(byId(report).has('combo:file-editing')).toBe(false);
-    expect(cli('status')).toEqual(before);
-
-    // Off this machine, nothing is sent, and the report says why.
-    asked.length = 0;
-    const port = new URL(url).port;
-    const refused = await cliAsync(
-      'goal',
-      '--spec',
-      specKitFeature(),
-      `--judge=http://0.0.0.0:${port}`
-    );
-    expect(refused.judged.error).toMatch(/must run on this machine/);
-    expect(asked).toEqual([]);
-  } finally {
-    server.close();
-  }
-});
-
-test('with no judge, unrouted tasks are placed by meaning, and the tree is embedded once', async () => {
-  seed(BUILDER).close();
-  const sizes: number[] = [];
-  const server = createServer((req, res) => {
-    let raw = '';
-    req.on('data', c => {
-      raw += c;
-    });
-    req.on('end', () => {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      if (req.url === '/api/tags')
-        return res.end(JSON.stringify({ models: [{ name: 'embeddinggemma-2:270m' }] }));
-      const input: string[] = JSON.parse(raw).input;
-      sizes.push(input.length);
-      // Every query lands on File Editing; every other node is orthogonal.
-      const vector = (t: string) =>
-        t.startsWith('task: ') || t.startsWith('title: File Editing ') ? [1, 0] : [0, 1];
-      res.end(JSON.stringify({ embeddings: input.map(vector) }));
-    });
-  });
-  await new Promise<void>(r => server.listen(0, '127.0.0.1', () => r()));
-  const embedAt = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const dead = createServer();
-  await new Promise<void>(r => dead.listen(0, '127.0.0.1', () => r()));
-  const judgeAt = `http://127.0.0.1:${(dead.address() as AddressInfo).port}`;
-  await new Promise(r => dead.close(r));
-  process.env.AMBIT_EMBED_URL = embedAt;
-  try {
-    const report = await cliAsync('goal', '--spec', specKitFeature(), `--judge=${judgeAt}`);
-    expect(report.judged).toEqual({
-      asked: embedAt,
-      by: 'embedding',
-      model: 'embeddinggemma-2:270m',
-      suggested: 4,
-    });
-    expect(report.unrouted[0].suggested).toMatchObject({ id: 'combo:file-editing', similarity: 1 });
-    // The first request carries the tree; the other three carry only their task.
-    expect(sizes.slice(1)).toEqual([1, 1, 1]);
-    expect(sizes[0]).toBeGreaterThan(1);
-
-    const lines = renderSpec(report, PLAIN).join('\n');
-    expect(lines).toContain('› nearest in meaning: File Editing (similarity 1.00)');
-    expect(lines).not.toContain('the judge suggests');
-  } finally {
-    server.close();
-    process.env.AMBIT_EMBED_URL = 'http://127.0.0.1:9';
-  }
 });
 
 test('the parser keeps a task id, drops its markers, and leaves a link-opened bracket alone', () => {

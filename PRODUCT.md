@@ -62,7 +62,7 @@ The word *ambit* is unfamiliar to most readers. It is defined wherever a reader 
 - The hosted demo at `https://ambit.kanav.net/?demo=1`, built from a fixture (`demo-data.json`, `src/client/utils/demoSnapshot.ts`, `src/client/utils/demoRun.ts`), with a failing check and a recovering one so every state shows.
 - README images in `docs/assets/`: `capability-graph-demo.gif`, `screenshot-tree.png`, `screenshot-config.png`.
 - Releases: `ambit-cli` on npm (0.7.1), the Homebrew tap `zz-plant/tap/ambit`, the MCP registry entry, and a Glama score badge.
-- Long-form writing: `docs/deep-dive.md`, `docs/loadout.md`, `docs/solo.md`, `docs/why-ambit.md`, `docs/faq.md`, `docs/compare.md`, and the three search pages on MCP config locations, outages and auditing servers.
+- Long-form writing: `docs/deep-dive.md`, `docs/why-ambit.md`, `docs/faq.md`, `docs/compare.md`, and the three search pages on MCP config locations, outages and auditing servers.
 - **Absent, and not to be invented:** customers, testimonials, case studies, user or install counts, benchmarks, press, and pricing. Ambit is free and MIT-licensed.
 
 ## Product Principles

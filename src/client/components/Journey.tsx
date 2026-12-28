@@ -6,8 +6,7 @@
  *
  * The page says it in plain words. "From A to B" and "the seven steps" were
  * the docs' framing used as labels, and a reader who had not read the docs met
- * words nothing on the page explained. The framing stays in the document the
- * link opens.
+ * words nothing on the page explained.
  *
  * Every sentence is read from the graph and the session history, and a step
  * nothing has recorded says so. A command is copied, never run.
@@ -25,8 +24,6 @@ const WORD: Record<LegState, string> = {
   open: 'next',
   unrecorded: 'not recorded',
 };
-
-const DOCS = `${import.meta.env.BASE_URL}docs/loadout/`;
 
 export function Journey() {
   const items = useAmbitStore(s => s.items);
@@ -54,7 +51,6 @@ export function Journey() {
     <section className="journey" aria-labelledby="journey-title">
       <div className="journey-head">
         <h3 id="journey-title">Seven steps to work done without you</h3>
-        <a href={DOCS}>What each step means</a>
       </div>
       <p className="journey-sub">The entries below, read as one setup.</p>
       <ol className="journey-legs">

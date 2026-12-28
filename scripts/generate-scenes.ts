@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * generate-scenes.ts — renders every brand asset from one SVG source.
  *

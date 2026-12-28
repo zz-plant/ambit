@@ -626,35 +626,6 @@ export interface LoopSince {
   diminished: string[];
 }
 
-/**
- * One seat on the council: one question the engine answers, read against the
- * step on the table. `says` is one sentence; `command` is what a person would
- * paste to see the whole answer, and nothing on the page runs it.
- */
-export interface LoopAdvisor {
-  seat: 'science' | 'defence' | 'treasury' | 'justice' | 'interior';
-  /** What the seat reads: the frontier, fragility, the ledger, authority, the checks. */
-  reads: string;
-  says: string;
-  command?: string;
-  /** The node the sentence is about, where it names one on the map. */
-  subject?: { id: string; name: string };
-  /**
-   * Where the seat stands on the step. Silent means nothing is recorded for it
-   * to read, which the page says instead of drawing an opinion from nothing.
-   */
-  stance: 'for' | 'against' | 'neutral' | 'silent';
-}
-
-/** Five readings of the step `ambit next` puts first, and whether they agree. */
-export interface LoopCouncil {
-  /** The step on the table, or null when nothing is one step away. */
-  motion: { id: string; name: string; cost: string; basis: 'observed' | 'structural' } | null;
-  advisors: LoopAdvisor[];
-  /** At least one seat for and one against. */
-  split: boolean;
-}
-
 export interface LoopSnapshot {
   status: {
     reached: number;
@@ -709,8 +680,6 @@ export interface LoopSnapshot {
   since: LoopSince | null;
   /** Asked for and never there, worst first. Heads the queue of what to reach. */
   demand: LoopDemand[];
-  /** The council on the first of `next`: five seats, one sentence each. */
-  council: LoopCouncil;
   /**
    * Tokens sessions used in the window, per model, from Claude Code's
    * transcripts and the session logs Codex, OpenCode and Amp keep. Absent when

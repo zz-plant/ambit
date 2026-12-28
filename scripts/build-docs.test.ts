@@ -38,7 +38,7 @@ test('heading anchors follow the rule GitHub uses, repeats numbered', () => {
 });
 
 test('a link becomes a page, a copied image, or the file on GitHub', () => {
-  expect(rewriteHref('./faq.md#i-use-jev-where-does-it-fit', 'docs/jev.md')).toBe(
+  expect(rewriteHref('./faq.md#i-use-jev-where-does-it-fit', 'docs/compare.md')).toBe(
     `${BASE}docs/faq/#i-use-jev-where-does-it-fit`
   );
   expect(rewriteHref('../README.md', 'docs/faq.md')).toBe(`${BASE}docs/guide/`);

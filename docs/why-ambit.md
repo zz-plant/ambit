@@ -1,6 +1,6 @@
 # Why Ambit
 
-> This argument runs ahead of the software. The [README](../README.md) describes what runs today; [the roadmap](./roadmap.md) identifies what remains unbuilt.
+> The [README](../README.md) describes what runs today.
 
 I built Ambit because neither I nor the agents could keep my whole stack in our heads: models, MCP servers, skills, machines, hosted services, credentials and scheduled jobs.
 
@@ -46,4 +46,4 @@ The design norm is:
 
 An agent can propose expanding its environment. A person decides whether to approve the change; the executor checks authority, and evidence records what worked. Enforcement currently covers `apply`, routed control-plane execution and Claude Code with the gate hook installed. Other runtimes choose whether to consult it.
 
-The next step is evidence about complete outcomes: what this setup delivered, on which target, within what limits and with how much human participation. [The affordance frontier](./affordance-frontier.md) develops that direction across digital, physical and institutional settings.
+The next step is evidence about complete outcomes: what this setup delivered, on which target, within what limits and with how much human participation.

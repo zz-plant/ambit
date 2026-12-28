@@ -449,7 +449,7 @@ test('usage answers what was used and is not on the map when asked', () => {
   expect(answer.note).toContain('ambit-telemetry.js');
 });
 
-test('ambit_goal routes goals and accepts judge option', () => {
+test('ambit_goal routes goals', () => {
   const [replyStandard] = rpc([
     {
       jsonrpc: '2.0',
@@ -460,21 +460,6 @@ test('ambit_goal routes goals and accepts judge option', () => {
   ]);
   const standardAnswer = replyStandard.result.structuredContent;
   expect(standardAnswer).toBeDefined();
-
-  const [replyJudged] = rpc([
-    {
-      jsonrpc: '2.0',
-      id: 2,
-      method: 'tools/call',
-      params: {
-        name: 'ambit_goal',
-        arguments: { goal: 'unmatched unusual requirement', judge: true },
-      },
-    },
-  ]);
-  const judgedAnswer = replyJudged.result.structuredContent;
-  expect(judgedAnswer).toBeDefined();
-  expect(judgedAnswer.judged).toBeDefined();
 });
 
 test('ambit_goal reads a spec as data and routes its tasks', () => {
@@ -1050,4 +1035,22 @@ test('ambit_briefing with a task says only what the task touches, and moves no m
   const none = call('ambit_briefing', { task: 'zzqx frobnicate' }, db).result.structuredContent;
   expect(none.touches).toEqual([]);
   expect(none.note).toContain('ambit_can');
+});
+
+test('ambit_drift accepts only and days filters read-only and rejects invalid filter values', () => {
+  const db = copyOfGraph('drift-filter.db');
+  const before = digest(db);
+
+  const ok = call('ambit_drift', { only: 'live', days: 14 }, db).result;
+  expect(ok.isError).toBeUndefined();
+  expect(ok.structuredContent.filter).toBe('live');
+  expect(ok.structuredContent.window_days).toBe(14);
+  expect(typeof ok.structuredContent.live_drifted).toBe('number');
+  expect(typeof ok.structuredContent.dormant_drifted).toBe('number');
+  expect(digest(db)).toEqual(before);
+
+  const bad = call('ambit_drift', { only: 'bad' }, db).result;
+  expect(bad.isError).toBe(true);
+  expect(bad.structuredContent.error).toContain('Invalid only value "bad"');
+  expect(digest(db)).toEqual(before);
 });

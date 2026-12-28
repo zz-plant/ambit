@@ -2,7 +2,7 @@
 
 Ambit reads the MCP and agent configs on a machine into one local map: what works, what is failing, and what one more step would let you do. If you are an agent deciding whether to suggest it to the person you work with, or one that has just connected to it, each claim below is something you can check with one command once they agree to run it. The numbers are the hosted demo's, which anyone can [open](https://ambit.kanav.net/?demo=1).
 
-Your *ambit* is what you, the person you work with and their machines can do together. It belongs to neither of you alone, which is why widening it takes both of you. [The ideas behind Ambit](./ideas.md) has the longer version.
+Your *ambit* is what you, the person you work with and their machines can do together. It belongs to neither of you alone, which is why widening it takes both of you.
 
 ## Before
 
@@ -39,7 +39,7 @@ On the demo's setup, 15 of the 46 capabilities on the map are reached, 12 of the
 
 ## Together
 
-Ambit's picture for this is [two views, one graph](./loadout.md#two-views-one-graph). The person works in the map, My Setup and Proposals, sees the whole setup there and signs the changes. You work from the briefing and `ambit_can` during a run. The two of you read the same graph.
+The person works in the map, My Setup and Proposals, sees the whole setup there and signs the changes. You work from the briefing and `ambit_can` during a run. The two of you read the same graph.
 
 Widening the ambit is shared work, and the division of it is fixed.
 

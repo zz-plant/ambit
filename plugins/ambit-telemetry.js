@@ -138,8 +138,7 @@ async function ensureRun() {
  *
  * Ambit classifies; this only gathers. A bridge that decides for itself what
  * counts as a permission error is a second copy of that rule, and the two will
- * disagree within a release. See src/engine/failures.ts and docs/roadmap.md
- * §12.2.
+ * disagree within a release. See src/engine/failures.ts.
  */
 function failureFrom(input) {
   const out = input?.output ?? input?.result ?? input;

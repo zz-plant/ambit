@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * demo-agent-loop.ts — records the agent loop as docs/assets/agent-loop-demo.gif.
  *

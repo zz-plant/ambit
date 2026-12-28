@@ -285,7 +285,6 @@ export default function WelcomeScreen({ onExploreDemo, onViewLoop, onMapped }: W
           </button>
           <a href={`${DOCS}guide/`}>Get started</a>
           <a href={`${DOCS}faq/`}>What stays on your machine</a>
-          <a href={`${DOCS}loadout/`}>What to set up, in order</a>
           <a href={`${DOCS}audit-mcp-servers/`}>Every MCP server you have</a>
           <a href={`${DOCS}mcp-outage/`}>What stops when a server expires</a>
           <a href={`${DOCS}compare/`}>Ambit and MCP gateways</a>

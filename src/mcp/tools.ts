@@ -201,8 +201,6 @@ const BASE_TOOLS: ToolDef[] = [
       type: 'object',
       properties: {
         goal: str('Goal prompt'),
-        judge: bool('Local judge'),
-        judgeUrl: str('Judge URL'),
         spec: str('Spec path'),
       },
     },
@@ -511,13 +509,6 @@ const BASE_TOOLS: ToolDef[] = [
     annotations: READS,
   },
   {
-    name: 'council',
-    description:
-      'The top next capability read five ways: frontier, fragility, ledger, authority, checks.',
-    inputSchema: NONE,
-    annotations: READS,
-  },
-  {
     name: 'record_failure',
     title: 'Tool Failure Logger',
     description: 'Log a tool failure (tool, exit code, error). Permission: ambit_can.',
@@ -582,12 +573,6 @@ const BASE_TOOLS: ToolDef[] = [
     annotations: READS,
   },
   {
-    name: 'reversible',
-    description: 'Unreached capabilities acquirable without asking. Plan: ambit_plan.',
-    inputSchema: NONE,
-    annotations: READS,
-  },
-  {
     name: 'pending',
     description: 'Proposals waiting on a person, with costs and nodes. Draft: ambit_propose.',
     inputSchema: NONE,
@@ -596,8 +581,14 @@ const BASE_TOOLS: ToolDef[] = [
   {
     name: 'drift',
     title: 'Config Drift Check',
-    description: 'Servers configured differently across runtimes or shadowed by .mcp.json.',
-    inputSchema: NONE,
+    description: 'Config and permission drift across runtimes, prioritized by recent ledger usage.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        only: str('Filter: all, live, dormant'),
+        days: num('Usage window in days'),
+      },
+    },
     annotations: READS,
   },
   {

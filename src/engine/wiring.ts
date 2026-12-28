@@ -53,7 +53,7 @@ export interface RuntimeRule {
 }
 
 /** Whether one permission rule covers a call. A rule with a specifier needs the command to compare. */
-function ruleCovers(rule: string, tool: string, command?: string): boolean {
+export function ruleCovers(rule: string, tool: string, command?: string): boolean {
   const form = /^([^()]+)\(([\s\S]*)\)$/.exec(rule.trim());
   if (!form) {
     const name = rule.trim().replace(/__\*$/, '');

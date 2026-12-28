@@ -1,6 +1,6 @@
 # Agent Guide
 
-Ambit — what you, your agents, and your machines can jointly do — and where your own time is going. [README.md](./README.md) says what it does, [docs/deep-dive.md](./docs/deep-dive.md) says what the model means, this file says what must not break, and [CONTRIBUTING.md](./CONTRIBUTING.md) says how to get a pull request merged. [SECURITY.md](./SECURITY.md) is the same posture written for someone reviewing it from outside. See [the roadmap](./docs/roadmap.md) for where the data model is heading; treat it as direction, not as description of what exists.
+Local-only MCP health, drift, and blast-radius diagnostics across coding agents. [README.md](./README.md) says what it does, [docs/deep-dive.md](./docs/deep-dive.md) says what the model means, this file says what must not break, and [CONTRIBUTING.md](./CONTRIBUTING.md) says how to get a pull request merged. [SECURITY.md](./SECURITY.md) is the same posture written for someone reviewing it from outside.
 
 Capability graph engine, an SVG map of the curated tree in era columns, MCP server, control plane interceptor, and the plugins that feed the work ledger from OpenCode and Claude Code.
 
@@ -8,7 +8,7 @@ This file is short on purpose: it is loaded on every turn. It holds the commands
 
 ## Focused mode (since 2026-11-10)
 
-Ambit is in focused mode. On 2026-11-10 the owner decided to keep it as a small developer tool that has to earn its place, not to grow it into a platform. Until this section is removed, it overrides [docs/roadmap.md](docs/roadmap.md) and any other document that names work to do next.
+Ambit is in focused mode. On 2026-11-10 the owner decided to keep it as a small developer tool that has to earn its place, not to grow it into a platform. Until this section is removed, it overrides any other document that names work to do next.
 
 Take:
 

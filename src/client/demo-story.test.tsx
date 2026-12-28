@@ -107,15 +107,13 @@ test('the reason a step is given is what the map lights when it is played', () =
     const { reaches, opens } = unlockEffect(items, connections, step.id);
     for (const item of [...reaches, ...opens]) expect(step.why).toContain(item.name);
   }
-  // The council's first seat quotes the first step's reason.
-  expect(snapshot.council?.advisors[0].says).toBe(snapshot.next[0].why);
 });
 
-test('Time & cost says the first step once above the council, and prices hours at one rate', () => {
+test('Time & cost says the first step and prices hours at one rate', () => {
   seed({ loop: snapshot, loopSource: 'sample', loopEmpty: false });
   const page = text(renderToStaticMarkup(<LoopDashboard />));
   const reason = snapshot.next[0].why;
-  // Once in the council and once in the ranked list, and not in the headline too.
+  // Once in the headline and once in the ranked list.
   expect(page.split(reason).length - 1).toBe(2);
   // The yearly dollars are the yearly hours at the rate each opportunity uses.
   const { burden } = snapshot.opportunities[0];

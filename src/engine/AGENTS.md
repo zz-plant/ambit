@@ -81,7 +81,6 @@ src/engine/remote-probe.ts Whether a remote MCP server answers: one unsigned req
 src/engine/skills.ts       Skills the agent wrote, registered with the check that proves them
 src/engine/objects.ts      What may be done to what, and what is proved there
 src/engine/observed.ts     What a person actually approves, from approvals and refusals
-src/engine/reversibility.ts  What could be acquired without a person, and what could not
 src/engine/briefing.ts     What an agent knows before its first tool call — also the MCP
                            resource ambit://briefing. `taskBriefing` is the same for one task:
                            what its sentence touches, whether that may be done, what to use
@@ -91,9 +90,6 @@ src/engine/weight.ts       What a loadout carries: `ambit weigh` starts each loc
                            the tree reads, and nothing but a typed command starts a server
 src/engine/next.ts         What to reach next and why — observed blocks, then leverage, by the rule
                            in src/shared/nextSteps.ts, which the hosted page ranks a pasted config by
-src/engine/council.ts      The first of those read five ways, one seat per engine question:
-                           frontier, fragility, ledger, authority, checks. Each is a sentence,
-                           a command and a stance; it writes nothing and runs nothing
 ```
 
 ## Engine (governance, economics, ledger)
@@ -181,15 +177,12 @@ src/engine/plan/           deficits.ts (what keeps stopping work, and whether it
                            propose.ts (what a change would buy, as something approvable)
                            route.ts (the order of the missing steps, and who each inconveniences)
 src/engine/goals.ts        Routing a free-form goal into the graph, and comparing its paths
-src/engine/judge.ts        Asking a judgment model on this machine which node an unmatched goal
-                           means: a Choice over the tree, loopback only, suggestion only. With
-                           no judge answering, an embedding model there names the nearest nodes
 src/engine/spec.ts         `ambit goal --spec`: a Spec Kit or OpenSpec spec read as data, each
                            task routed by `routeSentence` and the plan's tools by `detects`,
                            and every need's plan merged into one ordered gap
 src/engine/views.ts        The projections the visualizer reads — the server writes no SQL.
                            `loopView` composes status, attention, opportunities, ROI, authority,
-                           what to reach next, the council on it and the week's movement into the one payload
+                           what to reach next and the week's movement into the one payload
                            /api/loop serves, so the page and the CLI report one ledger; the tree
                            carries each node's providers, authority, reliability, failures and
                            last fourteen check runs. The trail, the frontier's history, one run

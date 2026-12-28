@@ -237,7 +237,7 @@ function ingestTelemetry(db: Db, body: any): Record<string, unknown> {
  * patches when the graph changes. Runs are bounded — RunStarted on connect,
  * RunFinished or RunError at the end. Tool-call and reasoning events are not
  * emitted: Ambit models the environment agent steps run in, it does not execute
- * them, so fabricating those would be noise. See docs/roadmap.md §11.
+ * them, so fabricating those would be noise.
  */
 function openEventStream(res: ServerResponse, headers: Record<string, string>): void {
   res.writeHead(200, {

@@ -14,7 +14,6 @@ import { type CapabilityNeeds, needsOf } from '../utils/needs';
 import { formatCount, readerLocale } from '../../shared/format';
 import { HoursSparkline, NUM, StackedBar, money } from './figures';
 import RunSection from './RunTimeline';
-import { CouncilFigure } from './Council';
 import { Term } from './Term';
 
 /**
@@ -1146,11 +1145,8 @@ export default function LoopDashboard({ onShowOnMap, onShow }: LoopDashboardProp
     sample && roi.hours_per_year > 0
       ? `At the sample's ${money(roi.dollars_per_year / roi.hours_per_year)} an hour`
       : 'At the rate you set';
-  // The step is the engine's first, by the one rule `ambit next`, the map's
-  // best next step and the council read (src/shared/nextSteps.ts). It used to
-  // be the opportunity that paid back soonest, so the page named one step at
-  // the top, another in the council and the ranking under it, and a third in
-  // What would pay back, each by a rule it did not state.
+  // The step is the engine's first, by the one rule `ambit next` and the map's
+  // best next step read (src/shared/nextSteps.ts).
   const topMove = next[0];
   const topNode = topMove && items.some(i => i.id === topMove.id) ? topMove.id : null;
   const filters: [typeof confidenceFilter, string][] = [
@@ -1181,10 +1177,7 @@ export default function LoopDashboard({ onShowOnMap, onShow }: LoopDashboardProp
                 <p>
                   Next: <strong>{topMove.capability}</strong>
                   {topMove.cost ? ` · ${topMove.cost} of setup` : ''}
-                  {/* The council under this line opens on the same step, and
-                      its first seat says this reason: said here too, one
-                      sentence stood twice on one screen. */}
-                  {loop.council ? '' : `. ${topMove.why}`}
+                  {`. ${topMove.why}`}
                 </p>
                 {onShowOnMap && topNode && (
                   <button type="button" className="fig-cta" onClick={() => onShowOnMap(topNode)}>
@@ -1206,10 +1199,6 @@ export default function LoopDashboard({ onShowOnMap, onShow }: LoopDashboardProp
             <SinceStrip since={since} />
           </div>
         </div>
-
-        {/* The five readings of the first step, before the figures each one
-            is drawn from: the decision, then the evidence behind it. */}
-        {loop.council && <CouncilFigure council={loop.council} onShow={onShow} />}
 
         {status.degraded?.length > 0 && <Fragility status={status} />}
 
