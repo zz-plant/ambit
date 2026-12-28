@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getDb, type Db } from './db.ts';
 import { migrate } from './migrate.ts';
-import { exportSync, importSync } from './sync.ts';
+import { exportSync, importSync, machineName } from './sync.ts';
 import { recordFrontier } from './ledger.ts';
 import { capture } from './cli.ts';
 import { captureFailure } from './failures.ts';
@@ -196,6 +196,75 @@ describe('sync export and import round-trip', () => {
     importSync(targetDb, syncFile);
     expect(targetDb.prepare('SELECT COUNT(*) n FROM declared_checks').get()?.n).toBe(0);
     expect(targetDb.prepare('SELECT COUNT(*) n FROM authority').get()?.n).toBe(0);
+  });
+
+  it('falls back to os.hostname() when AMBIT_ENV and HOSTNAME are unset', () => {
+    const origEnv = process.env.AMBIT_ENV;
+    const origHost = process.env.HOSTNAME;
+    delete process.env.AMBIT_ENV;
+    delete process.env.HOSTNAME;
+    try {
+      const name = machineName();
+      expect(name.length).toBeGreaterThan(0);
+      expect(name).not.toBe('unnamed');
+    } finally {
+      if (origEnv !== undefined) process.env.AMBIT_ENV = origEnv;
+      if (origHost !== undefined) process.env.HOSTNAME = origHost;
+    }
+  });
+
+  it('imports history only without overwriting local capability state or verification', () => {
+    sourceDb
+      .prepare(
+        "INSERT INTO capabilities (id, name, domain, description, state, lifecycle) VALUES ('combo:remote-only', 'Remote', 'devops', 'r', 'unlocked', 'verified'), ('combo:shared', 'Shared', 'devops', 's', 'unlocked', 'verified')"
+      )
+      .run();
+    sourceDb
+      .prepare(
+        "INSERT INTO session_learning (session_id, capability_id, action, outcome_score) VALUES ('verify', 'combo:shared', 'passed', 1)"
+      )
+      .run();
+    recordFrontier(sourceDb);
+    beginRun(sourceDb as never, { id: 'run-hist', goal: 'work', runType: 'task', source: 'test' });
+    sourceDb
+      .prepare("UPDATE work_runs SET goal_id = 'combo:remote-only' WHERE id = 'run-hist'")
+      .run();
+    recordResource(sourceDb as never, 'run-hist', 'model:m', 'tokens', {
+      quantity: 120,
+      unit: 'output tokens',
+    });
+    captureFailure(sourceDb, { tool: 'git/push', message: 'permission denied' });
+
+    targetDb
+      .prepare(
+        "INSERT INTO capabilities (id, name, domain, description, state, lifecycle) VALUES ('combo:shared', 'Shared', 'devops', 's', 'unlocked', 'broken')"
+      )
+      .run();
+
+    exportSync(sourceDb, syncFile);
+    const res = capture(targetDb, ['sync', 'import', syncFile, '--history-only']) as any;
+    expect(res.mode).toBe('history-only');
+    expect(res.added.work_runs).toBe(1);
+    expect(res.added.resource_consumption).toBe(1);
+    expect(res.added.failure_signals).toBe(1);
+
+    // Local capability state and verification evidence stay untouched.
+    const localCap = targetDb
+      .prepare("SELECT lifecycle FROM capabilities WHERE id = 'combo:shared'")
+      .get() as any;
+    expect(localCap.lifecycle).toBe('broken');
+    expect(
+      targetDb.prepare("SELECT COUNT(*) n FROM capabilities WHERE id = 'combo:remote-only'").get()
+        ?.n
+    ).toBe(0);
+    expect(targetDb.prepare('SELECT COUNT(*) n FROM session_learning').get()?.n).toBe(0);
+    expect(targetDb.prepare('SELECT COUNT(*) n FROM frontier_snapshots').get()?.n).toBe(0);
+
+    // Missing goal_id was nulled so the work run and its resources still imported.
+    const run = targetDb
+      .prepare("SELECT goal_id FROM work_runs WHERE id = 'run-hist'")
+      .get() as any;
+    expect(run.goal_id).toBeNull();
   });
 });
 

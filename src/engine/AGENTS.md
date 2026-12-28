@@ -162,7 +162,12 @@ src/engine/statusline.ts   `ambit statusline`, the line Claude Code's status lin
 src/engine/incident.ts     The incident loop: a work run per offline declared service, and
                            each probe recorded as a check run on what it asked, with
                            `last_seen_at` stamped on an answer
-src/engine/sync.ts         The graph and ledger as one file — no commands, no grants
+src/engine/sync.ts         The graph and ledger as one file — no commands, no grants.
+                           `machineName()` falls back to `os.hostname()`, and
+                           `importSync(..., { historyOnly: true })` merges work
+                           history without overwriting local state or checks
+src/engine/machine-snapshot.ts  Secret-free machine snapshots (`ambit drift --snapshot`)
+                           and cross-machine comparison (`--against`, ignore globs)
 ```
 
 ## Engine (planning, projections, CLI)

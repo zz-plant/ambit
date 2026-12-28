@@ -53,6 +53,7 @@ import {
   visibleItems,
   wrapLabel,
 } from './layout.ts';
+import { COMPARE_FILL, COMPARE_SYM, type ComparedMachine, compareNodeStatus } from './compare.ts';
 import {
   Brackets,
   CAPS,
@@ -289,6 +290,8 @@ export interface SceneView {
   /** The lens in front, once the map has fallen back from one with nothing to paint. */
   lens: ActiveLens;
   attention: Record<string, number>;
+  /** Optional second machine overlaid on the map. */
+  compare?: ComparedMachine | null;
   selectedId: string | null;
   /** The selection, or failing that the node under the pointer. */
   focusId: string | null;
@@ -584,6 +587,10 @@ export function MapScene({
 
               const mark = activeLens === 'authority' ? authorityMark(item) : undefined;
               const isAuthorityLens = activeLens === 'authority';
+              const compareStatus =
+                view?.compare && simulationMode === 'none' && item.type === 'possibility'
+                  ? compareNodeStatus(item, view.compare)
+                  : null;
 
               const isKeystone = keystone(item);
 
@@ -596,6 +603,7 @@ export function MapScene({
                 (focusId !== null && !collapse && !nearFocus) ||
                 isSimDimmed ||
                 !isSpotlit ||
+                compareStatus === 'neither' ||
                 (isAuthorityLens && simulationMode === 'none' && !mark);
               // Blocked is not faded: the dashed ring and the muted label say
               // it, and a node drawn at three quarters with a grey label on
@@ -667,7 +675,13 @@ export function MapScene({
               // A texture over the colour, each meaning one thing: see MapFilters.
               let texture: Texture | undefined;
               let cutOff = false;
-              if (isRecovering(item) && simulationMode === 'none' && !mark && !isAttentionHot) {
+              if (
+                isRecovering(item) &&
+                simulationMode === 'none' &&
+                !mark &&
+                !isAttentionHot &&
+                !compareStatus
+              ) {
                 texture = waverOf(filters, recentFailures(item), seedOf(item.id));
               }
 
@@ -723,6 +737,20 @@ export function MapScene({
                   sc = 'var(--accent)';
                   sw = 2.25;
                 }
+              } else if (compareStatus) {
+                if (compareStatus === 'broken-here') {
+                  nodeFill = hazard;
+                  sc = 'var(--error)';
+                  sw = 2.25;
+                } else if (compareStatus === 'neither') {
+                  nodeFill = 'var(--bg-canvas)';
+                  sc = 'var(--text-muted)';
+                  sw = 1.25;
+                } else {
+                  nodeFill = COMPARE_FILL[compareStatus];
+                  sc = 'var(--on-accent)';
+                  sw = 2;
+                }
               } else if (mark) {
                 // Four categories, so four hues, each with its own glyph
                 // in the centre: the lens must read without colour.
@@ -739,11 +767,13 @@ export function MapScene({
                 sw = 2;
               }
 
-              const sym = mark
-                ? AUTHORITY_SYM[mark]
-                : item.type === 'possibility'
-                  ? ''
-                  : typeSymbol(item.type);
+              const sym = compareStatus
+                ? COMPARE_SYM[compareStatus]
+                : mark
+                  ? AUTHORITY_SYM[mark]
+                  : item.type === 'possibility'
+                    ? ''
+                    : typeSymbol(item.type);
               const lines = wrapLabel(item.name);
 
               // A still is a picture: a group placed and faded, and nothing in

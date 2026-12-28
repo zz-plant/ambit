@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getDb, migrate } from './db.ts';
 import { seedEverySource } from './discovery.ts';
-import { driftReport, hygieneFindings } from './drift.ts';
+import { driftReport, hygieneFindings, portabilityFindings } from './drift.ts';
 import { shareJsonSnapshot } from './share.ts';
 import { auditMarkdown } from './audit.ts';
 import { analyzeRepo } from './repo-inspect.ts';
@@ -493,6 +493,58 @@ describe('cross-runtime drift and hygiene', () => {
       expect(plain).toContain('· Write');
 
       db.close();
+    } finally {
+      process.env.HOME = origHome;
+    }
+  });
+
+  it('flags missing paths, hardcoded user/version-manager paths, and unset env vars', () => {
+    const { home, cwd } = makeTempEnv();
+    const origHome = process.env.HOME;
+    process.env.HOME = home;
+    try {
+      const missingBin = join(home, '.nvm/versions/node/v22.9.0/bin/missing-mcp');
+      writeFileSync(
+        join(home, '.claude.json'),
+        JSON.stringify({
+          mcpServers: {
+            broken: {
+              command: missingBin,
+              args: ['/Users/otherperson/scripts/server.js'],
+              env: {
+                API_KEY: '$' + '{UNSET_PORTABILITY_KEY}',
+                PRESENT_KEY: '$' + '{SET_PORTABILITY_KEY}',
+              },
+            },
+            disabled: {
+              command: '/nonexistent/disabled-bin',
+              disabled: true,
+            },
+          },
+        })
+      );
+
+      const findings = portabilityFindings(home, cwd, { SET_PORTABILITY_KEY: 'ok' });
+      expect(findings.some(f => f.kind === 'missing_path' && f.field === 'command')).toBe(true);
+      expect(findings.some(f => f.kind === 'missing_path' && f.field === 'args')).toBe(true);
+      expect(
+        findings.some(
+          f => f.kind === 'non_portable_path' && f.message.includes('version-pinned runtime path')
+        )
+      ).toBe(true);
+      expect(
+        findings.some(f => f.kind === 'non_portable_path' && f.message.includes('otherperson'))
+      ).toBe(true);
+      expect(
+        findings.some(f => f.kind === 'unset_env' && f.field === 'env.UNSET_PORTABILITY_KEY')
+      ).toBe(true);
+      expect(findings.some(f => f.field === 'env.SET_PORTABILITY_KEY')).toBe(false);
+      expect(findings.some(f => f.server === 'disabled')).toBe(false);
+
+      const report = driftReport(home, cwd);
+      expect(report.portability?.length).toBeGreaterThan(0);
+      const rendered = renderDrift(report, PLAIN).join('\n');
+      expect(rendered).toContain('Portability');
     } finally {
       process.env.HOME = origHome;
     }

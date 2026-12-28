@@ -27,6 +27,7 @@ import { commandWords } from './groups.ts';
 import { nearest } from '../../shared/nearest.ts';
 import { setupGaps, type DoctorReport } from '../doctor.ts';
 import { driftReport, type DriftReport } from '../drift.ts';
+import type { MachineDriftReport } from '../machine-snapshot.ts';
 import { carryReport } from '../weight.ts';
 import { analyzeRepo } from '../repo-inspect.ts';
 import { markSeen, movedLines, unseenSince } from './seed.ts';
@@ -1430,6 +1431,10 @@ function renderDoctor(report: DoctorReport, c: Palette = C): string[] {
       );
     }
   }
+  if (report.synced_db_warning) {
+    lines.push('', `${GUTTER}${c.yellow}Synced folder warning:${c.reset}`);
+    lines.push(`  ${c.red}!${c.reset} ${report.synced_db_warning.message}`);
+  }
   if (report.hygiene?.length) {
     lines.push('', `${GUTTER}${c.yellow}Config hygiene:${c.reset}`);
     for (const h of report.hygiene.slice(0, 6)) {
@@ -1439,6 +1444,18 @@ function renderDoctor(report: DoctorReport, c: Palette = C): string[] {
     if (report.hygiene.length > 6) {
       lines.push(
         `${GUTTER}  ${c.grey}… ${report.hygiene.length - 6} more · --json for all${c.reset}`
+      );
+    }
+  }
+  if (report.portability?.length) {
+    lines.push('', `${GUTTER}${c.yellow}Portability:${c.reset}`);
+    for (const p of report.portability.slice(0, 6)) {
+      const mark = p.severity === 'high' ? `${c.red}!${c.reset}` : `${c.yellow}›${c.reset}`;
+      lines.push(`  ${mark} ${p.message}`);
+    }
+    if (report.portability.length > 6) {
+      lines.push(
+        `${GUTTER}  ${c.grey}… ${report.portability.length - 6} more · --json for all${c.reset}`
       );
     }
   }
@@ -1791,6 +1808,153 @@ function renderDrift(report: DriftReport, c: Palette = C): string[] {
       );
     }
   }
+  if (report.portability?.length) {
+    lines.push('', `${GUTTER}${c.bold}Portability${c.reset}`);
+    for (const p of report.portability.slice(0, 6)) {
+      const badge = p.severity === 'high' ? `${c.red}!${c.reset}` : `${c.yellow}›${c.reset}`;
+      lines.push(`  ${badge} ${p.message}`);
+    }
+    if (report.portability.length > 6) {
+      lines.push(
+        `${GUTTER}  ${c.grey}… ${report.portability.length - 6} more · --json for all${c.reset}`
+      );
+    }
+  }
+  lines.push('');
+  return lines;
+}
+
+function renderMachineDrift(report: MachineDriftReport, c: Palette = C): string[] {
+  const head = `Machine drift: ${report.local_machine} vs ${report.remote_machine}`;
+  const s = report.summary;
+  const parts = [
+    `${s.servers_only_remote} only there`,
+    `${s.servers_only_local} only here`,
+    `${s.servers_diverged} diverged`,
+  ];
+  if (s.env_missing_local) parts.push(`${s.env_missing_local} env unset here`);
+  if (s.capabilities_broken_here) parts.push(`${s.capabilities_broken_here} failing here`);
+  if (s.ignored_count) parts.push(`${s.ignored_count} ignored`);
+
+  const lines = [
+    '',
+    `${GUTTER}${c.bold}${head}${c.reset}`,
+    `${GUTTER}${c.grey}${'─'.repeat(Math.min(head.length, 64))}${c.reset}`,
+    `${GUTTER}${parts.join(' · ')}`,
+  ];
+
+  const clean =
+    s.servers_only_remote === 0 &&
+    s.servers_only_local === 0 &&
+    s.servers_diverged === 0 &&
+    s.env_missing_local === 0 &&
+    s.capabilities_only_remote === 0 &&
+    s.capabilities_only_local === 0 &&
+    s.capabilities_broken_here === 0 &&
+    s.capabilities_unverified_here === 0 &&
+    s.skills_only_remote === 0 &&
+    s.models_only_remote === 0 &&
+    report.skills.only_local.length === 0 &&
+    report.local_models.only_local.length === 0;
+
+  if (clean) {
+    lines.push('', `  ${c.green}✓${c.reset} No drift found between these two machines.`, '');
+    return lines;
+  }
+
+  if (report.servers.only_remote.length) {
+    lines.push('', `${GUTTER}${c.bold}Servers only on ${report.remote_machine}${c.reset}`);
+    for (const srv of report.servers.only_remote) {
+      lines.push(
+        `  ${c.yellow}+${c.reset} ${c.bold}${srv.name}${c.reset} ${c.grey}(${srv.runtimes.join(', ')}) · ${srv.target}${c.reset}`
+      );
+    }
+  }
+  if (report.servers.only_local.length) {
+    lines.push('', `${GUTTER}${c.bold}Servers only on ${report.local_machine}${c.reset}`);
+    for (const srv of report.servers.only_local) {
+      lines.push(
+        `  ${c.grey}-${c.reset} ${c.bold}${srv.name}${c.reset} ${c.grey}(${srv.runtimes.join(', ')}) · ${srv.target}${c.reset}`
+      );
+    }
+  }
+  if (report.servers.diverged.length) {
+    lines.push('', `${GUTTER}${c.bold}Diverged servers${c.reset}`);
+    for (const d of report.servers.diverged) {
+      lines.push(
+        `  ${c.yellow}›${c.reset} ${c.bold}${d.name}${c.reset} ${c.grey}(${d.differences.join('; ')})${c.reset}`
+      );
+    }
+  }
+  if (report.env_missing.length) {
+    lines.push(
+      '',
+      `${GUTTER}${c.bold}Env vars set on ${report.remote_machine}, unset here${c.reset}`
+    );
+    for (const e of report.env_missing) {
+      lines.push(
+        `  ${c.red}!${c.reset} \${${e.var_name}} ${c.grey}used by ${e.servers.join(', ')}${c.reset}`
+      );
+    }
+  }
+  if (report.capabilities.broken_here.length) {
+    lines.push('', `${GUTTER}${c.bold}Capabilities working there, failing here${c.reset}`);
+    for (const cap of report.capabilities.broken_here) {
+      lines.push(
+        `  ${c.red}!${c.reset} ${c.bold}${cap.name}${c.reset} ${c.grey}(there: ${cap.remote_lifecycle}; here: ${cap.local_lifecycle})${c.reset}`
+      );
+    }
+  }
+  if (report.capabilities.only_remote.length) {
+    lines.push(
+      '',
+      `${GUTTER}${c.bold}Capabilities only reached on ${report.remote_machine}${c.reset}`
+    );
+    for (const cap of report.capabilities.only_remote) {
+      lines.push(`  ${c.yellow}+${c.reset} ${cap.name}`);
+    }
+  }
+  if (report.capabilities.unverified_here.length) {
+    lines.push('', `${GUTTER}${c.bold}Verified there, unverified here${c.reset}`);
+    for (const cap of report.capabilities.unverified_here) {
+      lines.push(`  ${c.grey}›${c.reset} ${cap.name}`);
+    }
+  }
+  if (report.capabilities.only_local.length) {
+    lines.push(
+      '',
+      `${GUTTER}${c.bold}Capabilities only reached on ${report.local_machine}${c.reset}`
+    );
+    for (const cap of report.capabilities.only_local) {
+      lines.push(`  ${c.grey}-${c.reset} ${cap.name}`);
+    }
+  }
+  if (report.skills.only_remote.length || report.skills.only_local.length) {
+    lines.push('', `${GUTTER}${c.bold}Skills${c.reset}`);
+    for (const sk of report.skills.only_remote) {
+      lines.push(
+        `  ${c.yellow}+${c.reset} ${sk} ${c.grey}(only on ${report.remote_machine})${c.reset}`
+      );
+    }
+    for (const sk of report.skills.only_local) {
+      lines.push(
+        `  ${c.grey}-${c.reset} ${sk} ${c.grey}(only on ${report.local_machine})${c.reset}`
+      );
+    }
+  }
+  if (report.local_models.only_remote.length || report.local_models.only_local.length) {
+    lines.push('', `${GUTTER}${c.bold}Local models${c.reset}`);
+    for (const m of report.local_models.only_remote) {
+      lines.push(
+        `  ${c.yellow}+${c.reset} ${m} ${c.grey}(only on ${report.remote_machine})${c.reset}`
+      );
+    }
+    for (const m of report.local_models.only_local) {
+      lines.push(
+        `  ${c.grey}-${c.reset} ${m} ${c.grey}(only on ${report.local_machine})${c.reset}`
+      );
+    }
+  }
   lines.push('');
   return lines;
 }
@@ -1800,6 +1964,7 @@ export {
   renderBrief,
   renderConnect,
   renderDrift,
+  renderMachineDrift,
   renderImpact,
   renderNext,
   renderApply,

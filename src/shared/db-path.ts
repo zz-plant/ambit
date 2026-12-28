@@ -73,6 +73,39 @@ export function trackerSpoolPath(): string {
   return join(base, 'ambit', 'opencode-config.jsonl');
 }
 
+/** Warning returned when the SQLite graph path sits inside a cloud-synced folder. */
+export interface SyncedFolderWarning {
+  service: string;
+  path: string;
+  message: string;
+}
+
+const SYNCED_FOLDERS: readonly [RegExp, string][] = [
+  [/\/library\/mobile documents\/|\/icloud drive\//i, 'iCloud Drive'],
+  [/\/library\/cloudstorage\/dropbox|\/dropbox\//i, 'Dropbox'],
+  [/\/library\/cloudstorage\/googledrive|\/google drive\//i, 'Google Drive'],
+  [/\/library\/cloudstorage\/onedrive|\/onedrive\//i, 'OneDrive'],
+  [/\/library\/cloudstorage\/box|\/box\//i, 'Box'],
+];
+
+/**
+ * Checks whether a SQLite graph path sits inside a cloud-synced folder where
+ * concurrent edits from two machines risk corruption or clobbered state.
+ */
+export function syncedFolderWarning(dbPath: string): SyncedFolderWarning | null {
+  const normalized = dbPath.replace(/\\/g, '/');
+  for (const [pattern, service] of SYNCED_FOLDERS) {
+    if (pattern.test(normalized)) {
+      return {
+        service,
+        path: dbPath,
+        message: `SQLite graph (${dbPath}) is inside ${service}. Cloud sync can corrupt or overwrite SQLite across two machines; keep the graph local (~/.local/share/ambit/graph.db) and share per-machine snapshots with \`ambit drift --snapshot <folder>/<host>.json\`.`,
+      };
+    }
+  }
+  return null;
+}
+
 export function resolveDbPath(opts: { create?: boolean } = {}): string {
   const explicit = process.env.AMBIT_DB || process.env.TOOLCHAIN_DB;
   if (explicit) return explicit;

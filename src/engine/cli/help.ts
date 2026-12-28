@@ -73,9 +73,11 @@ graph — the structure, and what it would cost to lose a piece
                           accounts for, and an overlay to paste that adds it
   graph where             where the graph is stored
   graph skills            what the agent registered that it built itself
-  graph sync export [path] / graph sync import <path>   the graph and ledger as
-                          one file, so a rebuilt container keeps its history —
-                          no commands, no grants, no credentials
+  graph sync export [path] / graph sync import <path> [--history-only]
+                          the graph and ledger as one file, so a rebuilt
+                          container keeps its history; --history-only merges
+                          work history without overwriting local state or
+                          checks. No commands, no grants, no credentials
   graph objects [target]  what may be done to a thing, and what is proved there
 
 plan — what to acquire next, and whether it paid
@@ -164,8 +166,12 @@ check — what is verified, what is permitted, what is currently broken
                           registered, you paste the block and type ambit verify
   check doctor            setup health: what works, what fails, what rests on one piece
   check drift [--live|--dormant|--only=all|live|dormant] [--days=N] [--sort=priority|recent|name]
-                          cross-runtime config drift, project shadowing, and
-                          permission conflicts, prioritized by live reliance
+              [--snapshot=<file> | --against=<file|dir> [--ignore=a,b]]
+                          cross-runtime config drift, project shadowing,
+                          portability issues, and permission conflicts,
+                          prioritized by live reliance. --snapshot writes a
+                          secret-free machine snapshot; --against compares this
+                          machine to another snapshot or folder of snapshots
   check connect [runtime] register Ambit's MCP server in each runtime config it can
                           write; cursor --ledger also adds the hooks that record
                           each conversation's tool runs into the work ledger;

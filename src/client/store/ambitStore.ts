@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { hasHistory, nextStop, PLAY_STEP_MS, playStart, tickAt } from '../components/civ/history';
+import type { ComparedMachine } from '../components/civ/compare';
 import { gapOf, outageSplit, unlockCascade } from '../components/civ/layout';
 import { currentSearch, readLinkState, type ActiveLens } from '../linkState';
 import type { FocusDepth, FocusDirection } from '../linkState';
@@ -257,6 +258,8 @@ interface StoreState {
   showDetailPanel: boolean;
   showApprovalModal: boolean;
   activeLens: ActiveLens;
+  /** Optional second-machine snapshot overlaid onto the map in this tab. */
+  comparedMachine: ComparedMachine | null;
   /** A legend key or a header segment, lit on its own: the one way to see a subset of the map. */
   spotlight: string | null;
   /**
@@ -348,6 +351,7 @@ interface StoreState {
   loadFromJSON: (json: string, picked?: boolean, agent?: TabRuntime) => boolean;
   setShowApprovalModal: (show: boolean) => void;
   setActiveLens: (lens: ActiveLens) => void;
+  setComparedMachine: (machine: ComparedMachine | null) => void;
   setSpotlight: (group: string | null) => void;
   /**
    * Whether the map's key was opened or closed by hand; null until it is. A
@@ -422,6 +426,7 @@ export const useAmbitStore = create<StoreState>((set, get) => ({
   showDetailPanel: false,
   showApprovalModal: false,
   activeLens: initialLink.lens,
+  comparedMachine: null,
   spotlight: null,
   // A link's `collapse` is applied with the node it focuses, once the graph
   // holds it (linkFocus): with nothing selected there is nothing to collapse to.
@@ -495,6 +500,7 @@ export const useAmbitStore = create<StoreState>((set, get) => ({
         : { ...paused(), activeLens: lens, historyAt: null, keyToggled: null }
     ),
   setSpotlight: group => set({ spotlight: group }),
+  setComparedMachine: machine => set({ comparedMachine: machine }),
   keyToggled: null,
   setKeyToggled: open => set({ keyToggled: open }),
   // A simulation walks the live graph, and an outage needs providers, which no

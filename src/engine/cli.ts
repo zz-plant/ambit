@@ -26,6 +26,7 @@ import {
   renderConnect,
   renderDoctor,
   renderDrift,
+  renderMachineDrift,
   renderRepo,
   renderPlan,
   renderSpec,
@@ -68,6 +69,13 @@ import { nextSteps } from './next.ts';
 import { recordRefusal, signalReport } from './failures.ts';
 import { registerSkill, registeredSkills } from './skills.ts';
 import { exportSync, importSync } from './sync.ts';
+import {
+  captureMachineSnapshot,
+  compareMachines,
+  loadIgnoreConfig,
+  loadMachineSnapshot,
+  writeMachineSnapshot,
+} from './machine-snapshot.ts';
 import { ledgerHistory, ledgerSince, typedTimestamps } from './ledger.ts';
 import {
   planFor,
@@ -243,8 +251,12 @@ async function runCommand(
       break;
     case 'sync': {
       if (arg === 'export') emit(exportSync(db, positional[1]));
-      else if (arg === 'import') emit(importSync(db, positional[1]));
-      else emit({ error: 'Usage: ambit sync export [path] | ambit sync import <path>' });
+      else if (arg === 'import')
+        emit(importSync(db, positional[1], { historyOnly: flags.has('--history-only') }));
+      else
+        emit({
+          error: 'Usage: ambit sync export [path] | ambit sync import <path> [--history-only]',
+        });
       break;
     }
     case 'status':
@@ -858,12 +870,33 @@ async function runCommand(
         f === '--dormant' ||
         f.startsWith('--only=') ||
         f.startsWith('--days=') ||
-        f.startsWith('--sort=');
+        f.startsWith('--sort=') ||
+        f.startsWith('--snapshot=') ||
+        f.startsWith('--against=') ||
+        f.startsWith('--ignore=');
       const unknownFlag = [...flags].find(f => !allowedFlag(f));
       if (unknownFlag) {
         emit({
-          error: `Unknown flag "${unknownFlag}" for ambit drift. Supported: --live, --dormant, --only=all|live|dormant, --days=N, --sort=priority|recent|name.`,
+          error: `Unknown flag "${unknownFlag}" for ambit drift. Supported: --live, --dormant, --only=all|live|dormant, --days=N, --sort=priority|recent|name, --snapshot=<file>, --against=<file|dir>, --ignore=a,b.`,
         });
+        break;
+      }
+      const snapshotPath = value('snapshot');
+      if (snapshotPath !== undefined) {
+        emit(writeMachineSnapshot(db, snapshotPath, process.env.HOME || '/', process.cwd()));
+        break;
+      }
+      const againstPath = value('against');
+      if (againstPath !== undefined) {
+        const local = captureMachineSnapshot(db, process.env.HOME || '/', process.cwd());
+        const loaded = loadMachineSnapshot(againstPath, local.machine);
+        if (!loaded.ok) {
+          emit({ error: loaded.error });
+          break;
+        }
+        const ignore = loadIgnoreConfig(process.env.HOME || '/', value('ignore'));
+        const compared = compareMachines(local, loaded.snapshot, ignore, loaded.source);
+        emit(compared, r => renderMachineDrift(r, palette));
         break;
       }
       if (flags.has('--live') && flags.has('--dormant')) {
@@ -1063,6 +1096,9 @@ const VALUE_FLAGS = new Set([
   'only',
   'days',
   'sort',
+  'snapshot',
+  'against',
+  'ignore',
 ]);
 
 /**

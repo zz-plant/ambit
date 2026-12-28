@@ -274,6 +274,59 @@
   color: var(--text-muted);
 }
 
+.civ-compare-menu {
+  min-width: 240px;
+}
+
+.civ-compare-drop {
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.civ-compare-drop.is-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.civ-compare-counts {
+  margin: 0 0 6px;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.civ-compare-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.civ-compare-actions {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.civ-compare-cmd {
+  margin: 8px 6px 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.civ-compare-err {
+  margin: 6px 6px 2px;
+  font-size: var(--fs-xs);
+  color: var(--error);
+}
+
 /* The zoom reading is also the reset to actual size, so it is a button. */
 .civ-zoom-badge {
   min-width: 44px;

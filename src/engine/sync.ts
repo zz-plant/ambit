@@ -28,10 +28,25 @@
  *   a file, which inverts the direction authority is supposed to travel.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { shellQuote } from '../shared/shell.ts';
 import type { Db } from './db.ts';
 
 const SCHEMA_VERSION = 1;
+
+/** Name identifying the current machine in exported files and snapshots. */
+export function machineName(): string {
+  return process.env.AMBIT_ENV || process.env.HOSTNAME || hostname() || 'unnamed';
+}
+
+const HISTORY_ONLY_TABLES = new Set([
+  'work_runs',
+  'capability_use',
+  'human_intervention',
+  'outcomes',
+  'resource_consumption',
+  'failure_signals',
+]);
 
 /**
  * The tables that travel, and how a row is identified when it arrives.
@@ -256,7 +271,7 @@ function exportSync(db: Db, path?: string) {
   const payload = {
     schema: SCHEMA_VERSION,
     exported_at: new Date().toISOString(),
-    environment: process.env.AMBIT_ENV || process.env.HOSTNAME || 'unnamed',
+    environment: machineName(),
     tables: out,
     checks_not_included: skills.length
       ? skills.map(s => ({
@@ -304,8 +319,9 @@ function exportSync(db: Db, path?: string) {
  * point — a container recreated from nothing should end up with the history it
  * had, not with the history it can currently explain.
  */
-function importSync(db: Db, path?: string) {
-  if (!path) return { error: 'Usage: ambit sync import <path>' };
+function importSync(db: Db, path?: string, options?: { historyOnly?: boolean }) {
+  if (!path) return { error: 'Usage: ambit sync import <path> [--history-only]' };
+  const historyOnly = Boolean(options?.historyOnly);
   let payload: any;
   try {
     payload = JSON.parse(readFileSync(path, 'utf8'));
@@ -320,8 +336,12 @@ function importSync(db: Db, path?: string) {
   const added: Record<string, number> = {};
   const updated: Record<string, number> = {};
   const skipped: Record<string, number> = {};
+  const hasCap = historyOnly
+    ? db.prepare('SELECT 1 AS ok FROM capabilities WHERE id = ?')
+    : undefined;
 
   for (const spec of TABLES) {
+    if (historyOnly && !HISTORY_ONLY_TABLES.has(spec.table)) continue;
     const rows = payload.tables[spec.table];
     if (!Array.isArray(rows) || !rows.length) continue;
     const cols = presentColumns(db, spec.table, spec.columns);
@@ -363,7 +383,20 @@ function importSync(db: Db, path?: string) {
         continue;
       }
       try {
-        const info = insert.run(...cols.map(c => (row[c] === undefined ? null : row[c]))) as any;
+        const values = cols.map(c => {
+          const val = row[c] === undefined ? null : row[c];
+          if (
+            historyOnly &&
+            spec.table === 'work_runs' &&
+            c === 'goal_id' &&
+            val !== null &&
+            !hasCap?.get(val)
+          ) {
+            return null;
+          }
+          return val;
+        });
+        const info = insert.run(...values) as any;
         if (info && info.changes > 0) {
           added[spec.table]++;
         } else {
@@ -381,6 +414,7 @@ function importSync(db: Db, path?: string) {
     imported: path,
     from: payload.environment,
     exported_at: payload.exported_at,
+    ...(historyOnly ? { mode: 'history-only' as const } : {}),
     merged: Object.keys(added).map(table => ({
       name: table,
       added: added[table],
@@ -390,12 +424,13 @@ function importSync(db: Db, path?: string) {
     added,
     updated,
     skipped,
-    checks_to_reregister: payload.checks_not_included?.length
-      ? payload.checks_not_included
-      : undefined,
-    note: payload.checks_not_included?.length
-      ? 'Skills arrived as nodes. Their checks did not — a command in a data file is a command that runs on import. Re-register each one here.'
-      : 'Merged by id and timestamp. Importing the same file again changes nothing.',
+    checks_to_reregister:
+      !historyOnly && payload.checks_not_included?.length ? payload.checks_not_included : undefined,
+    note: historyOnly
+      ? 'History only: merged work runs, usage, interventions, outcomes, resources, and failures. Local capabilities and verification evidence were left untouched.'
+      : payload.checks_not_included?.length
+        ? 'Skills arrived as nodes. Their checks did not — a command in a data file is a command that runs on import. Re-register each one here.'
+        : 'Merged by id and timestamp. Importing the same file again changes nothing.',
   };
 }
 
