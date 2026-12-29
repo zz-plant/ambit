@@ -21,13 +21,14 @@ Built for developers juggling multiple runtimes (Claude Code, Cursor, Codex, Ope
 <sub>Inspect what each server provides, test what breaks if a dependency fails, and see what one more step opens.</sub>
 
 ```bash
-npx ambit-cli verify --mcp --remote    # check which configured servers actually answer
-npx ambit-cli drift                    # catch cross-runtime config drift and plaintext keys
+npx ambit-cli verify --mcp             # start each local server and check that it answers
 npx ambit-cli weigh                    # measure how many context tokens each server burns
 npx ambit-cli impact <id>              # trace blast radius for a server or credential
 ```
 
 Or `brew install zz-plant/tap/ambit && ambit`, or [open the hosted demo](https://ambit.kanav.net/?demo=1) with nothing installed.
+
+`ambit drift` and `ambit verify --remote` are on `main` and come with the release after 0.7.1.
 
 </div>
 
@@ -37,8 +38,8 @@ Or `brew install zz-plant/tap/ambit && ambit`, or [open the hosted demo](https:/
 
 | Question | Command | What it answers |
 | :--- | :--- | :--- |
-| Which configured servers actually answer right now? | `ambit verify --mcp --remote` | Live health checks for local and remote MCP servers, with config paths and unset `${VAR}` hints |
-| Where did my configs drift across editors? | `ambit drift` | Servers enabled in one runtime and off in another, differing args/URLs, `.mcp.json` shadows, and plaintext secrets |
+| Which configured servers actually answer right now? | `ambit verify --mcp` | Live health checks for local MCP servers, and for remote ones with `--remote` (next release), with config paths and unset `${VAR}` hints |
+| Where did my configs drift across editors? | `ambit drift` (next release) | Servers enabled in one runtime and off in another, differing args/URLs, `.mcp.json` shadows, and plaintext secrets |
 | How much context do my MCP servers burn? | `ambit weigh` | Per-runtime and per-server token cost of tool schemas, flagging servers carried but never called |
 | What breaks if this server or API key goes away? | `ambit impact <id>` / `ambit credentials` | Downstream capabilities that stop working, shared-key single points of failure, and key-rotation blast radius |
 | Which server can help with a task? | `ambit goal "check accessibility"` | The [capability](./docs/deep-dive.md#tasks-and-their-servers) that fits, which servers provide it or what setup remains |
