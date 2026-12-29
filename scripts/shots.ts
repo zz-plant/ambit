@@ -76,8 +76,16 @@ const D = '/?demo=1';
 const LOADED = "!document.querySelector('.app-loading')";
 export const SHOTS: Shot[] = [
   {
-    name: 'map-tour',
+    name: 'map-intro',
     path: D,
+    sizes: ['desk', 'wide', 'phone'],
+    fresh: true,
+    ready:
+      "document.querySelector('.app-intro') && document.querySelector('.civ-scroll svg g[role=button]')",
+  },
+  {
+    name: 'map-tour',
+    path: `${D}&tour=next`,
     sizes: ['desk', 'wide', 'phone'],
     fresh: true,
     ready:

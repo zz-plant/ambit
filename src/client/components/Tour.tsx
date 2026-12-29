@@ -85,6 +85,7 @@ interface Step {
 
 /**
  * The demo, narrated, and the way to the visitor's own setup on its first card.
+ * A first visit reads DemoIntro.tsx, and asks for this from there.
  *
  * The map acts first: the opening card plays the sample's best next step, and
  * what it would open lights before a word is read. Under it, the card asks

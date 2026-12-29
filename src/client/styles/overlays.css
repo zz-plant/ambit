@@ -584,6 +584,11 @@
   text-wrap: balance;
 }
 
+/* The first words of a first visit, so a size up from a step of the tour. */
+.app-intro .app-tour-title {
+  font-size: var(--fs-xl);
+}
+
 .app-tour-body {
   margin: 0;
   font-size: var(--fs-base);
