@@ -9,6 +9,7 @@ import MapYoursDialog from './components/MapYours';
 import NodeDetailPanel from './components/NodeDetailPanel';
 import SetupView from './components/SetupView';
 import Toast from './components/Toast';
+import DemoIntro from './components/DemoIntro';
 import Tour from './components/Tour';
 import YourAmbit from './components/YourAmbit';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -252,9 +253,9 @@ export default function App() {
   });
 
   const isNarrow = useNarrow();
-  // The tour runs on the demo the first time, like the card it replaces there,
-  // and again whenever someone asks: Replay in the header, or a link from a
-  // docs page that names the step it is about.
+  // The tour runs on the demo whenever someone asks: from the card a first
+  // visit opens on, Replay in the header, or a link from a docs page that
+  // names the step it is about.
   const [tourAsked, setTourAsked] = useState(() => Boolean(link.demo && link.tour));
   // The step a link opened the tour on. Replaying it from the header starts
   // at the beginning, so the link's step is spent when the tour ends.
@@ -581,11 +582,18 @@ export default function App() {
   const counts = mapCounts(visibleItems(shown), !(tick && !tick.lifecycles) && !reading);
   const entries = items.filter(isEntry);
   const hasTree = items.some(i => !isEntry(i));
-  const touring = demo && view === 'map' && hasTree && (tourAsked || showGuide);
+  const touring = demo && view === 'map' && hasTree && tourAsked;
+  // A first visit to the demo opens on what Ambit does, with the tour a press away.
+  const introducing = demo && view === 'map' && hasTree && !tourAsked && showGuide;
   // Under the map, once a series has come back. It explains itself when it
   // holds fewer than two ticks; with no engine behind the page it is absent.
   const showTimeline =
-    view === 'map' && hasTree && !touring && (historyOpen || Boolean(tick)) && hasHistory(history);
+    view === 'map' &&
+    hasTree &&
+    !touring &&
+    !introducing &&
+    (historyOpen || Boolean(tick)) &&
+    hasHistory(history);
   // Play runs only where it is seen. When the strip goes (another view, the
   // tour, an emptied graph) it pauses, and does not step on unseen and come
   // back somewhere else.
@@ -643,7 +651,7 @@ export default function App() {
     // The readout narrates the map as the tour does, so on a phone it puts the
     // map's controls away too: two rows of buttons sat over the nodes it named.
     <div
-      className={`app${touring || readout ? ' app--touring' : ''}${detailOpen ? ' app--detail' : ''}${simulating ? ' app--simulating' : ''}`}
+      className={`app${touring || introducing || readout ? ' app--touring' : ''}${detailOpen ? ' app--detail' : ''}${simulating ? ' app--simulating' : ''}`}
     >
       <AppDeck
         view={view}
@@ -733,7 +741,7 @@ export default function App() {
               onHover={hoverItem}
               leftInset={8}
               rightInset={detailOpen && !isNarrow ? PANEL_W : 0}
-              narrated={touring || readout}
+              narrated={touring || introducing || readout}
               asOf={tick ? momentOf(tick.at) : undefined}
               onSaveImage={saveImage}
             />
@@ -792,6 +800,22 @@ export default function App() {
               covered={mapYoursOpen || showApprovalModal || showDocs || finderOpen}
             />
           )
+        )}
+        {introducing && (
+          <DemoIntro
+            style={isNarrow ? undefined : { right: detailOpen ? PANEL_W + 16 : 16 }}
+            onTour={() => setTourAsked(true)}
+            onMapYours={() => setMapYoursOpen(true)}
+            onDone={endTour}
+            // On a phone the panel is a sheet where this card sits.
+            covered={
+              mapYoursOpen ||
+              showApprovalModal ||
+              showDocs ||
+              finderOpen ||
+              (detailOpen && isNarrow)
+            }
+          />
         )}
       </main>
 

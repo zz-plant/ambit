@@ -77,9 +77,11 @@ src/client/                React frontend
                            a config read in the tab when it is read, and for the machine's own graph
                            on the first visit to `ambit web`, where the steps are `/api/loop`'s.
                            readout-parity.test.ts holds the tab to what `ambit` says of one config
-    Tour.tsx               The demo narrated, on the hosted site's first visit: the sample's next
-                           step lit, with the intake under it, then for whoever asks an outage as
-                           the guardrail, a failing check and the approval gate
+    DemoIntro.tsx          What a first visit to the demo reads: what Ambit does in one sentence and
+                           how to read the map, with the tour and Map yours a press away
+    Tour.tsx               The demo narrated, for whoever asks: the sample's next step lit, with the
+                           intake under it, then an outage as the guardrail, a failing check and the
+                           approval gate
     MapYours.tsx           The intake and the install line (`YourSetup`), in the dialog the demo
                            header's Map yours opens
     figures.tsx            The sparkline, reach bar and check-run strip every surface draws the same

@@ -6,6 +6,10 @@ An entry that refers to the previous entry therefore points down the page, not u
 
 ## [Unreleased](https://github.com/zz-plant/ambit/compare/v0.7.1...main)
 
+### The demo says what Ambit does before it shows a tour
+
+A first visit to the demo opened on step 1 of 4 of its tour, "One step would open 2 more", over a stranger's setup, and nothing on the screen said what Ambit was. On a phone the card covered about two thirds of the map it was describing. It now opens on one sentence saying what Ambit does and one on how to read the map. The tour and Map yours are a press away, and a link that names a tour step still opens on that step.
+
 ### A pasted config's readout names your servers
 
 A config pasted into the hosted page got how much of the tree it reaches and what one more step would open, and not one word about the servers in it, so a visitor could not tell what any of it had to do with their setup. The readout now lists each server first: what it gives the agent, what nothing else in the file supplies and so goes with it, and which are remote. The line about what the tab cannot do names the remote ones as servers the CLI would ask. A capability any MCP server reaches by being one (Tool Protocol) is left out of each server's list, since it says nothing about that server.
