@@ -18,7 +18,7 @@
  * Keeping the fixture in one place is what makes both true by construction.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,14 +76,22 @@ export interface Sandbox {
  * `node` on PATH may be a version-manager shim that reads the environment this
  * replaces — mise prints four lines of error and exits — so the engine is
  * always invoked through `process.execPath`.
+ *
+ * `example` is a folder with its own `opencode.json` and `techtree.json`, seeded
+ * in place of the shared fixture; both files are invented too.
  */
-export function seedFixtureGraph(label = 'ambit-fixture', baseEnv = process.env): Sandbox {
+export function seedFixtureGraph(
+  label = 'ambit-fixture',
+  baseEnv = process.env,
+  example?: string
+): Sandbox {
   const work = mkdtempSync(join(tmpdir(), `${label}-`));
   const home = join(work, 'home');
   const cfgDir = join(home, '.config', 'opencode');
   mkdirSync(cfgDir, { recursive: true });
   const configPath = join(cfgDir, 'opencode.json');
-  writeFileSync(configPath, JSON.stringify(FIXTURE, null, 2));
+  if (example) copyFileSync(join(example, 'opencode.json'), configPath);
+  else writeFileSync(configPath, JSON.stringify(FIXTURE, null, 2));
   const dbPath = join(work, 'graph.db');
 
   const env: NodeJS.ProcessEnv = {
@@ -91,7 +99,7 @@ export function seedFixtureGraph(label = 'ambit-fixture', baseEnv = process.env)
     HOME: home,
     AMBIT_DB: dbPath,
     OPENCODE_CONFIG: configPath,
-    AMBIT_OVERLAY_TECHTREE: join(work, 'no-overlay.json'),
+    AMBIT_OVERLAY_TECHTREE: join(example ?? work, example ? 'techtree.json' : 'no-overlay.json'),
     // Pointed at a file that does not exist on purpose: the scan must not probe
     // whatever infrastructure the generating machine happens to have.
     INFRA_MANIFEST: join(cfgDir, 'no-infrastructure.json'),

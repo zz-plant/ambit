@@ -38,8 +38,8 @@ src/shared/backup.ts       `keepBackup`: the `<file>.bak` a config write keeps f
                            the old one so a planted link is replaced. `writeConfig` and `ambit connect` use it
 src/shared/concepts.json   The glossary: one name per concept, read by the CLI and the map
 scripts/capture-doc-examples.ts  The marked console blocks, captured from real engine
-                           runs; `--check` is what fails CI when one drifts. README is
-                           the only file with any, deliberately: see the file's header
+                           runs; `--check` is what fails CI when one drifts. The README and
+                           examples/clinical-agent have them, deliberately: see the file's header
 scripts/check-prose.ts     The em dash and "rather than" ceilings, over every comment and
                            document that ships
 scripts/check-assets.ts    That every shipped image is the size the page claims

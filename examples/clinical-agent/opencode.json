@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "discharge-assistant": {
+      "description": "Drafts discharge medication orders for a clinician to sign"
+    }
+  },
+  "mcp": {
+    "ehr-lookup": { "type": "local", "command": ["ehr-lookup-mcp"], "enabled": true },
+    "dosing-calculator": { "type": "local", "command": ["dosing-calculator-mcp"], "enabled": true }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "nodes": [
+    {
+      "id": "chart-lookup",
+      "name": "Chart Lookup",
+      "era": 2,
+      "domain": "data",
+      "description": "Read a patient's weight, labs and medication holds",
+      "detect": { "any": ["ehr-lookup"] },
+      "contract": { "can": ["read_chart"] },
+      "authority": { "actions": { "read_chart": "confirm" } }
+    },
+    {
+      "id": "dose-calculation",
+      "name": "Dose Calculation",
+      "era": 3,
+      "domain": "data",
+      "description": "Work out a dose from the weight in the chart",
+      "detect": { "any": ["dosing-calculator"] },
+      "requires": ["chart-lookup"],
+      "contract": { "can": ["calculate_dose"] },
+      "authority": { "actions": { "calculate_dose": "confirm" } }
+    },
+    {
+      "id": "discharge-orders",
+      "name": "Discharge Orders",
+      "era": 4,
+      "domain": "data",
+      "description": "Draft discharge medication orders and submit them",
+      "detect": { "any": ["ehr-lookup"] },
+      "requires": ["chart-lookup", "dose-calculation"],
+      "contract": { "can": ["draft_order", "submit_order"] },
+      "authority": { "actions": { "draft_order": "confirm", "submit_order": "confirm" } }
+    }
+  ]
+}

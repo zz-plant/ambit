@@ -190,7 +190,16 @@ Because Ambit reads developer toolchains and can apply approved config changes, 
 - [FAQ](./docs/faq.md): install, privacy, empty session reports, and common questions.
 - [Where each AI agent keeps its MCP config](./docs/mcp-config-locations.md) · [What breaks if an MCP server goes down](./docs/mcp-outage.md) · [Auditing an agent's MCP servers](./docs/audit-mcp-servers.md) · [Ambit and MCP gateways](./docs/compare.md).
 - [Deep dive](./docs/deep-dive.md): full CLI, MCP tool roster, data model, and map reference.
+- [Clinical agent example](./examples/clinical-agent/): a made-up hospital setup, and what stops when its chart lookup goes down.
 - [All docs](./docs/) · [Security](./SECURITY.md) · [Contributing](./CONTRIBUTING.md) · [Support](./SUPPORT.md) · [`llms.txt`](https://ambit.kanav.net/llms.txt).
+
+---
+
+## Related projects
+
+- **Ambit** (this repository) maps which tools an agent can reach and which it may use without asking.
+- **[tear-health](https://github.com/zz-plant/tear-health)** tests what a clinical AI agent does when the chart changes partway through a task.
+- **[Ethotechnics](https://github.com/zz-plant/ethotechnics.org)** publishes draft standards for the institution around the agent: [stopping and waiting (STD-01)](https://ethotechnics.org/standards/std-01-temporal-rights), [appeals (STD-02)](https://ethotechnics.org/standards/std-02-contestability-recourse), [delegation records (STD-07)](https://ethotechnics.org/standards/std-07-revisable-delegation-record) and [expiring authority (STD-08)](https://ethotechnics.org/standards/std-08-delegation).
 
 ---
 
