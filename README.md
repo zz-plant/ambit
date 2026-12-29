@@ -153,6 +153,13 @@ Your agents can query the same local graph over MCP or via an Agent Skill:
 <br>
 
 <div align="center">
+<a href="https://ambit.kanav.net/?demo=1"><img src="docs/assets/map-closeup.png" alt="Part of the sample setup's map, with three numbered marks. 1: Embeddings, a next step, marked 10 minutes. 2: lines run from it to Local Embeddings and Vector Store. 3: Browser Automation, striped red" width="900"></a>
+<br><sub>Part of the map in the live demo: <b>1</b> a step that takes about 10 minutes, <b>2</b> the two things it would open up, <b>3</b> a tool that's set up but failing its check.</sub>
+</div>
+
+<br>
+
+<div align="center">
 <img src="docs/assets/screenshot-tree.png" alt="The Ambit capability map: tools and skills drawn as connected nodes in themed eras" width="900">
 <br><sub>Map: filled nodes are reached, bright rings are one step away, dashed nodes have a missing prerequisite.</sub>
 </div>
