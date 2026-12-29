@@ -2,9 +2,9 @@
 
 # Ambit
 
-**Local-only MCP health, drift, and blast-radius diagnostics across all your coding agents.**
+**Shows which of your MCP servers respond, where your coding agents' settings differ, and what stops working if a server goes away.**
 
-Built for developers juggling multiple runtimes (Claude Code, Cursor, Codex, OpenCode) and a pile of MCP servers. Ambit reads [16 agent configs](#what-it-reads) into one local SQLite graph with zero telemetry and nothing uploaded, so you can see what actually works, what drifted, how much context your tool schemas burn, and what breaks if a server or API key goes down.
+Ambit reads the MCP settings of [16 coding agents](#what-it-reads), including Claude Code, Cursor, Codex and OpenCode, into one SQLite file on your computer. It also measures how much context each server's tool descriptions use. It uploads nothing and collects no telemetry.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/zz-plant/ambit/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/zz-plant/ambit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zz-plant/ambit?style=flat-square&color=7aa2f7)](https://github.com/zz-plant/ambit/releases/latest)
