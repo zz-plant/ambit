@@ -1,0 +1,62 @@
+name: MCP registry
+
+# Lists a released version in the official MCP registry. The release workflow
+# does not, so the registry stayed on 0.6.0 after npm had 0.7.1. Run it by hand
+# after a release. It also runs once when this file changes on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mcp-registry.yml
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # The registry takes the io.github.zz-plant name only from this owner.
+    if: github.repository_owner == 'zz-plant'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Main can already describe a version npm does not have yet.
+      - name: Check that npm has the version in server.json
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./server.json').version")"
+          npm view "ambit-cli@${VERSION}" version | grep -qxF "$VERSION" || {
+            echo "::error::ambit-cli ${VERSION} is not on npm. Release it first."
+            exit 1
+          }
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.7
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Publish to the MCP registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
