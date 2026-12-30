@@ -39,6 +39,8 @@ ambit impact mcp:github    # what stops, and what only weakens, if this one goes
 ambit credentials          # what revoking each declared credential would end
 ```
 
+`ambit verify --mcp` and `--remote` are on `main` and come with the release after 0.7.1. On 0.7.1, `ambit verify` runs the declared checks only.
+
 `ambit status` lists the sole providers in the setup, which are the single points of failure, and lists what is already failing apart from them. `ambit impact <id>` takes any node, whether a server, a model, a credential or a capability, and splits what depends on it into what would stop and what would keep another provider.
 
 Two of the answers need something from you first:

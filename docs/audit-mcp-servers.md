@@ -26,6 +26,8 @@ ambit verify --mcp --remote   # start each local server, and ask each remote one
 ambit doctor                  # setup health: what works, what fails, what rests on one piece
 ```
 
+`ambit verify --mcp` and `--remote` are on `main` and come with the release after 0.7.1. On 0.7.1, `ambit verify` runs the declared checks only.
+
 A capability with a passing check is **verified**; one with a failing check is configured and not working, and every plan, permission and ranking leaves it out until it passes again. `ambit verify <capability> --history` shows its past runs.
 
 A check exists only where one is declared: the curated tree declares some, and a skill registered with `ambit record skill:` carries its own. Most MCP servers a person adds have none. Those read as reached and unverified. `ambit verify --mcp` checks them as servers: a local one is started and asked for its tools, and with `--remote` a remote one is sent one request with no sign-in. A remote server that answers passes, and one that is gone, moved or erroring fails. One that asks for a sign-in has proved nothing either way, since your runtime's own sign-in is never sent, so calling one of its tools from your agent is still the check for that.
