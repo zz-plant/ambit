@@ -28,7 +28,7 @@ npx ambit-cli impact <id>              # trace blast radius for a server or cred
 
 Or `brew install zz-plant/tap/ambit && ambit`, or [open the hosted demo](https://ambit.kanav.net/?demo=1) with nothing installed.
 
-`ambit drift` and `ambit verify --remote` are on `main` and come with the release after 0.7.1.
+`ambit drift` and `ambit verify --mcp`, with or without `--remote`, are on `main` and come with the release after 0.7.1.
 
 </div>
 
@@ -38,7 +38,7 @@ Or `brew install zz-plant/tap/ambit && ambit`, or [open the hosted demo](https:/
 
 | Question | Command | What it answers |
 | :--- | :--- | :--- |
-| Which configured servers actually answer right now? | `ambit verify --mcp` | Live health checks for local MCP servers, and for remote ones with `--remote` (next release), with config paths and unset `${VAR}` hints |
+| Which configured servers actually answer right now? | `ambit verify --mcp` (next release) | Live health checks for local MCP servers, and for remote ones with `--remote`, with config paths and unset `${VAR}` hints |
 | Where did my configs drift across editors? | `ambit drift` (next release) | Servers enabled in one runtime and off in another, differing args/URLs, `.mcp.json` shadows, and plaintext secrets |
 | How much context do my MCP servers burn? | `ambit weigh` | Per-runtime and per-server token cost of tool schemas, flagging servers carried but never called |
 | What breaks if this server or API key goes away? | `ambit impact <id>` / `ambit credentials` | Downstream capabilities that stop working, shared-key single points of failure, and key-rotation blast radius |
