@@ -1,9 +1,9 @@
 name: Release
 
-# Releasing was entirely manual: tag, write notes, then hand-edit the Homebrew
-# tap's url, version and checksum. Every manual step is a step that gets skipped,
-# which is how the tap drifts behind the repo and how the formula ended up with
-# no sha256 at all. Pushing a v* tag now does the mechanical parts.
+# Releasing was entirely manual: tag, write notes, publish. Every manual step is
+# a step that gets skipped. Pushing a v* tag now does the mechanical parts. The
+# Homebrew formula is not one of them: a daily job in zz-plant/homebrew-tap reads
+# the new version from npm and writes it.
 #
 # The tag was the step left, and it was skipped too: package.json said 0.7.1
 # on main for days while npm served 0.6.0. So a push to main that changes the
@@ -73,7 +73,6 @@ jobs:
     timeout-minutes: 20
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
-      sha256: ${{ steps.meta.outputs.sha256 }}
     steps:
       # The tag, not the commit that started the run: on main that is the
       # commit that set the version, however far main has moved since.
@@ -93,18 +92,11 @@ jobs:
           npm test
           npm run build
 
-      - name: Tag and checksum
+      - name: Tag
         id: meta
         env:
           TAG: ${{ needs.guard.outputs.tag }}
-        run: |
-          set -euo pipefail
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          # The exact tarball Homebrew downloads, so the checksum is the one the
-          # formula needs rather than one computed over something else.
-          URL="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz"
-          curl -fsSL "$URL" -o source.tar.gz
-          echo "sha256=$(sha256sum source.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Check the version matches the tag
         env:
@@ -120,75 +112,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.meta.outputs.tag }}
-          SHA: ${{ steps.meta.outputs.sha256 }}
         run: |
           # Release notes are written by hand — they explain what changed and
           # why, which nothing here can generate. If a release already exists
-          # for this tag, keep its notes and only attach the formula details.
+          # for this tag, keep its notes.
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; leaving its notes alone."
           else
             gh release create "$TAG" --title "$TAG" --generate-notes
           fi
-          echo "The Homebrew formula is written from the npm tarball by the tap job."
-
-  tap:
-    # The formula installs the npm tarball: the same files `npx ambit-cli`
-    # runs, built page included. It installed the GitHub source tarball, which
-    # has no built page, so `ambit web` from Homebrew had nothing to serve. So
-    # this runs after the npm job, and only once that version is on npm.
-    needs: [release, npm]
-    if: ${{ always() && needs.release.result == 'success' && github.repository_owner == 'zz-plant' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Write the Homebrew formula from the npm tarball
-        env:
-          GH_TOKEN: ${{ secrets.TAP_TOKEN }}
-          TAG: ${{ needs.release.outputs.tag }}
-        run: |
-          set -euo pipefail
-          VERSION="${TAG#v}"
-          TARBALL="https://registry.npmjs.org/ambit-cli/-/ambit-cli-${VERSION}.tgz"
-          if ! curl -fsSL "$TARBALL" -o ambit.tgz; then
-            echo "::error::ambit-cli ${VERSION} is not on npm, so the formula has nothing to point at. Publish it, then re-run this job."
-            exit 1
-          fi
-          SHA="$(sha256sum ambit.tgz | cut -d' ' -f1)"
-          cat > ambit.rb <<RUBY
-          class Ambit < Formula
-            desc "What you, your agents, and your machines can jointly do, and where time goes"
-            homepage "https://github.com/zz-plant/ambit"
-            url "${TARBALL}"
-            sha256 "${SHA}"
-            license "MIT"
-
-            depends_on "node"
-
-            def install
-              system "npm", "install", *std_npm_args
-              bin.install_symlink Dir["#{libexec}/bin/*"]
-              # The command's old name, kept for anyone who still types it.
-              bin.install_symlink libexec/"bin/ambit" => "tt"
-            end
-
-            test do
-              system bin/"ambit", "--help"
-            end
-          end
-          RUBY
-          if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::No TAP_TOKEN secret, so the tap was not updated. Add one (Contents: write on zz-plant/homebrew-tap) and re-run, or paste this into Formula/ambit.rb:"
-            cat ambit.rb
-            exit 1
-          fi
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/zz-plant/homebrew-tap" tap
-          cp ambit.rb tap/Formula/ambit.rb
-          cd tap
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -am "ambit ${VERSION}"
-          git push
+          echo "zz-plant/homebrew-tap picks the new version up from npm within a day."
 
   npm:
     needs: release
