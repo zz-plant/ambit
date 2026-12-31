@@ -52,7 +52,7 @@ State the goal in a sentence. `ambit goal "launch my saas"` routes it to a capab
 
 ### What do I need installed?
 
-Node 22.18 or newer, and nothing else. The engine, the CLI, the API server, and the test runner all use `node:sqlite`; the map is Vite, which runs on Node too. Python is only needed for `npm run demo:incident`, the terminal walkthrough.
+Node 22.18 or newer, and nothing else. The engine, the CLI, the API server, and the test runner all use `node:sqlite`; the map is Vite, which runs on Node too.
 
 ### Can I `npx` it?
 
@@ -72,21 +72,17 @@ Delete the database file `ambit where` names and run `ambit seed` (or `./bootstr
 
 ### Does anything leave my machine?
 
-Not unless you ask it to. The graph is a local SQLite file (`ambit where` prints its path), there is no telemetry, and the API server binds loopback only. Six commands open a socket from Ambit's own code, and the declared checks and `ambit weigh` can reach the network through the commands they run, as can a control-plane step you gave a network; those are the ones to check if you are auditing egress.
+Not unless you ask it to. The graph is a local SQLite file (`ambit where` prints its path), there is no telemetry, and the API server binds loopback only. Two commands open a socket from Ambit's own code (`ambit incidents` and `ambit verify --mcp --remote`), and declared checks and `ambit weigh` can reach the network through the commands they run; those are the ones to check if you are auditing egress.
 
 | Command | What it sends | Where it goes |
 | :--- | :--- | :--- |
-| `ambit notify <topic>` | The attention digest: which capabilities interrupted you, how often, and the suggested fix for each. | One HTTP POST to [ntfy](https://ntfy.sh), or to the server you name in `NTFY_SERVER`. |
-| `ambit notify <topic> --approvals` | Proposals waiting to be applied, by id and goal; and unapproved drafts, each with its id, goal, cost, recurring billing, and up to three capabilities it would unlock. | The same POST. |
-| `ambit dispatch <id>` (and `propose`/`approve` with `--dispatch`) | One proposal: its id, goal, cost and what it unlocks, with the approve and reject commands; once approved, the signed artifact too. Never a command to run. | One POST to the URL in `AMBIT_APPROVAL_WEBHOOK` or `--to`, in Slack, Discord, Telegram, ntfy or plain JSON shape. Nothing is sent without one. |
 | `ambit incidents` | Nothing. It sends an empty GET to each device status URL and service URL named in your infrastructure manifest (`$INFRA_MANIFEST`, or `~/.config/opencode/infrastructure.json`), to see which are answering, and records what it found in the local graph. | Those hosts, and nowhere else. |
 | `ambit verify --mcp --remote` (or `--mcp` naming a remote server) | One `initialize` request to each remote MCP server your user-level configs or enabled Claude Code plugins switch on, and a GET for an event stream where that path answers 404 or 405. No sign-in, header or token from the config, no query string, and no redirect followed; a URL holding a credential or a variable is not contacted, and nothing a project's committed `.mcp.json` names is. | Those servers' hosts, and nowhere else. |
 | `ambit verify [cap]` (and `ambit apply`, which runs the check of what it applied) | Whatever the check's command sends. A declared check is a command, and the curated one for Web Research fetches `https://example.com`. An agent's `ambit_verify` call runs the same checks; the server never does. | Wherever that command reaches. |
 | `ambit weigh [server]` | Whatever your tool servers send when they start. It starts each local server your user-level configs declare, as your runtime does, asks for its tools over stdio and stops it; `npx` fetching a package is the usual network traffic. It never contacts a remote server, and the server never runs it. | Wherever those servers reach. |
-| The control plane's `exec`, with `AMBIT_ADAPTER=docker` | Nothing by default: the step's container has no network, and the adapter never pulls an image. With `AMBIT_DOCKER_NETWORK=bridge` and a grant for the `network` action on the step's capability, whatever the step's command sends. | Wherever that command reaches, and only then. |
 | `ambit share [--redact]` | Nothing. It writes an HTML file you send yourself. | Your disk. |
 
-Neither notify command sends anything without a topic. An ntfy topic is readable by anyone who knows its name, so pick one you would not guess. The share file is built from an allow-list (names, states, and edges only; no paths, commands, URLs, or credentials), and `ambit share --redact` replaces non-curated names with their category. [SECURITY.md](../SECURITY.md) lists the invariants.
+The share file is built from an allow-list (names, states, and edges only; no paths, commands, URLs, or credentials), and `ambit share --redact` replaces non-curated names with their category. [SECURITY.md](../SECURITY.md) lists the invariants.
 
 ### What does Ambit store about my machine?
 

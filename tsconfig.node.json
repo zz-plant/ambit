@@ -1,5 +1,5 @@
 {
-  // Server-side code: the engine, the MCP server, the control plane, the API
+  // Server-side code: the engine, the MCP server, the API
   // server and the build scripts. Strict, like the client — the exemption used
   // to be justified by node:sqlite returning untyped rows, but db.ts narrows
   // the handle once at the boundary and each query names its row type from

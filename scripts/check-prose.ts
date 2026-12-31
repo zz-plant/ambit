@@ -35,7 +35,7 @@ const ROOT = join(import.meta.dirname ?? __dirname, '..');
 const CEILING = { dash: 9.6, ratherThan: 3.2 };
 
 /** A changelog is a record of what was said at the time, so it is not edited. */
-const NOT_PROSE = /^CHANGELOG\.md$|^docs\/incidents\//;
+const NOT_PROSE = /^CHANGELOG\.md$/;
 
 const tracked = (): string[] =>
   execFileSync('git', ['ls-files', '*.ts', '*.tsx', '*.md'], { cwd: ROOT, encoding: 'utf8' })
