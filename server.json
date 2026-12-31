@@ -27,48 +27,5 @@
         }
       ]
     }
-  ],
-  "_meta": {
-    "io.modelcontextprotocol.registry/publisher-provided": {
-      "org.ethotechnics.revisable-delegation": {
-        "loopPosition": [
-          "capability",
-          "authorization"
-        ],
-        "standard": "https://ethotechnics.org/standards/std-07-revisable-delegation-record",
-        "schema": "https://ethotechnics.org/api/schema/revisable-delegation-record.schema.json",
-        "schemaVersion": "0.1.0",
-        "conformanceLevel": 2,
-        "kinds": [
-          "capability",
-          "authorization",
-          "discrepancy",
-          "revision",
-          "objection"
-        ],
-        "note": "Level 2 for a stream from a graph nobody has objected in. Every record declares standing, so a stream containing an objection and its answer measures at Level 3.",
-        "upstream": "derived at runtime from declared sources; see `ambit delegation` output. Empty until a person declares one.",
-        "downstream": [],
-        "notEmitted": {
-          "kinds": [
-            "belief",
-            "action",
-            "outcome"
-          ],
-          "why": "Ambit holds the capability and authorization steps. Its environment adapter is simulated by default, and the opt-in Docker one runs a step in a throwaway container on this machine, so an action record from either would attest to no change in a system anyone relies on."
-        },
-        "enforced": "An unattended grant whose hard prerequisite is failing returns CONFIRM at every decision, whether or not any record has been written.",
-        "export": "ambit delegation --export",
-        "consumes": {
-          "kinds": [
-            "discrepancy"
-          ],
-          "how": "ambit delegation ingest <file>, or a source declared with `ambit delegation source add` and read on every full verification run",
-          "effect": "A foreign discrepancy about a capability this graph knows is recorded as evidence attributed to the sending environment. It does not move a lifecycle: a peer reporting a capability broken does not narrow a grant here, only where the check actually failed.",
-          "from": "another Ambit environment, which runs the same tech tree and so names capabilities identically. A source whose system is ambit must name its instance, and cannot name this one."
-        },
-        "verifier": "https://ethotechnics.org/diagnostics/record-conformance"
-      }
-    }
-  }
+  ]
 }

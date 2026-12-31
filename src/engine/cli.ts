@@ -1311,14 +1311,12 @@ async function main() {
   // never runs bootstrap.sh, so that was the entire first-run experience:
   // a tool that appears to work and reports an empty world.
   //
-  // `work` and `usage` read the work ledger, `portfolio` reads federation
-  // imports, `incidents` probes a manifest — all can work before any
-  // capability has been discovered — so they are exempt, and report their own
-  // emptiness rather than "no graph".
+  // `work` and `usage` read the work ledger and `incidents` probes a manifest —
+  // all can work before any capability has been discovered — so they are
+  // exempt, and report their own emptiness rather than "no graph".
   const ledgerCommands = new Set([
     'work',
     'usage',
-    'portfolio',
     'incidents',
     'incident',
     'connect',

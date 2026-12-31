@@ -165,7 +165,7 @@ export const PAGES: Page[] = [
     slug: 'deep-dive',
     title: 'Ambit reference: nodes, authority, ledgers and every MCP tool',
     description:
-      'The Ambit reference: what a node is, how a setup reaches further, capability versus authority, the ledgers, delegation records, and the CLI and MCP surfaces.',
+      'The Ambit reference: what a node is, how a setup reaches further, capability versus authority, the ledgers, and the CLI and MCP surfaces.',
     card: 'Every node, grant, ledger and MCP tool, explained',
   },
   {

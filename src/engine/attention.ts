@@ -1,5 +1,5 @@
 import type { Migratable } from './migrate.ts';
-import type { HumanInterventionRow, ProposalRow, SessionLearningRow } from './rows.ts';
+import type { HumanInterventionRow, SessionLearningRow } from './rows.ts';
 // The intervention vocabulary lives in one file: this list was here, again
 // under another name in opportunities.ts, and a third time as a subset in the
 // promotion suggester.
@@ -197,80 +197,6 @@ function humanDigest(db: Migratable, days?: number | string) {
   };
 }
 
-/**
- * Builds the notification text for an ntfy push, but does not send it.
- *
- * Notifications are opt-in and local-first: nothing leaves the machine unless a
- * topic is configured and `notify` is asked to push. This function only shapes
- * the message, so it can be tested without a network and the push itself stays
- * a single, auditable step.
- */
-function digestMessage(db: Migratable, days?: number | string): string {
-  const d = humanDigest(db, days) as any;
-  if (d.interventions === 0)
-    return `Ambit: no human interventions in the last ${d.window_days} days.`;
-
-  const lines = [
-    `Ambit · human interventions, last ${d.window_days} days`,
-    `Total: ${d.interventions}`,
-  ];
-  for (const i of d.top || []) {
-    lines.push(`  ${i.times}× ${i.kind}: ${i.capability}`);
-  }
-  if (d.reducible?.length) {
-    lines.push('Reducible:');
-    for (const i of d.reducible) {
-      lines.push(`  ${i.capability} — ${i.suggested_fix}`);
-    }
-  }
-  return lines.join('\n');
-}
-
-/**
- * Pushes the digest to ntfy, when — and only when — a topic is configured.
- *
- * ntfy is an HTTP POST away; a topic name is the only credential. This is the
- * "summon the human" half of the attention loop: the digest is computed
- * locally, and the push happens only when someone asks for it with a topic.
- *
- *   ambit notify <topic>          push to ntfy.sh/<topic>
- *   NTFY_SERVER=... ambit notify  push to a self-hosted ntfy
- */
-async function notify(db: Migratable, topic?: string, days?: number | string): Promise<any> {
-  if (!topic)
-    return {
-      error:
-        'Usage: ambit notify <topic> — the ntfy topic to push to. Nothing is sent without one.',
-    };
-  const server = process.env.NTFY_SERVER || 'https://ntfy.sh';
-  // A push is a week's digest: a phone told about a month at a time is told too late.
-  const message = digestMessage(db, days ?? 7);
-  try {
-    const res = await fetch(`${server}/${encodeURIComponent(topic)}`, {
-      method: 'POST',
-      body: message,
-      headers: { 'Content-Type': 'text/plain', Title: 'Ambit · human interventions' },
-    });
-    if (!res.ok) return { error: `ntfy refused: ${res.status} ${res.statusText}` };
-    return {
-      pushed: topic,
-      bytes: message.length,
-      note: 'Sent. Only the digest text above left the machine.',
-    };
-  } catch (e: any) {
-    return { error: `Could not reach ${server}: ${e?.message || e}` };
-  }
-}
-
-/** Approved proposals still awaiting apply — the "jobs waiting on you" set. */
-function pendingApprovals(db: Migratable) {
-  return db
-    .prepare(
-      "SELECT id, goal, approved_at FROM proposals WHERE status = 'approved' ORDER BY approved_at ASC"
-    )
-    .all<Pick<ProposalRow, 'id' | 'goal' | 'approved_at'>>();
-}
-
 /** What a draft would cost and buy, from what the proposal already stored. */
 function draftSummary(row: any) {
   let steps: any[] = [];
@@ -313,71 +239,4 @@ function pendingDrafts(db: Migratable) {
   return rows.map(draftSummary);
 }
 
-/**
- * The attention router's other message: what is waiting on a person, and what
- * it would take to decide.
- *
- * Carries the decision, not a notification that a decision exists. A push
- * saying "two proposals await you" is a second interruption before the first
- * one can be answered; a push carrying the goal, the cost and what it unlocks
- * can be decided on a phone and applied later.
- */
-function pendingMessage(db: Migratable): string {
-  const pending = pendingApprovals(db);
-  const drafts = pendingDrafts(db);
-  if (pending.length === 0 && drafts.length === 0) return 'Ambit: nothing waiting on you.';
-  const lines: string[] = [];
-  if (drafts.length) {
-    lines.push(`Ambit · ${drafts.length} draft${drafts.length === 1 ? '' : 's'} waiting on you`);
-    for (const d of drafts.slice(0, 5)) {
-      const buys = d.unlocks ? `, unlocks ${d.unlocks.slice(0, 3).join(', ')}` : '';
-      const bill = d.recurring ? `, ${d.recurring}` : '';
-      lines.push(`  ${d.id}: ${d.goal} — ${d.cost}${bill}${buys}`);
-    }
-    lines.push(
-      `Approve: ambit approve ${drafts
-        .slice(0, 3)
-        .map(d => d.id)
-        .join(' ')} --by=<your name>`
-    );
-  }
-  if (pending.length) {
-    lines.push(
-      `${pending.length} approved proposal${pending.length === 1 ? '' : 's'} await apply:`
-    );
-    for (const p of pending.slice(0, 5)) lines.push(`  ${p.id}: ${p.goal}`);
-    lines.push('Apply with ambit apply <id> — approvals expire.');
-  }
-  return lines.join('\n');
-}
-
-/**
- * The attention router: pushes a message to ntfy, when — and only when — a
- * topic is configured.
- *
- *   ambit notify <topic> --approvals   "N approved proposals await apply"
- *   NTFY_SERVER=... overrides ntfy.sh for self-hosted instances.
- */
-async function notifyPending(db: Migratable, topic?: string): Promise<any> {
-  if (!topic)
-    return { error: 'Usage: ambit notify <topic> --approvals — nothing is sent without a topic.' };
-  const server = process.env.NTFY_SERVER || 'https://ntfy.sh';
-  const message = pendingMessage(db);
-  try {
-    const res = await fetch(`${server}/${encodeURIComponent(topic)}`, {
-      method: 'POST',
-      body: message,
-      headers: { 'Content-Type': 'text/plain', Title: 'Ambit · approvals awaiting apply' },
-    });
-    if (!res.ok) return { error: `ntfy refused: ${res.status} ${res.statusText}` };
-    return {
-      pushed: topic,
-      bytes: message.length,
-      note: 'Sent. Only the message text above left the machine.',
-    };
-  } catch (e: any) {
-    return { error: `Could not reach ${server}: ${e?.message || e}` };
-  }
-}
-
-export { humanDigest, notify, draftSummary, pendingDrafts, pendingMessage, notifyPending };
+export { humanDigest, pendingDrafts };

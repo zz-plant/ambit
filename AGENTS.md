@@ -2,7 +2,7 @@
 
 Local-only MCP health, drift, and blast-radius diagnostics across coding agents. [README.md](./README.md) says what it does, [docs/deep-dive.md](./docs/deep-dive.md) says what the model means, this file says what must not break, and [CONTRIBUTING.md](./CONTRIBUTING.md) says how to get a pull request merged. [SECURITY.md](./SECURITY.md) is the same posture written for someone reviewing it from outside.
 
-Capability graph engine, an SVG map of the curated tree in era columns, MCP server, control plane interceptor, and the plugins that feed the work ledger from OpenCode and Claude Code.
+Capability graph engine, an SVG map of the curated tree in era columns, MCP server, and the plugins that feed the work ledger from OpenCode and Claude Code.
 
 This file is short on purpose: it is loaded on every turn. It holds the commands, the check that says a change is done, and each rule in one line. The map of the code and the full text of each rule are in one guide per area, listed under [Where to read next](#where-to-read-next).
 
@@ -86,7 +86,7 @@ A change that crosses two areas reads both. When a guide and the code disagree, 
 Two configs, because the halves have different constraints:
 
 - `tsconfig.json` — `src/client`, `strict`.
-- `tsconfig.node.json` — engine, MCP server, control plane, the API server, scripts. Also `strict`: `db.ts` narrows the `node:sqlite` handle once at the boundary, so nothing downstream needs the exemption this config used to carry.
+- `tsconfig.node.json` — engine, MCP server, the API server, scripts. Also `strict`: `db.ts` narrows the `node:sqlite` handle once at the boundary, so nothing downstream needs the exemption this config used to carry.
 
 Both must stay at zero errors. `npm run typecheck` runs both, and `npm run build` runs it first.
 

@@ -22,7 +22,7 @@ import { setBudget, budgetReport, clearBudget, parseAmount } from './budgets.ts'
 import { observedPreferences, observedReport, preferredOption } from './observed.ts';
 import { objectReport } from './objects.ts';
 import { rejectProposal, approveProposals } from './governance.ts';
-import { pendingDrafts, pendingMessage } from './attention.ts';
+import { pendingDrafts } from './attention.ts';
 
 function environment() {
   return makeGraph({
@@ -392,11 +392,6 @@ describe('what is waiting on a person', () => {
     const [draft] = pendingDrafts(db) as any[];
     expect(draft).toMatchObject({ cost: '15m', recurring: '$9/mo', applicable: true });
     expect(draft.unlocks).toContain('Local Embeddings');
-
-    const message = pendingMessage(db);
-    expect(message).toContain('reach Retrieval');
-    expect(message).toContain('unlocks Local Embeddings');
-    expect(message).toContain('ambit approve p1');
     db.close();
   });
 

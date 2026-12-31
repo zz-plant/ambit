@@ -23,10 +23,9 @@ src/engine/vocabulary.ts   The words the engine counts with — which states mea
 src/engine/schema.sql      SQLite schema (capabilities, dependencies, authority, catalog,
                            preferences, synergies, session_learning, frontier_snapshots,
                            proposals, proposal_rejections, schema_meta, work ledger,
-                           economics, goals, budgets, federation_imports, failure_signals,
-                           declared_checks, sandboxes, delegation_records,
-                           delegation_sources, session_log_cursors, session_log_dirs,
-                           tool_listings)
+                           economics, goals, budgets, failure_signals,
+                           declared_checks, sandboxes, session_log_cursors,
+                           session_log_dirs, tool_listings)
 ```
 
 ## Engine (discovery and seeding)

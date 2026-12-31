@@ -42,7 +42,7 @@ ambit can <capability>           # ALLOW, CONFIRM or DENY for one action
 ambit credentials                # what revoking each credential would end
 ```
 
-The map's **Authority** lens draws the same answer on every reached node. The answer is enforced in three places: `ambit apply`, always; the control plane interceptor, when execution is routed through it (its executor is simulated unless a person opts in to the Docker adapter); and the Claude Code `ambit gate` hook, an opt-in plugin that can only deny or ask. Anywhere else it is a record of what should happen, and the runtime's own approval setting decides.
+The map's **Authority** lens draws the same answer on every reached node. The answer is enforced in two places: `ambit apply`, always; and the Claude Code `ambit gate` hook, an opt-in plugin that can only deny or ask. Anywhere else it is a record of what should happen, and the runtime's own approval setting decides.
 
 `ambit authority` also lists Claude Code's own permission rules, each beside what Ambit's gate would answer for the call it names, and says which one holds where they disagree.
 
@@ -57,7 +57,7 @@ ambit graph unmapped --days=30   # what the agents used that no node accounts fo
 ambit audit 30                   # who approved what, what ran, and what came of it
 ```
 
-Both read the session history, Ambit's local record of what agents ran and who was asked. Five things fill it: the OpenCode telemetry plugin, the Claude Code plugin's hooks, Cursor's hook (`ambit connect cursor --ledger` adds it), the control plane, and MCP calls. Other runtimes do not feed it yet, so for an agent on Windsurf or Gemini CLI, `ambit graph unmapped` comes back empty or nearly so, because its tool calls were never recorded, not because none were made.
+Both read the session history, Ambit's local record of what agents ran and who was asked. Four things fill it: the OpenCode telemetry plugin, the Claude Code plugin's hooks, Cursor's hook (`ambit connect cursor --ledger` adds it), and MCP calls. Other runtimes do not feed it yet, so for an agent on Windsurf or Gemini CLI, `ambit graph unmapped` comes back empty or nearly so, because its tool calls were never recorded, not because none were made.
 
 `ambit graph unmapped` lists each tool used with nothing on the map that accounts for it. `ambit audit` is the trail: proposals, approvals, check runs, the runs the session history recorded, and every grant that narrowed itself because a check failed.
 

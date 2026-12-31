@@ -70,13 +70,12 @@ function resolveCommand(cmd: string | undefined, argv: string[]): { cmd?: string
 /**
  * The names a command was also known by, and the one it is now.
  *
- * Seven commands had two names: a short form (`brief`, `digest`, `rules`), a
+ * Six commands had two names: a short form (`brief`, `digest`, `rules`), or a
  * singular for one item beside the plural for the list (`proposal <id>` and
- * `proposals`, `opportunity <id>`, `incident resolve`), and `notify-approvals`
- * beside `notify`. Each pair was listed as two commands, and a reader had to
- * learn which to use where. Every old name still runs, here and only here: the
- * switch knows the canonical name alone, help lists only it, and a typo is
- * offered it.
+ * `proposals`, `opportunity <id>`, `incident resolve`). Each pair was listed
+ * as two commands, and a reader had to learn which to use where. Every old
+ * name still runs, here and only here: the switch knows the canonical name
+ * alone, help lists only it, and a typo is offered it.
  */
 const ALIASES: Record<string, { to: string; flag?: string }> = {
   brief: { to: 'briefing' },
