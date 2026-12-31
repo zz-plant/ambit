@@ -738,10 +738,14 @@ export function MapScene({
                   sw = 2.25;
                 }
               } else if (compareStatus) {
-                if (compareStatus === 'broken-here') {
+                if (compareStatus === 'broken-here' || compareStatus === 'broken-both') {
                   nodeFill = hazard;
                   sc = 'var(--error)';
                   sw = 2.25;
+                } else if (compareStatus === 'broken-there') {
+                  nodeFill = 'var(--warn)';
+                  sc = 'var(--on-accent)';
+                  sw = 2;
                 } else if (compareStatus === 'neither') {
                   nodeFill = 'var(--bg-canvas)';
                   sc = 'var(--text-muted)';

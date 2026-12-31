@@ -1345,6 +1345,7 @@ export default function CivTree({
             <CompareMenu
               items={items}
               compared={comparedMachine}
+              hazard={hazard}
               onLoad={setComparedMachine}
               onClear={() => setComparedMachine(null)}
               onClose={closeCompare}

@@ -497,10 +497,17 @@ export const useAmbitStore = create<StoreState>((set, get) => ({
     set(
       lens === 'default'
         ? { activeLens: lens, keyToggled: null }
-        : { ...paused(), activeLens: lens, historyAt: null, keyToggled: null }
+        : {
+            ...paused(),
+            activeLens: lens,
+            historyAt: null,
+            keyToggled: null,
+            comparedMachine: null,
+          }
     ),
   setSpotlight: group => set({ spotlight: group }),
-  setComparedMachine: machine => set({ comparedMachine: machine }),
+  setComparedMachine: machine =>
+    set(machine ? { comparedMachine: machine, activeLens: 'default' } : { comparedMachine: null }),
   keyToggled: null,
   setKeyToggled: open => set({ keyToggled: open }),
   // A simulation walks the live graph, and an outage needs providers, which no

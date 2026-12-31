@@ -23,6 +23,7 @@ import {
 } from './civ/layout';
 import { useCopied } from '../hooks/useCopied';
 import type { AuthorityLadder } from '../../shared/api';
+import { COMPARE_LABEL, compareNodeStatus } from './civ/compare';
 import { KeystoneMark } from './civ/marks';
 import { EraLadderPanel } from './EraLadder';
 import { FocusControls } from './FocusControls';
@@ -171,6 +172,7 @@ export function NodeDetailPanel({ onShow, items: pastItems, asOf }: NodeDetailPa
   const startGap = useAmbitStore(s => s.startGapSimulation);
   const clearSim = useAmbitStore(s => s.clearSimulation);
   const backend = useAmbitStore(s => s.backend);
+  const comparedMachine = useAmbitStore(s => s.comparedMachine);
   const configMcp = useAmbitStore(s => s.configMcp);
   const toggleMcpEnabled = useAmbitStore(s => s.toggleMcpEnabled);
 
@@ -408,6 +410,28 @@ export function NodeDetailPanel({ onShow, items: pastItems, asOf }: NodeDetailPa
           and its actions, so a first reader met five facts about a name
           nothing had explained. */}
       {item.description && <div className="sp-desc">{item.description}</div>}
+
+      {comparedMachine &&
+        item.type === 'possibility' &&
+        !asOf &&
+        (() => {
+          const cmp = compareNodeStatus(item, comparedMachine);
+          const tone =
+            cmp === 'broken-here' || cmp === 'broken-both'
+              ? 'error'
+              : cmp === 'only-there' || cmp === 'broken-there'
+                ? 'warn'
+                : cmp === 'both'
+                  ? 'ok'
+                  : cmp === 'only-here'
+                    ? 'accent'
+                    : 'muted';
+          return (
+            <p className={`sp-compare sp-compare--${tone}`}>
+              {COMPARE_LABEL[cmp]} ({comparedMachine.name})
+            </p>
+          );
+        })()}
 
       {asOf && (
         <p className="sp-asof" role="status">

@@ -318,6 +318,7 @@ export default function App() {
         onMap: view === 'map',
         key: s.keyToggled ?? s.activeLens !== 'default',
         spotlight: s.spotlight !== null,
+        compare: s.comparedMachine !== null,
         simulation: s.simulationMode !== 'none',
         selection: s.selectedItem !== null || s.selectedEra !== null,
       });
@@ -326,6 +327,7 @@ export default function App() {
       else if (layer === 'finder') setFinderOpen(false);
       else if (layer === 'key') s.setKeyToggled(false);
       else if (layer === 'spotlight') setSpotlight(null);
+      else if (layer === 'compare') s.setComparedMachine(null);
       else if (layer === 'simulation') clearSimulation();
       else if (layer === 'selection') selectItem(null);
     },

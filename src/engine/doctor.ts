@@ -342,10 +342,12 @@ export function runDoctor(
   }
 
   const portability = portabilityFindings(resolvedHome, process.cwd(), options?.env ?? process.env);
-  const missingPaths = portability.filter(p => p.kind === 'missing_path').length;
+  const missingPaths = portability.filter(
+    p => p.kind === 'missing_path' || p.kind === 'missing_command'
+  ).length;
   if (missingPaths > 0) {
     recommendations.push(
-      `Broken paths: ${missingPaths} MCP server ${missingPaths === 1 ? 'entry points' : 'entries point'} at an absolute path that does not exist here. Run "ambit drift" to inspect them`
+      `Broken paths: ${missingPaths} MCP server ${missingPaths === 1 ? 'entry points' : 'entries point'} at a missing path or command not found on PATH. Run "ambit drift" to inspect them`
     );
   }
 

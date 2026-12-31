@@ -34,7 +34,7 @@ const PAGE_KEYS = [
   { key: '?', desc: 'Open this help' },
   {
     key: 'Esc',
-    desc: 'Each press closes one thing: this guide, the tour’s Proposals card or search first, then a highlight, a simulation, and last the selection',
+    desc: 'Each press closes one thing: this guide, the tour’s Proposals card or search first, then the key, a highlight, a comparison, a simulation, and last the selection',
   },
 ];
 
@@ -62,6 +62,14 @@ const ACTIONS = [
     answers: 'What is reached, what is verified, what is failing, and what rests on one provider',
   },
   { cmd: 'ambit verify', answers: "Run each capability's check and record the result" },
+  {
+    cmd: 'ambit drift',
+    answers: 'Spot cross-runtime config drift, portability issues, and secrets across editors',
+  },
+  {
+    cmd: 'ambit weigh',
+    answers: 'Measure how many context tokens each MCP server loads into sessions',
+  },
   {
     cmd: 'ambit authority',
     answers: 'What an agent may do without asking, and what needs a person',
@@ -284,6 +292,14 @@ export default function DocsModal({ isOpen, onClose, initialTab }: DocsModalProp
                     Beside zoom: what each mark on the map means. Press an entry to highlight only
                     that kind: keystones, failing checks, next steps. The counts in the header do
                     the same. Esc closes the key, then clears the highlight
+                  </span>
+                </div>
+                <div className="docs-action">
+                  <span className="docs-cmd">Compare</span>
+                  <span className="docs-answers">
+                    Beside zoom: load another machine&apos;s snapshot (ambit drift --snapshot) or
+                    redacted share JSON in this tab to highlight what works on both, only here, only
+                    there, or fails on one. Nothing leaves your browser. Esc clears it
                   </span>
                 </div>
                 <div className="docs-action">

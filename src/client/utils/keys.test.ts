@@ -251,3 +251,13 @@ test('the page and the map leave the scrub bar alone, so Space there is the time
   expect(pageKey(press(' '))).toBeUndefined();
   expect(mapKey(press(' '))).toBeUndefined();
 });
+
+test('Escape clears a machine comparison after spotlight and before simulation', () => {
+  expect(presses({ spotlight: true, compare: true, simulation: true, selection: true })).toEqual([
+    'spotlight',
+    'compare',
+    'simulation',
+    'selection',
+  ]);
+  expect(presses({ onMap: false, compare: true, selection: true })).toEqual(['selection']);
+});

@@ -72,6 +72,7 @@ import { exportSync, importSync } from './sync.ts';
 import {
   captureMachineSnapshot,
   compareMachines,
+  hasMachineDrift,
   loadIgnoreConfig,
   loadMachineSnapshot,
   writeMachineSnapshot,
@@ -868,16 +869,18 @@ async function runCommand(
         f === '--json' ||
         f === '--live' ||
         f === '--dormant' ||
+        f === '--exit-code' ||
         f.startsWith('--only=') ||
         f.startsWith('--days=') ||
         f.startsWith('--sort=') ||
         f.startsWith('--snapshot=') ||
         f.startsWith('--against=') ||
+        f.startsWith('--machine=') ||
         f.startsWith('--ignore=');
       const unknownFlag = [...flags].find(f => !allowedFlag(f));
       if (unknownFlag) {
         emit({
-          error: `Unknown flag "${unknownFlag}" for ambit drift. Supported: --live, --dormant, --only=all|live|dormant, --days=N, --sort=priority|recent|name, --snapshot=<file>, --against=<file|dir>, --ignore=a,b.`,
+          error: `Unknown flag "${unknownFlag}" for ambit drift. Supported: --live, --dormant, --only=all|live|dormant, --days=N, --sort=priority|recent|name, --snapshot=<file>, --against=<file|dir>, --machine=<name>, --ignore=a,b, --exit-code.`,
         });
         break;
       }
@@ -889,14 +892,23 @@ async function runCommand(
       const againstPath = value('against');
       if (againstPath !== undefined) {
         const local = captureMachineSnapshot(db, process.env.HOME || '/', process.cwd());
-        const loaded = loadMachineSnapshot(againstPath, local.machine);
+        const loaded = loadMachineSnapshot(againstPath, local.machine, {
+          localMachineId: local.machine_id,
+          targetMachine: value('machine'),
+        });
         if (!loaded.ok) {
           emit({ error: loaded.error });
           break;
         }
         const ignore = loadIgnoreConfig(process.env.HOME || '/', value('ignore'));
-        const compared = compareMachines(local, loaded.snapshot, ignore, loaded.source);
+        const compared = compareMachines(local, loaded.snapshot, ignore, loaded.source, {
+          localEnv: process.env,
+          otherMachines: loaded.other_machines,
+        });
         emit(compared, r => renderMachineDrift(r, palette));
+        if (flags.has('--exit-code')) {
+          raiseExitCode(hasMachineDrift(compared) ? 1 : 0);
+        }
         break;
       }
       if (flags.has('--live') && flags.has('--dormant')) {
@@ -1098,6 +1110,7 @@ const VALUE_FLAGS = new Set([
   'sort',
   'snapshot',
   'against',
+  'machine',
   'ignore',
 ]);
 

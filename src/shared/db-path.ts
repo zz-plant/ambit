@@ -88,6 +88,28 @@ const SYNCED_FOLDERS: readonly [RegExp, string][] = [
   [/\/library\/cloudstorage\/box|\/box\//i, 'Box'],
 ];
 
+const CLOUD_STORAGE_RE = /\/library\/cloudstorage\/([^/]+)/i;
+
+function normalizeCloudStorageName(folder: string): string {
+  const lower = folder.toLowerCase();
+  if (lower.startsWith('dropbox')) return 'Dropbox';
+  if (lower.startsWith('googledrive')) return 'Google Drive';
+  if (lower.startsWith('onedrive')) return 'OneDrive';
+  if (lower.startsWith('box')) return 'Box';
+  return folder.replace(/[-_]/g, ' ');
+}
+
+function findSyncthingRoot(dbPath: string): boolean {
+  let dir = dirname(dbPath);
+  for (let i = 0; i < 16; i++) {
+    if (existsSync(join(dir, '.stfolder'))) return true;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return false;
+}
+
 /**
  * Checks whether a SQLite graph path sits inside a cloud-synced folder where
  * concurrent edits from two machines risk corruption or clobbered state.
@@ -102,6 +124,22 @@ export function syncedFolderWarning(dbPath: string): SyncedFolderWarning | null 
         message: `SQLite graph (${dbPath}) is inside ${service}. Cloud sync can corrupt or overwrite SQLite across two machines; keep the graph local (~/.local/share/ambit/graph.db) and share per-machine snapshots with \`ambit drift --snapshot <folder>/<host>.json\`.`,
       };
     }
+  }
+  const cloudMatch = CLOUD_STORAGE_RE.exec(normalized);
+  if (cloudMatch?.[1]) {
+    const service = normalizeCloudStorageName(cloudMatch[1]);
+    return {
+      service,
+      path: dbPath,
+      message: `SQLite graph (${dbPath}) is inside ${service}. Cloud sync can corrupt or overwrite SQLite across two machines; keep the graph local (~/.local/share/ambit/graph.db) and share per-machine snapshots with \`ambit drift --snapshot <folder>/<host>.json\`.`,
+    };
+  }
+  if (findSyncthingRoot(dbPath)) {
+    return {
+      service: 'Syncthing',
+      path: dbPath,
+      message: `SQLite graph (${dbPath}) is inside a Syncthing folder (.stfolder detected). Cloud sync can corrupt or overwrite SQLite across two machines; keep the graph local (~/.local/share/ambit/graph.db) and share per-machine snapshots with \`ambit drift --snapshot <folder>/<host>.json\`.`,
+    };
   }
   return null;
 }

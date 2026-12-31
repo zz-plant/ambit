@@ -1842,6 +1842,21 @@ function renderMachineDrift(report: MachineDriftReport, c: Palette = C): string[
     `${GUTTER}${c.grey}${'─'.repeat(Math.min(head.length, 64))}${c.reset}`,
     `${GUTTER}${parts.join(' · ')}`,
   ];
+  if (report.remote_stale && report.remote_age_days !== undefined) {
+    lines.push(
+      `  ${c.yellow}!${c.reset} Snapshot from ${report.remote_machine} is ${report.remote_age_days} days old; re-run ambit drift --snapshot there.`
+    );
+  }
+  if (report.db_out_of_sync) {
+    lines.push(
+      `  ${c.yellow}!${c.reset} Local graph is behind your config files; run ambit seed first.`
+    );
+  }
+  if (report.other_machines?.length) {
+    lines.push(
+      `${GUTTER}${c.grey}Other snapshots in folder: ${report.other_machines.join(', ')} · pass --machine=<name> to pick one${c.reset}`
+    );
+  }
 
   const clean =
     s.servers_only_remote === 0 &&
@@ -1895,6 +1910,9 @@ function renderMachineDrift(report: MachineDriftReport, c: Palette = C): string[
       lines.push(
         `  ${c.red}!${c.reset} \${${e.var_name}} ${c.grey}used by ${e.servers.join(', ')}${c.reset}`
       );
+    }
+    if (report.gui_env_caveat) {
+      lines.push(`${GUTTER}${c.grey}${report.gui_env_caveat}${c.reset}`);
     }
   }
   if (report.capabilities.broken_here.length) {

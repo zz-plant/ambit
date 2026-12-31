@@ -14,6 +14,7 @@ export type EscapeLayer =
   | 'finder'
   | 'key'
   | 'spotlight'
+  | 'compare'
   | 'simulation'
   | 'selection';
 
@@ -27,6 +28,8 @@ export interface EscapeState {
   /** The map's key, open over the canvas. It closes before the highlight it may have set. */
   key?: boolean;
   spotlight: boolean;
+  /** A second machine snapshot overlaid on the map. */
+  compare?: boolean;
   simulation: boolean;
   /** A node, or an era's ladder, open in the detail panel. */
   selection: boolean;
@@ -50,6 +53,7 @@ export function escapeLayer(s: EscapeState): EscapeLayer | null {
   if (s.finder) return 'finder';
   if (s.onMap && s.key) return 'key';
   if (s.onMap && s.spotlight) return 'spotlight';
+  if (s.onMap && s.compare) return 'compare';
   if (s.onMap && s.simulation) return 'simulation';
   if (s.selection) return 'selection';
   return null;

@@ -10,11 +10,13 @@ import {
   type MachineSnapshot,
   captureMachineSnapshot,
   compareMachines,
+  hasMachineDrift,
   loadIgnoreConfig,
   loadMachineSnapshot,
   matchesIgnore,
   normalizeHomePath,
   sanitizeArg,
+  sanitizeArgs,
   sanitizeUrl,
   writeMachineSnapshot,
 } from './machine-snapshot.ts';
@@ -363,5 +365,185 @@ describe('machine snapshots and cross-machine drift', () => {
 
     const localSnap = captureMachineSnapshot(db, home, root);
     expect(localSnap.machine).toBe('travel-mac');
+  });
+
+  it('redacts flag-embedded secrets, normalizes embedded home paths, and checks remote headers and only_remote env vars', () => {
+    const args = sanitizeArgs(
+      [
+        '--token=ghp_123456789012345678901234',
+        '--api-key',
+        'unprefixed-raw-secret',
+        '-H',
+        'Authorization: Bearer my-secret-token',
+        '--dsn=postgres://admin:supersecret@db.internal/app',
+        '--config=/Users/alice/.mcp.json',
+      ],
+      '/Users/alice'
+    );
+    expect(args).toEqual([
+      '--token=<redacted>',
+      '--api-key',
+      '<redacted>',
+      '-H',
+      'Authorization: <redacted>',
+      '--dsn=<redacted>',
+      '--config=~/.mcp.json',
+    ]);
+
+    const local: MachineSnapshot = {
+      schema: 1,
+      kind: 'ambit-machine-snapshot',
+      machine: 'm-series',
+      machine_id: 'id-local',
+      platform: 'darwin',
+      arch: 'arm64',
+      captured_at: new Date().toISOString(),
+      runtimes: ['cursor'],
+      servers: [
+        {
+          name: 'node-mcp',
+          runtime: 'cursor',
+          label: 'Cursor',
+          enabled: true,
+          transport: 'stdio',
+          command: '/opt/homebrew/bin/node',
+          args: ['~/server.js'],
+          env: {},
+        },
+        {
+          name: 'api-mcp',
+          runtime: 'cursor',
+          label: 'Cursor',
+          enabled: true,
+          transport: 'remote',
+          args: [],
+          url: 'https://api.example.com/mcp',
+          env: {},
+          headers: { Authorization: { style: 'ref', var_name: 'API_HDR_TOKEN', set: false } },
+        },
+      ],
+      capabilities: [],
+      local_models: [],
+      skills: [],
+    };
+    const remote: MachineSnapshot = {
+      schema: 1,
+      kind: 'ambit-machine-snapshot',
+      machine: 'intel-mac',
+      machine_id: 'id-remote',
+      platform: 'darwin',
+      arch: 'x86_64',
+      captured_at: '2026-01-01T00:00:00.000Z',
+      runtimes: ['cursor'],
+      servers: [
+        {
+          name: 'node-mcp',
+          runtime: 'cursor',
+          label: 'Cursor',
+          enabled: true,
+          transport: 'stdio',
+          command: '/usr/local/bin/node',
+          args: ['~/server.js'],
+          env: {},
+        },
+        {
+          name: 'api-mcp',
+          runtime: 'cursor',
+          label: 'Cursor',
+          enabled: true,
+          transport: 'remote',
+          args: [],
+          url: 'https://api.example.com/mcp',
+          env: {},
+          headers: { Authorization: { style: 'ref', var_name: 'API_HDR_TOKEN', set: true } },
+        },
+        {
+          name: 'linear',
+          runtime: 'cursor',
+          label: 'Cursor',
+          enabled: true,
+          transport: 'remote',
+          args: [],
+          url: 'https://mcp.linear.app/sse',
+          env: { LINEAR_KEY: { style: 'ref', var_name: 'LINEAR_KEY', set: true } },
+        },
+      ],
+      capabilities: [],
+      local_models: [],
+      skills: [],
+    };
+
+    const report = compareMachines(local, remote, {}, 'intel.json', {
+      localEnv: {},
+      otherMachines: ['studio-mac'],
+    });
+    // Homebrew prefix normalized: /opt/homebrew/bin/node matches /usr/local/bin/node.
+    expect(report.summary.servers_diverged).toBe(0);
+    expect(report.remote_stale).toBe(true);
+    expect(report.other_machines).toEqual(['studio-mac']);
+    expect(report.gui_env_caveat).toContain('GUI apps');
+    expect(report.env_missing).toEqual([
+      { var_name: 'API_HDR_TOKEN', servers: ['api-mcp'] },
+      { var_name: 'LINEAR_KEY', servers: ['linear'] },
+    ]);
+    expect(hasMachineDrift(report)).toBe(true);
+
+    const rendered = renderMachineDrift(report, PLAIN).join('\n');
+    expect(rendered).toContain('days old');
+    expect(rendered).toContain('--machine=<name>');
+    expect(rendered).toContain('GUI apps');
+  });
+
+  it('uses machine_id to avoid self-comparison and supports --machine and --exit-code', () => {
+    const dir = join(root, 'snaps');
+    mkdirSync(dir, { recursive: true });
+    const home = join(root, 'id-home');
+    mkdirSync(home, { recursive: true });
+    process.env.HOME = home;
+    process.env.AMBIT_ENV = 'mac-old-hostname';
+    writeFileSync(
+      join(home, '.claude.json'),
+      JSON.stringify({ mcpServers: { shared: { command: 'npx', args: ['-y', '@mcp/s'] } } })
+    );
+    writeMachineSnapshot(db, join(dir, 'self.json'), home, root);
+
+    // Simulate macOS changing hostname on Wi-Fi while machine_id stays identical.
+    process.env.AMBIT_ENV = 'mac-new-hostname';
+    const local = captureMachineSnapshot(db, home, root);
+    const none = loadMachineSnapshot(dir, local.machine, { localMachineId: local.machine_id });
+    expect(none.ok).toBe(false);
+
+    // Add two other machines and select one explicitly.
+    writeFileSync(
+      join(dir, 'box-a.json'),
+      JSON.stringify({
+        ...local,
+        machine: 'box-a',
+        machine_id: 'id-a',
+        captured_at: '2026-12-20T00:00:00Z',
+      })
+    );
+    writeFileSync(
+      join(dir, 'box-b.json'),
+      JSON.stringify({
+        ...local,
+        machine: 'box-b',
+        machine_id: 'id-b',
+        captured_at: '2026-12-27T00:00:00Z',
+      })
+    );
+    const picked = loadMachineSnapshot(dir, local.machine, {
+      localMachineId: local.machine_id,
+      targetMachine: 'box-a',
+    });
+    expect(picked.ok).toBe(true);
+    if (picked.ok) {
+      expect(picked.snapshot.machine).toBe('box-a');
+      expect(picked.other_machines).toEqual(['box-b']);
+    }
+
+    const clean = capture(db, ['drift', `--against=${join(dir, 'box-b.json')}`, '--exit-code']);
+    expect(hasMachineDrift(clean)).toBe(false);
+    process.exitCode = undefined;
   });
 });
