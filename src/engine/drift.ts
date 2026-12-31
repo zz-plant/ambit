@@ -9,11 +9,11 @@
  * printing any secret value.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { delimiter, isAbsolute, join } from 'node:path';
 import { toUtcEpoch } from '../shared/format.ts';
 import { mcpEntries, parseJsonc } from '../shared/opencode.ts';
 import { usable } from './assure/lifecycle.ts';
-import { mcpServersIn } from './claude-code.ts';
+import { enabledPlugins, mcpServersIn, pluginServerName, pluginServers } from './claude-code.ts';
 import type { Db } from './db.ts';
 import { mcpServerName } from './failures.ts';
 import { runtimeRulesBeside } from './gate.ts';
@@ -46,12 +46,14 @@ export interface ServerEntry {
   command?: string;
   args: string[];
   url?: string;
-  /** Env var names and whether each uses `${VAR}` interpolation vs a literal value. */
+  /** Env var names and whether each uses `${VAR}` / `{env:VAR}` interpolation vs a literal value. */
   env_shape: Record<string, 'ref' | 'literal'>;
+  /** Remote header names and whether each uses interpolation vs a literal value. */
+  header_shape?: Record<string, 'ref' | 'literal'>;
 }
 
 export interface DriftDifference {
-  field: 'enabled' | 'transport' | 'command' | 'url' | 'env';
+  field: 'enabled' | 'transport' | 'command' | 'url' | 'env' | 'headers';
   detail: string;
 }
 
@@ -110,7 +112,7 @@ export interface DriftReport {
 
 export interface PortabilityFinding {
   severity: 'high' | 'warn';
-  kind: 'missing_path' | 'non_portable_path' | 'unset_env';
+  kind: 'missing_path' | 'missing_command' | 'non_portable_path' | 'unset_env';
   server: string;
   runtime: string;
   label: string;
@@ -136,7 +138,9 @@ const LABELS: Record<string, string> = {
   project: 'Project (.mcp.json)',
 };
 
-const ENV_REF_RE = /^\$\{[^}]+\}$/;
+const ENV_REF_RE = /^(?:\$\{[^}]+\}|\{env:[^}]+\})$/;
+const SECRET_HEADER_KEY_RE =
+  /^(?:authorization|proxy-authorization|x-api-key|api-key|x-auth-token)$/i;
 const SECRET_KEY_RE = /(?:TOKEN|KEY|SECRET|PASSWORD|PASS|AUTH|CREDENTIAL|DSN|CONN|APIKEY)/i;
 const SECRET_VALUE_RE =
   /^(?:sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[bp]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16}|Bearer\s+\S{8,}|(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s]+:[^@\s]+@)/i;
@@ -179,8 +183,12 @@ export function extractPlaceholders(text: string): string[] {
 export function rawServerEntries(
   home = process.env.HOME || '/',
   cwd = process.cwd()
-): { entry: ServerEntry; rawEnv: Record<string, string> }[] {
-  const out: { entry: ServerEntry; rawEnv: Record<string, string> }[] = [];
+): { entry: ServerEntry; rawEnv: Record<string, string>; rawHeaders: Record<string, string> }[] {
+  const out: {
+    entry: ServerEntry;
+    rawEnv: Record<string, string>;
+    rawHeaders: Record<string, string>;
+  }[] = [];
 
   const push = (
     runtime: string,
@@ -191,6 +199,14 @@ export function rawServerEntries(
     scope: 'user' | 'project' = 'user'
   ) => {
     const launch = launchOf(raw);
+    const rawHeaders: Record<string, string> = {};
+    const maybeHeaders = (raw as { headers?: unknown } | null)?.headers;
+    if (maybeHeaders && typeof maybeHeaders === 'object' && !Array.isArray(maybeHeaders)) {
+      for (const [k, v] of Object.entries(maybeHeaders)) {
+        if (typeof v === 'string') rawHeaders[k] = v;
+      }
+    }
+    const headerShape = Object.keys(rawHeaders).length ? envShapeOf(rawHeaders) : undefined;
     out.push({
       entry: {
         name,
@@ -204,8 +220,10 @@ export function rawServerEntries(
         args: launch.args,
         url: launch.url,
         env_shape: envShapeOf(launch.env),
+        ...(headerShape ? { header_shape: headerShape } : {}),
       },
       rawEnv: launch.env,
+      rawHeaders,
     });
   };
 
@@ -218,8 +236,21 @@ export function rawServerEntries(
 
   if (!process.env.OPENCODE_CONFIG) {
     const ccPath = process.env.CLAUDE_CONFIG || join(home, '.claude.json');
-    for (const { name, server } of mcpServersIn(readJsonSafe(ccPath))) {
-      push('claude-code', 'Claude Code', ccPath, name, server, 'user');
+    for (const { name, server, project } of mcpServersIn(readJsonSafe(ccPath))) {
+      push('claude-code', 'Claude Code', ccPath, name, server, project ? 'project' : 'user');
+    }
+    const claudeHome = process.env.CLAUDE_HOME || join(home, '.claude');
+    for (const plugin of enabledPlugins(claudeHome)) {
+      for (const [server, def] of Object.entries<any>(pluginServers(plugin.root))) {
+        push(
+          'claude-code',
+          'Claude Code (plugin)',
+          join(plugin.root, '.mcp.json'),
+          pluginServerName(plugin.plugin, server),
+          def,
+          'user'
+        );
+      }
     }
     for (const client of discoverMcpClients(home)) {
       for (const [name, raw] of Object.entries(client.config.mcp)) {
@@ -605,6 +636,14 @@ export function driftReport(
       });
     }
 
+    const headerShapes = new Set(list.map(e => JSON.stringify(e.header_shape ?? {})));
+    if (headerShapes.size > 1) {
+      differences.push({
+        field: 'headers',
+        detail: 'remote header keys or interpolation style differ across runtimes',
+      });
+    }
+
     const hasProject = list.some(e => e.scope === 'project');
     const hasUser = list.some(e => e.scope === 'user');
     const status: DriftedServer['status'] =
@@ -760,7 +799,7 @@ export function hygieneFindings(
   cwd = process.cwd()
 ): HygieneFinding[] {
   const findings: HygieneFinding[] = [];
-  for (const { entry, rawEnv } of rawServerEntries(home, cwd)) {
+  for (const { entry, rawEnv, rawHeaders } of rawServerEntries(home, cwd)) {
     for (const [k, v] of Object.entries(rawEnv)) {
       const trimmed = v.trim();
       if (!trimmed || ENV_REF_RE.test(trimmed)) continue;
@@ -774,6 +813,27 @@ export function hygieneFindings(
           path: entry.path,
           field: `env.${k}`,
           message: `Plaintext value in ${entry.name} (${entry.label}) env.${k}; use \${${k}} instead of a literal secret.`,
+        });
+      }
+    }
+
+    for (const [k, v] of Object.entries(rawHeaders)) {
+      const trimmed = v.trim();
+      if (!trimmed || ENV_REF_RE.test(trimmed)) continue;
+      if (extractPlaceholders(trimmed).length > 0) continue;
+      if (
+        SECRET_VALUE_RE.test(trimmed) ||
+        ((SECRET_HEADER_KEY_RE.test(k) || SECRET_KEY_RE.test(k)) && trimmed.length >= 8)
+      ) {
+        findings.push({
+          severity: 'high',
+          kind: 'plaintext_secret',
+          server: entry.name,
+          runtime: entry.runtime,
+          label: entry.label,
+          path: entry.path,
+          field: `header.${k}`,
+          message: `Plaintext secret in ${entry.name} (${entry.label}) header.${k}; use \${VAR} interpolation instead of a literal value.`,
         });
       }
     }
@@ -842,10 +902,27 @@ function isCheckableAbsPath(value: string): boolean {
   );
 }
 
+function commandOnPath(cmd: string, env: NodeJS.ProcessEnv): boolean {
+  const pathVal = env.PATH;
+  if (!pathVal) return true;
+  const exts =
+    process.platform === 'win32'
+      ? ['', ...(env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean)]
+      : [''];
+  for (const dir of pathVal.split(delimiter)) {
+    if (!dir) continue;
+    for (const ext of exts) {
+      if (existsSync(join(dir, `${cmd}${ext}`))) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Checks enabled user-level MCP server definitions for issues that break when
- * moving configs between machines: missing absolute paths, hardcoded user home
- * or version-manager paths, and unset `${VAR}` / `{env:VAR}` references.
+ * moving configs between machines: missing absolute paths, missing bare PATH
+ * commands, hardcoded user home or version-manager paths, and unset `${VAR}` /
+ * `{env:VAR}` references in env, headers, command, args, or URL.
  * Never returns or logs secret values.
  */
 export function portabilityFindings(
@@ -857,21 +934,41 @@ export function portabilityFindings(
   const currentUserMatch = USER_HOME_PATH_RE.exec(home.endsWith('/') ? home : `${home}/`);
   const currentUser = currentUserMatch?.[1];
 
-  for (const { entry, rawEnv } of rawServerEntries(home, cwd)) {
+  for (const { entry, rawEnv, rawHeaders } of rawServerEntries(home, cwd)) {
     if (entry.scope !== 'user' || !entry.enabled) continue;
 
-    // 1. Missing absolute paths on command and args.
-    if (!entry.remote && entry.command && isCheckableAbsPath(entry.command)) {
-      if (!existsSync(entry.command)) {
+    // 1. Missing absolute paths or bare PATH commands.
+    if (!entry.remote && entry.command) {
+      if (isCheckableAbsPath(entry.command)) {
+        if (!existsSync(entry.command)) {
+          findings.push({
+            severity: 'high',
+            kind: 'missing_path',
+            server: entry.name,
+            runtime: entry.runtime,
+            label: entry.label,
+            path: entry.path,
+            field: 'command',
+            message: `${entry.name} (${entry.label}) command points to missing path "${entry.command}".`,
+          });
+        }
+      } else if (
+        !isAbsolute(entry.command) &&
+        !entry.command.includes('/') &&
+        !entry.command.includes('\\') &&
+        !HAS_PLACEHOLDER_RE.test(entry.command) &&
+        env.PATH &&
+        !commandOnPath(entry.command, env)
+      ) {
         findings.push({
           severity: 'high',
-          kind: 'missing_path',
+          kind: 'missing_command',
           server: entry.name,
           runtime: entry.runtime,
           label: entry.label,
           path: entry.path,
           field: 'command',
-          message: `${entry.name} (${entry.label}) command points to missing path "${entry.command}".`,
+          message: `${entry.name} (${entry.label}) command "${entry.command}" was not found on PATH.`,
         });
       }
     }
@@ -937,8 +1034,14 @@ export function portabilityFindings(
 
     // 3. Referenced env placeholders that are currently unset.
     const refs = new Set<string>();
+    const headerRefs = new Map<string, string>();
     for (const v of Object.values(rawEnv)) {
       for (const name of extractPlaceholders(v)) refs.add(name);
+    }
+    for (const [hk, hv] of Object.entries(rawHeaders)) {
+      for (const name of extractPlaceholders(hv)) {
+        if (!headerRefs.has(name)) headerRefs.set(name, hk);
+      }
     }
     if (entry.command) {
       for (const name of extractPlaceholders(entry.command)) refs.add(name);
@@ -962,6 +1065,21 @@ export function portabilityFindings(
           message: `${entry.name} (${entry.label}) references \${${varName}}, which is unset in this environment.`,
         });
       }
+    }
+    for (const [varName, headerKey] of [...headerRefs.entries()].sort(([a], [b]) =>
+      a.localeCompare(b)
+    )) {
+      if (refs.has(varName) || env[varName]) continue;
+      findings.push({
+        severity: 'warn',
+        kind: 'unset_env',
+        server: entry.name,
+        runtime: entry.runtime,
+        label: entry.label,
+        path: entry.path,
+        field: `header.${headerKey}.${varName}`,
+        message: `${entry.name} (${entry.label}) header ${headerKey} references \${${varName}}, which is unset in this environment.`,
+      });
     }
   }
 

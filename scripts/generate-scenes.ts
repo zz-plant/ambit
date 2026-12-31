@@ -30,7 +30,8 @@ import { PAGES, type Page } from './build-docs.ts';
 const ASSETS_DIR = join(process.cwd(), 'docs', 'assets');
 const PUBLIC_DIR = join(process.cwd(), 'src', 'client', 'public');
 
-const FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+const FONT =
+  "'Hubot Sans', 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
 /** The brand line; package.json quotes it, and index.html and CITATION.cff say the same. */
 const TAGLINE =
@@ -85,12 +86,15 @@ function mark(paint: string): string {
 }
 
 /**
- * `--accent` and `--bg-canvas` in src/client/App.css. The files written here
- * cannot read a stylesheet, so a palette change there means a change here and
- * a regeneration; BrandMark.tsx reads the tokens and follows on its own.
+ * `--accent`, `--bg-canvas`, `--node-reached`, and `--node-reached-ring` in
+ * src/client/styles/base.css. The files written here cannot read a stylesheet,
+ * so a palette change there means a change here and a regeneration;
+ * BrandMark.tsx reads the tokens and follows on its own.
  */
 const ACCENT = '#7aa2f7';
 const CANVAS = '#0f1013';
+const REACHED = '#3a5288';
+const REACHED_RING = '#7896dc';
 
 /**
  * The mark on its plate, in 64 units. `radius` is the plate's corner rounding:
@@ -131,7 +135,6 @@ const INK = '#e8e8ea'; // --text-primary
 const SUB = '#a4a7ae'; // --text-secondary
 const QUIET = '#8a8e96'; // --text-muted
 const RED = '#ef6461'; // --error
-const OK = '#56c28a'; // --ok, the colour the map's unlock simulation draws
 
 /** Text is data here: a title with an ampersand would otherwise end the SVG. */
 const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -195,17 +198,17 @@ const EDGES: [string, string][] = [
 
 /**
  * The cards' graph, in one of two stories on the same nodes. An unlock is the
- * default: one step added, and what it opens lit green, the way the map's
- * unlock simulation draws it. Widening what a setup can do is what the product
- * is for, so the cards lead with it. An outage, the guardrail, is drawn only
- * on the page about outages: the piece that failed, crossed out, and what
- * stops with it in red.
+ * default: one step added, and what it opens filled as reached ground ringed
+ * in the accent blue, matching MapScene. Widening what a setup can do is what
+ * the product is for, so the cards lead with it. An outage, the guardrail, is
+ * drawn only on the page about outages: the piece that failed, crossed out,
+ * and what stops with it in red.
  */
 function graph(opacity = 1, story: 'unlock' | 'outage' = 'unlock'): string {
   const outage = story === 'outage';
-  const hue = outage ? RED : OK;
-  const hotLine = outage ? 'rgba(239,100,97,0.70)' : 'rgba(86,194,138,0.70)';
-  const hotFill = outage ? '#3c2123' : '#1c3328';
+  const hue = outage ? RED : ACCENT;
+  const hotLine = outage ? 'rgba(239,100,97,0.70)' : 'rgba(122,162,247,0.75)';
+  const hotFill = outage ? '#3c2123' : REACHED;
   const parts: string[] = [];
   for (const [from, to] of EDGES) {
     const f = NODES[from];
@@ -214,7 +217,7 @@ function graph(opacity = 1, story: 'unlock' | 'outage' = 'unlock'): string {
     const soft = t.frontier;
     parts.push(
       `<line x1="${f.x}" y1="${f.y}" x2="${t.x}" y2="${t.y}" stroke="${
-        hot ? hotLine : soft ? 'rgba(138,142,150,0.30)' : 'rgba(122,162,247,0.50)'
+        hot ? hotLine : soft ? 'rgba(138,142,150,0.30)' : 'rgba(122,162,247,0.45)'
       }" stroke-width="${hot ? 4 : soft ? 2.5 : 3.5}"${soft ? ' stroke-dasharray="8 7"' : ''} stroke-linecap="round"/>`
     );
   }
@@ -225,7 +228,7 @@ function graph(opacity = 1, story: 'unlock' | 'outage' = 'unlock'): string {
         ? `<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="none" stroke="rgba(138,142,150,0.62)" stroke-width="3.2" stroke-dasharray="9 6.5"/>`
         : n.lost
           ? `<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${hotFill}" stroke="${hue}" stroke-width="4"/>`
-          : `<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${ACCENT}"/>`
+          : `<circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${REACHED}" stroke="${REACHED_RING}" stroke-width="3"/>`
     );
   }
   // The pivot last, over its own edges. Failed: lit red and crossed out in
@@ -252,8 +255,8 @@ const GROUND = `<defs>
         <stop offset="100%" stop-color="rgba(239,100,97,0)"/>
       </radialGradient>
       <radialGradient id="openGlow">
-        <stop offset="0%" stop-color="rgba(86,194,138,0.34)"/>
-        <stop offset="100%" stop-color="rgba(86,194,138,0)"/>
+        <stop offset="0%" stop-color="rgba(122,162,247,0.34)"/>
+        <stop offset="100%" stop-color="rgba(122,162,247,0)"/>
       </radialGradient>
     </defs>
     <rect width="1280" height="640" fill="${CANVAS}"/>`;
@@ -291,7 +294,7 @@ function socialCard(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
     ${GROUND}
     <g transform="${fitGraph(SOCIAL_GRAPH_BOX)}">${graph()}</g>
-    <text x="${SOCIAL_GRAPH_BOX.right}" y="96" font-family="${FONT}" font-size="30" font-weight="700" fill="${OK}" text-anchor="end">1 step, ${Object.values(NODES).filter(n => n.lost).length} more open</text>
+    <text x="${SOCIAL_GRAPH_BOX.right}" y="96" font-family="${FONT}" font-size="30" font-weight="700" fill="${ACCENT}" text-anchor="end">1 step, ${Object.values(NODES).filter(n => n.lost).length} more open</text>
 
     ${BRAND}
 

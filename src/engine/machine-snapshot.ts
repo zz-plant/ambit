@@ -13,12 +13,12 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { arch, platform } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { usable } from './assure/lifecycle.ts';
 import type { Db } from './db.ts';
 import { extractPlaceholders, rawServerEntries } from './drift.ts';
 import { localModelStores } from './local-models.ts';
-import { machineName } from './sync.ts';
+import { machineId, machineName } from './sync.ts';
 import { PROVEN, REACHED_STATES } from './vocabulary.ts';
 
 export const SNAPSHOT_SCHEMA = 1;
@@ -40,6 +40,7 @@ export interface SnapshotServer {
   args: string[];
   url?: string;
   env: Record<string, SnapshotEnvEntry>;
+  headers?: Record<string, SnapshotEnvEntry>;
 }
 
 export interface SnapshotCapability {
@@ -55,6 +56,7 @@ export interface MachineSnapshot {
   schema: typeof SNAPSHOT_SCHEMA;
   kind: typeof SNAPSHOT_KIND;
   machine: string;
+  machine_id?: string;
   platform: string;
   arch: string;
   captured_at: string;
@@ -63,6 +65,7 @@ export interface MachineSnapshot {
   capabilities: SnapshotCapability[];
   local_models: { label: string; provider: string; models: string[] }[];
   skills: string[];
+  db_out_of_sync?: boolean;
 }
 
 export interface DriftIgnoreConfig {
@@ -91,7 +94,12 @@ export interface MachineDriftReport {
   local_machine: string;
   remote_machine: string;
   remote_captured_at: string;
+  remote_age_days?: number;
+  remote_stale?: boolean;
   remote_source: string;
+  other_machines?: string[];
+  db_out_of_sync?: boolean;
+  gui_env_caveat?: string;
   summary: {
     servers_only_remote: number;
     servers_only_local: number;
@@ -127,18 +135,27 @@ export interface MachineDriftReport {
   ignored: string[];
 }
 
-const SECRET_ARG_RE =
-  /^(?:sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[bp]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16}|Bearer\s+\S{8,}|(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s]+:[^@\s]+@)/i;
+const SECRET_EMBEDDED_RE =
+  /(?:sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[bp]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16}|Bearer\s+\S{8,}|(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s]+:[^@\s]+@)/i;
+const ENV_REF_VALUE_RE = /^(?:\$\{[^}]+\}|\{env:[^}]+\})$/;
+const SECRET_FLAG_EQ_RE =
+  /^(--?[a-z0-9_-]*(?:token|key|secret|password|pass|auth|credential|dsn|header)[a-z0-9_-]*)=(.+)$/i;
+const SECRET_FLAG_NAME_RE =
+  /^(?:--?(?:api-?key|token|secret|password|pass|auth|credential|dsn|header)|-H)$/i;
+const HEADER_PAIR_RE = /^([A-Za-z0-9-]+)\s*:\s*(.+)$/;
+const EMBEDDED_URL_RE = /https?:\/\/[^\s"']+/gi;
 const URL_CRED_RE = /^(https?:\/\/)[^/\s:@]+:[^/\s@]+@/i;
 const QUERY_SECRET_RE = /([?&](?:token|api_key|apikey|key|secret|auth)=)[^&\s]+/gi;
+const STALE_SNAPSHOT_DAYS = 14;
+const GUI_RUNTIMES = new Set(['cursor', 'windsurf', 'claude-desktop', 'vscode', 'zed']);
 
-/** Rewrites paths rooted at the given home directory to start with `~`. */
+/** Rewrites paths containing the given home directory to start with `~`. */
 export function normalizeHomePath(value: string, home: string): string {
   const cleanHome = home.replace(/\/+$/, '');
   if (!cleanHome || cleanHome === '/') return value;
   if (value === cleanHome) return '~';
   if (value.startsWith(`${cleanHome}/`)) return `~${value.slice(cleanHome.length)}`;
-  return value;
+  return value.replaceAll(`${cleanHome}/`, '~/');
 }
 
 /** Strips userinfo credentials and redacts secret-bearing query params from a URL. */
@@ -146,11 +163,76 @@ export function sanitizeUrl(url: string): string {
   return url.replace(URL_CRED_RE, '$1').replace(QUERY_SECRET_RE, '$1<redacted>');
 }
 
-/** Redacts secret-shaped arguments, sanitizes URLs, and normalizes home paths. */
+function sanitizeHeaderValue(raw: string): string {
+  const pair = HEADER_PAIR_RE.exec(raw);
+  if (pair) {
+    const [, name, val] = pair;
+    if (ENV_REF_VALUE_RE.test(val.trim())) return raw;
+    return `${name}: <redacted>`;
+  }
+  return ENV_REF_VALUE_RE.test(raw.trim()) ? raw : '<redacted>';
+}
+
+/** Redacts secret-shaped arguments, flag-embedded secrets, URLs, and home paths. */
 export function sanitizeArg(arg: string, home: string): string {
-  if (SECRET_ARG_RE.test(arg)) return '<redacted>';
+  const eqMatch = SECRET_FLAG_EQ_RE.exec(arg);
+  if (eqMatch) {
+    const [, flag, val] = eqMatch;
+    if (/^--?header$/i.test(flag)) {
+      return `${flag}=${sanitizeHeaderValue(val)}`;
+    }
+    if (!ENV_REF_VALUE_RE.test(val.trim())) {
+      return `${flag}=<redacted>`;
+    }
+  }
+  if (SECRET_EMBEDDED_RE.test(arg)) return '<redacted>';
   if (/^https?:\/\//i.test(arg)) return sanitizeUrl(arg);
-  return normalizeHomePath(arg, home);
+  const withUrls = arg.replace(EMBEDDED_URL_RE, m => sanitizeUrl(m));
+  return normalizeHomePath(withUrls, home);
+}
+
+/** Sanitizes an argument list, also redacting values that follow secret-taking flags. */
+export function sanitizeArgs(args: string[], home: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const cur = args[i];
+    const prev = i > 0 ? args[i - 1] : '';
+    if (SECRET_FLAG_NAME_RE.test(prev) && cur && !cur.startsWith('-')) {
+      if (/^(?:--?header|-H)$/i.test(prev)) {
+        out.push(sanitizeHeaderValue(cur));
+      } else if (ENV_REF_VALUE_RE.test(cur.trim())) {
+        out.push(cur);
+      } else {
+        out.push('<redacted>');
+      }
+      continue;
+    }
+    out.push(sanitizeArg(cur, home));
+  }
+  return out;
+}
+
+function envBlockSnapshot(
+  raw: Record<string, string>,
+  shape: Record<string, 'ref' | 'literal'> | undefined,
+  env: NodeJS.ProcessEnv
+): Record<string, SnapshotEnvEntry> {
+  const out: Record<string, SnapshotEnvEntry> = {};
+  for (const [k, v] of Object.entries(raw).sort(([a], [b]) => a.localeCompare(b))) {
+    const refs = extractPlaceholders(v);
+    const style = refs.length > 0 ? 'ref' : (shape?.[k] ?? 'literal');
+    if (style === 'ref') {
+      const varName = refs[0] ?? k;
+      out[k] = {
+        style: 'ref',
+        var_name: varName,
+        set: Boolean(env[varName]),
+      };
+    } else {
+      out[k] = { style: 'literal' };
+    }
+  }
+  return out;
 }
 
 function normalizeServerKey(name: string): string {
@@ -172,25 +254,14 @@ export function captureMachineSnapshot(
   const servers: SnapshotServer[] = [];
   const runtimeSet = new Set<string>();
 
-  for (const { entry, rawEnv } of rawServerEntries(home, cwd)) {
+  for (const { entry, rawEnv, rawHeaders } of rawServerEntries(home, cwd)) {
     if (entry.scope !== 'user') continue;
     runtimeSet.add(entry.runtime);
 
-    const envEntries: Record<string, SnapshotEnvEntry> = {};
-    for (const [k, v] of Object.entries(rawEnv).sort(([a], [b]) => a.localeCompare(b))) {
-      const style = entry.env_shape[k] ?? 'literal';
-      if (style === 'ref') {
-        const refs = extractPlaceholders(v);
-        const varName = refs[0] ?? k;
-        envEntries[k] = {
-          style: 'ref',
-          var_name: varName,
-          set: Boolean(env[varName]),
-        };
-      } else {
-        envEntries[k] = { style: 'literal' };
-      }
-    }
+    const envEntries = envBlockSnapshot(rawEnv, entry.env_shape, env);
+    const headerEntries = Object.keys(rawHeaders).length
+      ? envBlockSnapshot(rawHeaders, entry.header_shape, env)
+      : undefined;
 
     servers.push({
       name: entry.name,
@@ -199,9 +270,10 @@ export function captureMachineSnapshot(
       enabled: entry.enabled,
       transport: entry.remote ? 'remote' : 'stdio',
       ...(entry.command ? { command: sanitizeArg(entry.command, home) } : {}),
-      args: entry.args.map(a => sanitizeArg(a, home)),
+      args: sanitizeArgs(entry.args, home),
       ...(entry.url ? { url: sanitizeUrl(entry.url) } : {}),
       env: envEntries,
+      ...(headerEntries ? { headers: headerEntries } : {}),
     });
   }
 
@@ -214,6 +286,11 @@ export function captureMachineSnapshot(
     )
     .all<SnapshotCapability>();
 
+  const dbMcpIds = new Set(
+    capabilities.filter(c => c.id.startsWith('mcp:')).map(c => normalizeServerKey(c.id.slice(4)))
+  );
+  const dbOutOfSync = servers.some(s => s.enabled && !dbMcpIds.has(normalizeServerKey(s.name)));
+
   const skills = capabilities
     .filter(c => c.id.startsWith('skill:'))
     .map(c => c.id.slice('skill:'.length))
@@ -225,6 +302,7 @@ export function captureMachineSnapshot(
     schema: SNAPSHOT_SCHEMA,
     kind: SNAPSHOT_KIND,
     machine: machineName(),
+    machine_id: machineId(db),
     platform: platform(),
     arch: arch(),
     captured_at: new Date().toISOString(),
@@ -233,6 +311,7 @@ export function captureMachineSnapshot(
     capabilities,
     local_models: localModels,
     skills,
+    ...(dbOutOfSync ? { db_out_of_sync: true } : {}),
   };
 }
 
@@ -251,11 +330,15 @@ export function writeMachineSnapshot(
   return {
     wrote: outPath,
     machine: snapshot.machine,
+    machine_id: snapshot.machine_id,
     servers: snapshot.servers.length,
     capabilities: snapshot.capabilities.length,
     local_models: modelCount,
     skills: snapshot.skills.length,
-    note: 'Secret-free snapshot written. Home paths are normalized to ~ and env vars carry only names, styles, and set/unset status.',
+    ...(snapshot.db_out_of_sync ? { db_out_of_sync: true } : {}),
+    note: snapshot.db_out_of_sync
+      ? 'Secret-free snapshot written. Some enabled servers are missing from the local graph DB; run `ambit seed` first so capabilities and skills match disk.'
+      : 'Secret-free snapshot written. Home paths are normalized to ~ and env vars carry only names, styles, and set/unset status.',
   };
 }
 
@@ -339,11 +422,20 @@ function isValidSnapshot(value: unknown): value is MachineSnapshot {
 /** Loads a machine snapshot from a file or the newest other-machine snapshot in a directory. */
 export function loadMachineSnapshot(
   pathOrDir: string,
-  localMachine: string
-): { ok: true; snapshot: MachineSnapshot; source: string } | { ok: false; error: string } {
+  localMachine: string,
+  options: { localMachineId?: string; targetMachine?: string } = {}
+):
+  | { ok: true; snapshot: MachineSnapshot; source: string; other_machines?: string[] }
+  | { ok: false; error: string } {
   if (!existsSync(pathOrDir)) {
     return { ok: false, error: `Snapshot path does not exist: ${pathOrDir}` };
   }
+  const isSelf = (snap: MachineSnapshot) => {
+    if (snap.machine_id && options.localMachineId) {
+      return snap.machine_id === options.localMachineId;
+    }
+    return snap.machine === localMachine;
+  };
   const st = statSync(pathOrDir);
   if (st.isDirectory()) {
     const candidates: { snapshot: MachineSnapshot; source: string }[] = [];
@@ -353,7 +445,7 @@ export function loadMachineSnapshot(
       try {
         if (!statSync(full).isFile()) continue;
         const parsed = JSON.parse(readFileSync(full, 'utf8'));
-        if (isValidSnapshot(parsed) && parsed.machine !== localMachine) {
+        if (isValidSnapshot(parsed) && !isSelf(parsed)) {
           candidates.push({ snapshot: parsed, source: full });
         }
       } catch {
@@ -367,7 +459,42 @@ export function loadMachineSnapshot(
       };
     }
     candidates.sort((a, b) => b.snapshot.captured_at.localeCompare(a.snapshot.captured_at));
-    return { ok: true, snapshot: candidates[0].snapshot, source: candidates[0].source };
+
+    let chosen = candidates[0];
+    if (options.targetMachine) {
+      const wanted = options.targetMachine.trim().toLowerCase();
+      const match =
+        candidates.find(c => c.snapshot.machine.toLowerCase() === wanted) ??
+        candidates.find(
+          c =>
+            c.snapshot.machine.toLowerCase().includes(wanted) ||
+            basename(c.source, '.json').toLowerCase() === wanted
+        );
+      if (!match) {
+        const names = [...new Set(candidates.map(c => c.snapshot.machine))].sort().join(', ');
+        return {
+          ok: false,
+          error: `No snapshot matching "${options.targetMachine}" in ${pathOrDir}. Available: ${names}.`,
+        };
+      }
+      chosen = match;
+    }
+
+    const others = [
+      ...new Set(
+        candidates
+          .filter(c => c.source !== chosen.source)
+          .map(c => c.snapshot.machine)
+          .filter(m => m !== chosen.snapshot.machine)
+      ),
+    ].sort();
+
+    return {
+      ok: true,
+      snapshot: chosen.snapshot,
+      source: chosen.source,
+      ...(others.length ? { other_machines: others } : {}),
+    };
   }
 
   try {
@@ -382,6 +509,14 @@ export function loadMachineSnapshot(
   } catch (e: any) {
     return { ok: false, error: `Could not read ${pathOrDir}: ${e?.message || e}` };
   }
+}
+
+function canonicalTarget(s: SnapshotServer): string {
+  const raw = targetOfServer(s);
+  if (s.transport === 'remote') return raw;
+  return raw.replace(/(?:^|\s)\/(?:opt\/homebrew|usr\/local)\/bin\//g, m =>
+    m.replace(/\/(?:opt\/homebrew|usr\/local)\/bin\//, '<brew>/bin/')
+  );
 }
 
 function summarizeGroup(list: SnapshotServer[]): MachineServerSummary[] {
@@ -415,11 +550,13 @@ function summarizeGroup(list: SnapshotServer[]): MachineServerSummary[] {
 function primarySignature(list: SnapshotServer[]) {
   const enabled = new Set(list.map(s => s.enabled));
   const transports = new Set(list.map(s => s.transport));
-  const targets = new Set(list.map(s => targetOfServer(s)));
+  const targets = new Set(list.map(s => canonicalTarget(s)));
   const runtimes = [...new Set(list.map(s => s.runtime))].sort();
   const envStyles = new Set<string>();
+  const headerStyles = new Set<string>();
   for (const s of list) {
     for (const [k, v] of Object.entries(s.env)) envStyles.add(`${k}:${v.style}`);
+    for (const [k, v] of Object.entries(s.headers ?? {})) headerStyles.add(`${k}:${v.style}`);
   }
   return {
     enabled: [...enabled].sort().join(','),
@@ -427,7 +564,27 @@ function primarySignature(list: SnapshotServer[]) {
     targets: [...targets].sort().join('|'),
     runtimes,
     envStyles: [...envStyles].sort().join(','),
+    headerStyles: [...headerStyles].sort().join(','),
   };
+}
+
+/** Returns true when a comparison report contains any non-ignored drift. */
+export function hasMachineDrift(report: MachineDriftReport): boolean {
+  const s = report.summary;
+  return (
+    s.servers_only_remote > 0 ||
+    s.servers_only_local > 0 ||
+    s.servers_diverged > 0 ||
+    s.env_missing_local > 0 ||
+    s.capabilities_only_remote > 0 ||
+    s.capabilities_only_local > 0 ||
+    s.capabilities_broken_here > 0 ||
+    s.capabilities_unverified_here > 0 ||
+    s.skills_only_remote > 0 ||
+    s.models_only_remote > 0 ||
+    report.skills.only_local.length > 0 ||
+    report.local_models.only_local.length > 0
+  );
 }
 
 const isReached = (state: string) => (REACHED_STATES as readonly string[]).includes(state);
@@ -448,7 +605,8 @@ export function compareMachines(
   local: MachineSnapshot,
   remote: MachineSnapshot,
   ignore: DriftIgnoreConfig = {},
-  remoteSource = ''
+  remoteSource = '',
+  options: { localEnv?: NodeJS.ProcessEnv; otherMachines?: string[] } = {}
 ): MachineDriftReport {
   const ignored: string[] = [];
 
@@ -470,6 +628,7 @@ export function compareMachines(
   const onlyLocal: MachineServerSummary[] = [];
   const diverged: MachineServerDiff[] = [];
   const envMissingMap = new Map<string, Set<string>>();
+  let touchesGuiRuntime = false;
 
   for (const key of allServerKeys) {
     const loc = localServers.get(key) ?? [];
@@ -480,27 +639,33 @@ export function compareMachines(
       continue;
     }
 
-    // Track referenced env vars set on remote and unset on local.
+    // Track referenced env vars (from env and headers) set on remote and unset locally,
+    // including for servers that exist only on the remote machine.
     const remoteSetVars = new Set<string>();
     const localUnsetVars = new Set<string>();
     for (const s of rem) {
-      for (const entry of Object.values(s.env)) {
+      for (const entry of [...Object.values(s.env), ...Object.values(s.headers ?? {})]) {
         if (entry.style === 'ref' && entry.var_name && entry.set === true) {
           remoteSetVars.add(entry.var_name);
         }
       }
     }
     for (const s of loc) {
-      for (const entry of Object.values(s.env)) {
+      for (const entry of [...Object.values(s.env), ...Object.values(s.headers ?? {})]) {
         if (entry.style === 'ref' && entry.var_name && entry.set === false) {
           localUnsetVars.add(entry.var_name);
         }
       }
     }
     for (const varName of remoteSetVars) {
-      if (localUnsetVars.has(varName)) {
+      const missingInLocalBlock = localUnsetVars.has(varName);
+      const missingInLocalEnv = !loc.length && options.localEnv && !options.localEnv[varName];
+      if (missingInLocalBlock || missingInLocalEnv) {
         if (!envMissingMap.has(varName)) envMissingMap.set(varName, new Set());
         envMissingMap.get(varName)!.add(displayName);
+        if ([...rem, ...loc].some(s => GUI_RUNTIMES.has(s.runtime))) {
+          touchesGuiRuntime = true;
+        }
       }
     }
 
@@ -525,6 +690,7 @@ export function compareMachines(
       );
     }
     if (ls.envStyles !== rs.envStyles) differences.push('env var keys or style differ');
+    if (ls.headerStyles !== rs.headerStyles) differences.push('headers differ');
 
     if (differences.length) {
       diverged.push({
@@ -623,11 +789,26 @@ export function compareMachines(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([var_name, servers]) => ({ var_name, servers: [...servers].sort() }));
 
+  const capturedMs = Date.parse(remote.captured_at);
+  const ageDays = Number.isFinite(capturedMs)
+    ? Math.max(0, Math.floor((Date.now() - capturedMs) / 86_400_000))
+    : undefined;
+  const remoteStale = ageDays !== undefined && ageDays >= STALE_SNAPSHOT_DAYS;
+  const guiEnvCaveat =
+    local.platform === 'darwin' && envMissing.length > 0 && touchesGuiRuntime
+      ? 'On macOS, GUI apps (Cursor, Claude Desktop, Windsurf, VS Code) do not inherit ~/.zshrc env vars unless set via launchctl or their own config.'
+      : undefined;
+
   return {
     local_machine: local.machine,
     remote_machine: remote.machine,
     remote_captured_at: remote.captured_at,
+    ...(ageDays !== undefined ? { remote_age_days: ageDays } : {}),
+    ...(remoteStale ? { remote_stale: true } : {}),
     remote_source: remoteSource,
+    ...(options.otherMachines?.length ? { other_machines: options.otherMachines } : {}),
+    ...(local.db_out_of_sync ? { db_out_of_sync: true } : {}),
+    ...(guiEnvCaveat ? { gui_env_caveat: guiEnvCaveat } : {}),
     summary: {
       servers_only_remote: onlyRemote.length,
       servers_only_local: onlyLocal.length,

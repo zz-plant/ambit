@@ -326,7 +326,7 @@ test('reading a run writes nothing', () => {
   db.close();
 });
 
-test('a run that arrived in a sync file has its uses and asks and no events', () => {
+test('a run that arrived in a sync file has its uses, asks, and events', () => {
   // Events are the one ledger table a sync file does not carry (a sync file
   // carries every row its rows point at, and events point at nothing else), so
   // the projection has to draw a run whose events are simply absent.
@@ -356,6 +356,6 @@ test('a run that arrived in a sync file has its uses and asks and no events', ()
 
   expect(view?.uses_total).toBe(1);
   expect(view?.asks_total).toBe(1);
-  expect(view?.events).toEqual([]);
-  expect(view?.events_total).toBe(0);
+  expect(view?.events).toHaveLength(1);
+  expect(view?.events_total).toBe(1);
 });

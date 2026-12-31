@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { getDb, type Db } from './db.ts';
 import { migrate } from './migrate.ts';
-import { exportSync, importSync, machineName } from './sync.ts';
+import { exportSync, importSync, machineId, machineName } from './sync.ts';
 import { recordFrontier } from './ledger.ts';
 import { capture } from './cli.ts';
 import { captureFailure } from './failures.ts';
@@ -265,6 +265,32 @@ describe('sync export and import round-trip', () => {
       .prepare("SELECT goal_id FROM work_runs WHERE id = 'run-hist'")
       .get() as any;
     expect(run.goal_id).toBeNull();
+  });
+
+  it('persists machineId, syncs work_events, and reports missing capabilities in history-only imports', () => {
+    const firstId = machineId(sourceDb);
+    expect(machineId(sourceDb)).toBe(firstId);
+    expect(machineId(targetDb)).not.toBe(firstId);
+
+    sourceDb
+      .prepare(
+        "INSERT INTO capabilities (id, name, domain, description, state) VALUES ('combo:only-src', 'Only Src', 'devops', 'x', 'unlocked')"
+      )
+      .run();
+    beginRun(sourceDb as never, { id: 'run-ev', goal: 'ev', runType: 'task', source: 'test' });
+    addEvent(sourceDb as never, 'run-ev', { kind: 'tool', action: 'mcp__github__list_issues' });
+    recordUse(sourceDb as never, 'run-ev', 'combo:only-src', { durationSeconds: 2 });
+
+    exportSync(sourceDb, syncFile);
+    const res = importSync(targetDb, syncFile, { historyOnly: true }) as any;
+    expect(res.added.work_events).toBe(1);
+    expect(res.missing_capabilities).toEqual(['combo:only-src']);
+    expect(res.note).toContain('combo:only-src');
+
+    const events = targetDb
+      .prepare("SELECT action FROM work_events WHERE run_id = 'run-ev'")
+      .all() as any[];
+    expect(events.map(e => e.action)).toEqual(['mcp__github__list_issues']);
   });
 });
 

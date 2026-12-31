@@ -166,12 +166,13 @@ check — what is verified, what is permitted, what is currently broken
                           registered, you paste the block and type ambit verify
   check doctor            setup health: what works, what fails, what rests on one piece
   check drift [--live|--dormant|--only=all|live|dormant] [--days=N] [--sort=priority|recent|name]
-              [--snapshot=<file> | --against=<file|dir> [--ignore=a,b]]
+              [--snapshot=<file> | --against=<file|dir> [--machine=<name>] [--ignore=a,b] [--exit-code]]
                           cross-runtime config drift, project shadowing,
                           portability issues, and permission conflicts,
                           prioritized by live reliance. --snapshot writes a
                           secret-free machine snapshot; --against compares this
                           machine to another snapshot or folder of snapshots
+                          (--exit-code exits 1 when drift is found)
   check connect [runtime] register Ambit's MCP server in each runtime config it can
                           write; cursor --ledger also adds the hooks that record
                           each conversation's tool runs into the work ledger;

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getDb, migrate } from './db.ts';
 import { seedEverySource } from './discovery.ts';
-import { driftReport, hygieneFindings, portabilityFindings } from './drift.ts';
+import { driftReport, hygieneFindings, portabilityFindings, rawServerEntries } from './drift.ts';
 import { shareJsonSnapshot } from './share.ts';
 import { auditMarkdown } from './audit.ts';
 import { analyzeRepo } from './repo-inspect.ts';
@@ -545,6 +545,97 @@ describe('cross-runtime drift and hygiene', () => {
       expect(report.portability?.length).toBeGreaterThan(0);
       const rendered = renderDrift(report, PLAIN).join('\n');
       expect(rendered).toContain('Portability');
+    } finally {
+      process.env.HOME = origHome;
+    }
+  });
+
+  it('treats {env:VAR} as ref, inspects remote headers, checks PATH, and scopes Claude Code projects and plugins', () => {
+    const { home, cwd } = makeTempEnv();
+    const origHome = process.env.HOME;
+    process.env.HOME = home;
+    try {
+      const binDir = join(home, 'bin');
+      mkdirSync(binDir, { recursive: true });
+      writeFileSync(join(binDir, 'present-mcp'), '#!/bin/sh\n');
+      const pluginRoot = join(home, '.claude', 'plugins', 'cache', 'demo', 'myplugin', '1.0.0');
+      mkdirSync(join(pluginRoot, '.claude-plugin'), { recursive: true });
+      mkdirSync(join(home, '.claude', 'plugins'), { recursive: true });
+      writeFileSync(
+        join(pluginRoot, '.mcp.json'),
+        JSON.stringify({ mcpServers: { docs: { url: 'https://docs.example.com/mcp' } } })
+      );
+      writeFileSync(
+        join(home, '.claude', 'settings.json'),
+        JSON.stringify({ enabledPlugins: { 'myplugin@demo': true } })
+      );
+      writeFileSync(
+        join(home, '.claude', 'plugins', 'installed_plugins.json'),
+        JSON.stringify({ plugins: { 'myplugin@demo': [{ installPath: pluginRoot }] } })
+      );
+
+      writeFileSync(
+        join(home, '.config', 'opencode', 'opencode.json'),
+        JSON.stringify({
+          mcp: {
+            github: {
+              type: 'local',
+              command: ['present-mcp'],
+              env: { GITHUB_TOKEN: '{env:GITHUB_TOKEN}' },
+            },
+            remoteLeaky: {
+              type: 'remote',
+              url: 'https://api.example.com/mcp',
+              headers: {
+                Authorization: 'Bearer sk-literal-secret-1234567890',
+                'X-Extra': 'Bearer $' + '{UNSET_HEADER_TOKEN}',
+              },
+            },
+          },
+        })
+      );
+      writeFileSync(
+        join(home, '.claude.json'),
+        JSON.stringify({
+          mcpServers: {
+            github: {
+              command: 'missing-cli-tool',
+              env: { GITHUB_TOKEN: '$' + '{GITHUB_TOKEN}' },
+            },
+          },
+          projects: {
+            '/tmp/only-on-one-mac': {
+              mcpServers: { localproj: { command: 'npx', args: ['-y', '@mcp/local'] } },
+            },
+          },
+        })
+      );
+
+      const entries = rawServerEntries(home, cwd);
+      const localProj = entries.find(e => e.entry.name === 'localproj');
+      expect(localProj?.entry.scope).toBe('project');
+      expect(entries.some(e => e.entry.name === 'plugin-myplugin-docs')).toBe(true);
+
+      const ocGh = entries.find(e => e.entry.name === 'github' && e.entry.runtime === 'opencode');
+      expect(ocGh?.entry.env_shape.GITHUB_TOKEN).toBe('ref');
+
+      const hygiene = hygieneFindings(home, cwd);
+      expect(hygiene.some(f => f.field === 'env.GITHUB_TOKEN')).toBe(false);
+      expect(
+        hygiene.some(f => f.field === 'header.Authorization' && f.kind === 'plaintext_secret')
+      ).toBe(true);
+      expect(hygiene.some(f => f.field === 'header.X-Extra')).toBe(false);
+
+      const port = portabilityFindings(home, cwd, { PATH: binDir, GITHUB_TOKEN: 'ok' });
+      expect(
+        port.some(
+          p => p.kind === 'missing_command' && p.server === 'github' && p.runtime === 'claude-code'
+        )
+      ).toBe(true);
+      expect(port.some(p => p.kind === 'missing_command' && p.runtime === 'opencode')).toBe(false);
+      expect(
+        port.some(p => p.kind === 'unset_env' && p.field === 'header.X-Extra.UNSET_HEADER_TOKEN')
+      ).toBe(true);
     } finally {
       process.env.HOME = origHome;
     }

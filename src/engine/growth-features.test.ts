@@ -133,6 +133,13 @@ describe('ambit doctor', () => {
     expect(
       syncedFolderWarning('/Users/me/Library/CloudStorage/OneDrive-Work/graph.db')?.service
     ).toBe('OneDrive');
+    expect(
+      syncedFolderWarning('/Users/me/Library/CloudStorage/ProtonDrive-me/graph.db')?.service
+    ).toBe('ProtonDrive me');
+    const stRoot = join(testDir, 'syncthing');
+    mkdirSync(join(stRoot, '.stfolder'), { recursive: true });
+    mkdirSync(join(stRoot, 'nested'), { recursive: true });
+    expect(syncedFolderWarning(join(stRoot, 'nested', 'graph.db'))?.service).toBe('Syncthing');
 
     writeFileSync(
       join(testDir, '.claude.json'),

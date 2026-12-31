@@ -27,6 +27,7 @@
  *   Importing one would let a permissive machine widen a careful one by moving
  *   a file, which inverts the direction authority is supposed to travel.
  */
+import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { shellQuote } from '../shared/shell.ts';
@@ -39,8 +40,29 @@ export function machineName(): string {
   return process.env.AMBIT_ENV || process.env.HOSTNAME || hostname() || 'unnamed';
 }
 
+/** Persistent per-database identifier that stays stable across hostname changes. */
+export function machineId(db: Db): string {
+  try {
+    const existing = db
+      .prepare("SELECT value FROM schema_meta WHERE key = 'machine-id'")
+      .get<{ value: string }>();
+    if (existing?.value) return existing.value;
+    const generated = randomUUID();
+    db.prepare("INSERT OR IGNORE INTO schema_meta (key, value) VALUES ('machine-id', ?)").run(
+      generated
+    );
+    const stored = db
+      .prepare("SELECT value FROM schema_meta WHERE key = 'machine-id'")
+      .get<{ value: string }>();
+    return stored?.value || generated;
+  } catch {
+    return machineName();
+  }
+}
+
 const HISTORY_ONLY_TABLES = new Set([
   'work_runs',
+  'work_events',
   'capability_use',
   'human_intervention',
   'outcomes',
@@ -154,6 +176,12 @@ const TABLES: Array<{
       'outcome_value_cents',
     ],
     key: ['id'],
+  },
+  {
+    table: 'work_events',
+    columns: ['run_id', 'at', 'kind', 'actor', 'capability_id', 'action', 'detail'],
+    key: ['run_id', 'at', 'kind', 'action'],
+    nullable: ['action'],
   },
   {
     table: 'capability_use',
@@ -336,6 +364,7 @@ function importSync(db: Db, path?: string, options?: { historyOnly?: boolean }) 
   const added: Record<string, number> = {};
   const updated: Record<string, number> = {};
   const skipped: Record<string, number> = {};
+  const missingCapabilities = new Set<string>();
   const hasCap = historyOnly
     ? db.prepare('SELECT 1 AS ok FROM capabilities WHERE id = ?')
     : undefined;
@@ -405,11 +434,20 @@ function importSync(db: Db, path?: string, options?: { historyOnly?: boolean }) 
       } catch {
         // A foreign key this machine cannot satisfy yet — an observation about
         // a capability whose node did not come across. Counted, not fatal.
+        if (
+          historyOnly &&
+          spec.table === 'capability_use' &&
+          typeof row.capability_id === 'string' &&
+          !hasCap?.get(row.capability_id)
+        ) {
+          missingCapabilities.add(row.capability_id);
+        }
         skipped[spec.table]++;
       }
     }
   }
 
+  const missingList = [...missingCapabilities].sort().slice(0, 10);
   return {
     imported: path,
     from: payload.environment,
@@ -424,10 +462,13 @@ function importSync(db: Db, path?: string, options?: { historyOnly?: boolean }) 
     added,
     updated,
     skipped,
+    ...(missingList.length ? { missing_capabilities: missingList } : {}),
     checks_to_reregister:
       !historyOnly && payload.checks_not_included?.length ? payload.checks_not_included : undefined,
     note: historyOnly
-      ? 'History only: merged work runs, usage, interventions, outcomes, resources, and failures. Local capabilities and verification evidence were left untouched.'
+      ? missingList.length
+        ? `History only: merged work ledger tables and left local capabilities and checks untouched. Skipped capability_use rows for capabilities absent here: ${missingList.join(', ')}.`
+        : 'History only: merged work runs, events, usage, interventions, outcomes, resources, and failures. Local capabilities and verification evidence were left untouched.'
       : payload.checks_not_included?.length
         ? 'Skills arrived as nodes. Their checks did not — a command in a data file is a command that runs on import. Re-register each one here.'
         : 'Merged by id and timestamp. Importing the same file again changes nothing.',

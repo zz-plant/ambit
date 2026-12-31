@@ -1,7 +1,7 @@
 /**
  * Popover for overlaying a second machine's snapshot onto the capability map.
  *
- * Reads the file wholly inside the browser tab via FileReader / File.text();
+ * Reads the file wholly inside the browser tab via File.text();
  * nothing is uploaded anywhere.
  */
 import { type DragEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
@@ -13,6 +13,7 @@ import {
   COMPARE_LABEL,
   COMPARE_SYM,
   type ComparedMachine,
+  type CompareStatus,
   compareSummary,
   parseCompareSnapshot,
 } from './compare';
@@ -20,14 +21,45 @@ import {
 interface CompareMenuProps {
   items: Item[];
   compared: ComparedMachine | null;
+  /** `url(#...)` of the diagonal stripe pattern defined by the map SVG. */
+  hazard: string;
   onLoad: (machine: ComparedMachine) => void;
   onClear: () => void;
   onClose: () => void;
 }
 
-const COMPARE_KEY_ORDER = ['both', 'only-here', 'only-there', 'broken-here'] as const;
+const BASE_KEY_ORDER: CompareStatus[] = ['both', 'only-here', 'only-there', 'broken-here'];
 
-export function CompareMenu({ items, compared, onLoad, onClear, onClose }: CompareMenuProps) {
+function CompareSwatch({ status, hazard }: { status: CompareStatus; hazard: string }) {
+  const striped = status === 'broken-here' || status === 'broken-both';
+  const fill = striped ? hazard : COMPARE_FILL[status];
+  const stroke = striped ? 'var(--error)' : 'var(--on-accent)';
+  const textFill = striped ? 'var(--text-primary)' : 'var(--on-accent)';
+  return (
+    <svg width={20} height={20} viewBox="-10 -10 20 20" aria-hidden="true">
+      <circle r={7.5} fill={fill} stroke={stroke} strokeWidth={striped ? 1.75 : 1.5} />
+      <text
+        y={3.5}
+        textAnchor="middle"
+        fontSize={10}
+        fontWeight={700}
+        fill={textFill}
+        style={{ fontFamily: 'var(--font-sans)' }}
+      >
+        {COMPARE_SYM[status]}
+      </text>
+    </svg>
+  );
+}
+
+export function CompareMenu({
+  items,
+  compared,
+  hazard,
+  onLoad,
+  onClear,
+  onClose,
+}: CompareMenuProps) {
   const box = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +100,23 @@ export function CompareMenu({ items, compared, onLoad, onClear, onClose }: Compa
   };
 
   const summary = compared ? compareSummary(items, compared) : null;
+  const keyOrder: CompareStatus[] = summary
+    ? [
+        ...BASE_KEY_ORDER,
+        ...(summary.brokenThere > 0 ? (['broken-there'] as const) : []),
+        ...(summary.brokenBoth > 0 ? (['broken-both'] as const) : []),
+      ]
+    : BASE_KEY_ORDER;
+  const countParts = summary
+    ? [
+        `${summary.both} both`,
+        `${summary.onlyHere} only here`,
+        `${summary.onlyThere} only there`,
+        `${summary.brokenHere} failing here`,
+        ...(summary.brokenThere > 0 ? [`${summary.brokenThere} failing there`] : []),
+        ...(summary.brokenBoth > 0 ? [`${summary.brokenBoth} failing both`] : []),
+      ]
+    : [];
 
   return (
     <section className="civ-key civ-compare-menu" aria-label="Compare machines" ref={box}>
@@ -86,24 +135,18 @@ export function CompareMenu({ items, compared, onLoad, onClear, onClose }: Compa
         <>
           <p className="civ-key-lead">
             Compared against <strong>{compared.name}</strong>
+            {compared.serverCount !== undefined ? ` (${compared.serverCount} servers)` : ''}
           </p>
-          <p className="civ-compare-counts">
-            {summary.both} both · {summary.onlyHere} only here · {summary.onlyThere} only there ·{' '}
-            {summary.brokenHere} failing here
-          </p>
+          {compared.stale && (
+            <p className="civ-compare-warn" role="status">
+              Snapshot is over 14 days old.
+            </p>
+          )}
+          <p className="civ-compare-counts">{countParts.join(' · ')}</p>
           <ul className="civ-key-list">
-            {COMPARE_KEY_ORDER.map(status => (
+            {keyOrder.map(status => (
               <li key={status} className="civ-key-row">
-                <span
-                  className="civ-compare-swatch"
-                  style={{
-                    background: COMPARE_FILL[status],
-                    color: status === 'broken-here' ? 'var(--text-primary)' : 'var(--on-accent)',
-                  }}
-                  aria-hidden="true"
-                >
-                  {COMPARE_SYM[status]}
-                </span>
+                <CompareSwatch status={status} hazard={hazard} />
                 <span>{COMPARE_LABEL[status]}</span>
               </li>
             ))}
